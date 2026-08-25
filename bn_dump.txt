@@ -1,0 +1,249 @@
+autograph	স্বাক্ষর
+audio	শ্রুতি
+abstract	সারসংক্ষক্ষপ
+annexation	অতিগ্রহণ/সংক্ষ াজন
+agenda	আক্ষ াচ্যসূতচ্
+accessories	সরঞ্জাম
+acting	ভারপ্রাপ্ত
+autonomous	স্বািীন
+affidavit	প্রমাণপত্র/হ ফনামা
+auction	তন াম
+adhoc	িদার্থক
+allegation	অতভক্ষ াগ
+biography	জীবনী
+bail	জাতমন
+banquet	ভভাজসভা
+bidder	তন াম ডাতকক্ষে
+bilingual	ভদাভাষী
+bankrupt	ভদউত ো
+ballot	ভভাট
+booklet	পুতিকা
+bulletin	জ্ঞাপনপত্র
+by-election	উপতনবথাচ্ন
+caption	)অিযাে, তনবন্ধ, পৃষ্ঠা ইিযাতদর তিক্ষরানাম
+catalogue	িাত কা
+copyright	ভ খস্বত্ত্ব/ক্ষমিাস্বত্ব
+cabinet	আ মাতর
+cartoon	বযঙ্গতচ্ত্র
+circle	বৃত্ত
+code	সংক্ষকি
+cold war	স্নােূ ুদ্ধ
+comet	িূমক্ষকিু
+correspondent	সংবাদদািা
+custom	প্রর্া/শুল্ক
+concession	ছাড়
+dynamic	গতিিী
+deed	দত
+data	উপাত্ত
+documentary	প্রামাণয
+dialect	উপভাষা
+debate	তবিকথ
+evaluation	মূ যােন
+external	বাহয
+estimate	আনুমাতনক মূ যােন
+embargo	তনক্ষষিাজ্ঞা
+eyewitness	প্রিযক্ষদষী
+ethics	নীতিতবদযা
+eye wash	ভিাোঁকা
+fine arts	চ্ারুক া
+fiction	কল্পকাতহনী
+file	নর্ী
+fundamental	ভমৌত ক
+forecast	পূবথানুমান
+face value	অতভতহি মূ য
+farce	প্রহসন
+grant	অনুদান
+galaxy	ঞ্ছাোপর্
+gratuity	পাতরক্ষিাতষক
+greenhouse	সবুজ ব ে
+global	ববতিক
+goods	পণয
+green room	সাজঘর
+guilty	ভদাষী
+hygiene	স্বাস্থ্যসংক্রান্ত তনেম- প্রক্ষোগ
+hood	ভবারকা
+hoarder	মজিু দার
+hostile	ববতর
+hostage	তজতি
+home ministry	স্বরাষ্ট্র মন্ত্রণা ে
+isolation	সঙ্গতনক্ষরাি
+irrigation	ভসচ্
+idiom	বাগিারা
+impeachment	অতভিংসন
+interpreter	অনুবাদক
+initial	আতদ
+immigrant	অতভবাসী
+journal	পতত্রকা
+justice	তবচ্াা্র
+kindergarten	তিশুতবদযা ে
+light year	আক্ষ াকবষথ
+leap year	অতিবষথ
+landscape	ভূদিৃ য
+latitude	অক্ষাংি
+lease	ইজারা
+legend	প্রতসদ্ধ কাতহনী
+manuscript	পাণ্ডুত তপ
+memorandum	স্মারকত তপ
+myth	ভপৌরাতণক কাতহনী
+museum	জাদঘু র
+manifesto	ইিক্ষিহার
+marketing	তবপণন
+measure	মাপ
+nebula	নীহাতরকা
+nutrition	পুতি
+nationalization	জািীেকরণ
+nursery	তিশুিা া/িরুষা া
+note	মন্তবয
+nationalism	জািীেিাবাদ
+ordinance	অিযাক্ষদি
+oath	িপর্
+portal	প্রক্ষবিদ্বার
+public works	গণপূিথ
+principle	সূত্র
+provost	প্রািযক্ষ
+prepaid	আগাম প্রদত্ত
+primitive	আতদম
+parade	কুচ্কাওোজ
+pen friend	পত্রতমিা
+plosive	স্পিথবণীে
+powerhouse	তবদযুৎক্ষকন্দ্র
+prefix	উপসগথ
+prescription	বযবস্থ্াপত্র
+quack	হািুক্ষড় ডাক্তার
+quaint	উদ্ভট, খেয়ালী
+quality	গুণ
+quarter	চ্িুর্থাংি
+queue	িাত কা
+reform	সংস্কার
+racism	বণথবাদ
+rank	পদম থাদা
+rational	ভ ৌতক্তক
+republic	প্রজািন্ত্র
+retirement	অবসর
+rotation	ঘূণথন
+referendum	গণক্ষভাট
+subsidy	ভিুথতক
+study	অিযেন
+secular	িমথতনরক্ষপক্ষ
+skull	মার্ার খুত , কক্ষরাটি
+settlement	বসতিস্থ্াপন
+sabotage	অন্তঘথাি
+symbol	প্রিীক
+therapy	তচ্তকৎসা
+token	প্রিীক
+trial	তবচ্ার
+urban	িহূক্ষর
+undertaking	অঙ্গীকার, প্রতিশ্রুতি
+uniform	উতদথ
+vacation	ছুটি
+validity	ববিিা
+virus	ভাইরাস
+vision	দতৃি
+walk out	সভা বজথন
+war criminal	ুদ্ধ্িাপরািী
+white paper	ভিিপত্র
+war crime	ুদ্ধ অপরাি
+x-ray	রঞ্জন রতি
+xerox	আক্ষ াকতচ্ত্র প্রতিত তপ
+yearbook	বষথপতঞ্জ
+zany	তবদষূ ক
+abate	হ্রাস করা বা হওো
+abdicate	আনুষ্ঠাতনকভাক্ষব বা অনুপতস্থ্ি র্াতকো পতরিযাগ করা (কমথ, পদ, তসংহাসন)
+aberration	স্খ ন; তবকার; তবপর্গমন; নীতিভ্রংি; মতিভ্রংি; তবপর্গাতমিা; সামতেক স্মৃতিভ্রংি
+abstain	তবরি র্াকা ; তনবৃি হওো
+adversity	তবক্ষদ্বষ; দদু থিা; িত্রুিা; ববরভাব; মন্দ অবস্থ্া
+aesthetic	রুতচ্জ্ঞানসম্পন্ন; ভসৌন্দ থক্ষবািসম্পন্ন
+amicable	বন্ধুত্বভাবাপূনথ
+anachronistic	কা ানুক্রতমকভাক্ষব ভু স্থ্ানান্ততরি
+arid	শুষ্ক; শুকক্ষনা; বৃতিপািহীন;
+asylum	অনার্াশ্রম
+benevolent	তহতিষী; সদািে; ক যাণমে; বদানয; দানিী ;
+bias	প্রবনিা
+boisterous	ককথি ও প্রচ্ন্ড ; বহতচ্ইপূণথ
+brazen	তপি সম্বন্ধীে
+brusque	অসভয; অতিি; স্থ্ূ ; অভবয; রূঢ়;
+camaraderie	পারস্পতরক আস্থ্া;
+canny	চ্িুর, সাবিান, হুতিোর, তমিবযেী
+capacious	প্রিি;
+capitulate	িিথািীক্ষন আত্মসমপথণ করা
+clairvoyant	অক্ষ াকদতৃিসম্পন্ন; অক্ষ াকদতৃিসংপন্ন বযতক্ত;
+collaborate	সহক্ষ াতগরূক্ষপ কাজ করা
+compassion	করুণা ; সহানুভূতি ; অপক্ষরর দুঃু ক্ষখ দুঃু খক্ষবাি
+compromise	আপস। মীমাংসা
+condescending	প্রসন্ন
+conditional	িিথািীন
+conformist	প্রর্ানুসারী; প্রর্ানুবিী; প্রচ্ সিি;
+conundrum	িাোঁিা; প্রক্ষহত কা; সমসযা
+deleterious	অতনিকর
+demagogue	জন নােক, গণবক্তা
+digression	অপ্রাসতঙ্গক তবষক্ষের আক্ষ াচ্না
+diligent	অিযবসােী
+discredit	অখযাতি বা দনূ থাম
+disdain	ঘৃণা করা
+divergent	ভকান ভকন্দ্র হইক্ষি তবতভন্ন তদক্ষক াইক্ষিক্ষছ এমন
+empathy	সহানুভূতি;
+emulate	সমকক্ষ হক্ষি ভচ্িা করা
+enervating	স্নােুহীন করা; িতক্তহীন করা; সাহসহীন করা; দবু থ করা;
+ephemeral	অল্পক্ষণ স্থ্ােী
+evanescent	ক্ষণস্থ্ােী; তব ীেমান
+exemplary	দিৃ ান্তমূ ক, আদিথস্বরূপ
+extenuating	ঘুকারক; হ্ররাসকারক
+florid	বক্ষণথাজ্জ্ব ; অ ংকারপূণথ
+forbearance	বি থয; সতহঞ্া্ ুুিা; তনবৃতত্ত
+fortitude	বীরত্বপূণথ সতহঞ্ুিা
+fortuitous	আকতস্মক; বদবাৎ সংঘটনিী
+foster	া ন পা ন করা
+fraught	পূণথ
+frugal	তমিবযেী
+hackneyed	বিাপচ্া; গিানুগতিক; পচ্া; বহু বযবহৃি;
+haughty	গতবথি; উদ্ধি
+hedonist	আনন্দবাদী দািথতনক;
+hypothesis	আক্ষগ ভর্ক্ষকই া সিয বক্ষ ভমক্ষন ভনওো হক্ষেক্ষছ
+impetuous	আক্ষবগপ্রবন; হঠকারী
+impute	আক্ষরাপ করা
+inconsequential	িুচ্ছ; অবান্তর; ুতক্তিারাহীন; তনষ্ফ ;
+inevitable	অতনবথা থ, অবিযম্ভাবী
+intuitive	স্বজ্ঞাি; স্বজ্ঞামূ ক; স্বজ্ঞা ব্ধ;
+jubilation	আনন্দধ্বতন; জেধ্বতন;
+lobbyist	িদতবরকারী
+longevity	দীঘথােু; আেু; পরমােু; আেূ; বৃদ্ধ বেস; দীঘথ জীবন; দীঘথ আেু;
+mundane	পাতর্থক, জাগতিক
+nonchalant	উক্ষত্তজনা বা উদ্দীপনাহীন
+opulent	িনী, ঐি থিা ী, প্রচ্ুর প থাপ্ত
+orator	বক্তা ; জনসািারক্ষণর সমক্ষক্ষ ত তন বক্তৃ িা কক্ষরন ;
+ostentatious	ভানপূণথ; জাোঁক কক্ষর এমন; জাোঁকা ; জাোঁককারী;
+parched	শুষ্ক; তবশুষ্ক; দগ্ধ; দগ্ধা; ষৎ ভতজথি; ভরৌদ্রদগ্ধ; ভরৌদ্রদগ্ধ;
+perfidious	তবিাসহীন; তবিাসঘািক; অতবিাসী; অতবিি;
+pragmatic	ভ সমি তবষে বদনতন্দন জীবক্ষনর পক্ষক্ষ প্রক্ষোজন ভসসব সম্পতকথ
+precocious	অকা পক্ক, এোঁচ্ক্ষড় পাকা
+pretentious	দাতম্ভক; ভণ্ড; িৃি; ভানপূণথ; তমর্যা দাতবপূণথ;
+procrastinate	দীঘথসূত্রী হওো
+prosaic	গিানুগতিক; গদযমে; ভবরতসক; সািারণ; গদযিু য; নীরস;
+prosperity	উন্নতি, ভসৌভাগয
+provocative	রাগাক্ষনা কুতপি করা
+prudent	তবচ্ক্ষণ, দরূ দিী
+querulous	অসন্তুি; অনুক্ষ াগকারী; ঝগড়াক্ষট;
+rancorous	তবক্ষদ্বষপূণথ; তহংসাপূণথ
+reclusive	তনুঃসঙ্গভাক্ষব বসাবাসকারী বযতক্ত
+reconciliation	পুনতমথ ন, সামঞ্জসয তবিান; খাপ খাওোন
+renovation	নবরূপদান
+restrained	সং মী; সং ি
+reverence	গভীর ভতক্ত, সিান
+sagacity	তবচ্ক্ষণিা, তবজ্ঞিা
+scrutinize	পুঙ্খানুপুঙ্খভাক্ষব বা িন্ন িন্ন কক্ষর পরীক্ষা করা ; িদন্ত করা ; সমযক্ পরীক্ষা করা
+spontaneous	স্বি:স্ফূিথ, ভস্বচ্ছাবৃত্ত
+spurious	তমর্যা; কৃতত্রম; খাোঁটি নে এমন; ভভজা
+submissive	বিয; বািয
+substantiate	প্রতিপন্ন করা; বািবাতেি করা; মূিথ করা; প্রমাণ করা;
+subtle	অতিসূক্ষ; রহসযমে বা ইতন্দ্রক্ষের অক্ষগাচ্র
+superficial	ওপর-ওপর বা ভাসা-ভাসা
+superfluous	প্রক্ষোজক্ষনর অতিতরক্ত
+surreptitious	ভগাপক্ষন করা; ভগাপনীে
+tactful	ভকৌি ী;
+tenacious	নাক্ষছারবান্দা ; একগুক্ষে ; সংসক্ত ; চ্টচ্ক্ষট
+transient	অস্থ্ােী; ক্ষণকা ীন; অতনত্যে; ক্ষণজীবী; আকাত ক;
+venerable	শ্রক্ষদ্ধে; ভতক্তভাজন
+vindicate	সিযিা বা ার্ার্থয প্রতিপাদন করা
+intrepid	অকুক্ষিাভে, ভেিূণয, সাহসী
+convergence	অতভসৃতি; এক-ভকন্দ্রাতভমুখিা; অতভসরণ;
+wary	সিকথ
