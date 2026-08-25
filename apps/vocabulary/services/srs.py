@@ -27,9 +27,21 @@ def derive_status(srs) -> str:
     return SRSStatus.NEW
 
 
-def update_srs(user_word_srs, is_correct: bool, response_time_sec: float | None = None):
+# Flashcard self-rating buttons map onto SM-2 quality scores.
+RATING_QUALITY = {"again": 1, "hard": 3, "good": 4, "easy": 5}
+
+
+def update_srs(
+    user_word_srs,
+    is_correct: bool,
+    response_time_sec: float | None = None,
+    quality: int | None = None,
+):
     srs = user_word_srs
-    quality = score_to_quality(is_correct, response_time_sec)
+    if quality is None:
+        quality = score_to_quality(is_correct, response_time_sec)
+    else:
+        is_correct = quality >= 3
 
     srs.total_reviews += 1
     srs.last_reviewed_at = timezone.now()
@@ -89,3 +101,19 @@ def apply_quiz_results_to_srs(user, quiz_questions):
         srs, _ = UserWordSRS.objects.get_or_create(user=user, word=question.word)
         update_srs(srs, is_correct=bool(question.is_correct))
         srs.save()
+
+
+def apply_rating(user, word, rating: str):
+    """Grade a flashcard from the Again/Hard/Good/Easy buttons."""
+    from apps.vocabulary.models import UserWordSRS
+    from apps.vocabulary.services.activity import record_activity
+
+    quality = RATING_QUALITY.get(rating)
+    if quality is None:
+        return None
+
+    srs, _ = UserWordSRS.objects.get_or_create(user=user, word=word)
+    update_srs(srs, is_correct=quality >= 3, quality=quality)
+    srs.save()
+    record_activity(user, correct=quality >= 3)
+    return srs

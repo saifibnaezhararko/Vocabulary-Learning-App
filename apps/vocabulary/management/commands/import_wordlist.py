@@ -4,6 +4,7 @@ from pathlib import Path
 from django.core.management.base import BaseCommand
 from django.db import models
 
+from apps.vocabulary.data.word_data import WORD_DATA
 from apps.vocabulary.models import PackCategory, PartOfSpeech, Word, WordPack
 
 # Advanced section starts on PDF page 15 (see extract)
@@ -136,14 +137,24 @@ class Command(BaseCommand):
                     sentences.append(f"The word '{english}' means: {item['english_meaning']}")
                     sentences = sentences[:2]
 
+                # The PDF's Bengali column is mangled by a broken subset font,
+                # so curated data always wins where we have it.
+                curated = WORD_DATA.get(english.lower())
+                if curated:
+                    bengali, pronunciation, antonyms = curated
+                else:
+                    bengali = item.get("bengali_meaning") or item.get("english_meaning", "")
+                    pronunciation, antonyms = "", []
+
                 Word.objects.create(
                     pack=pack,
                     english=english,
+                    pronunciation=pronunciation,
                     english_meaning=item.get("english_meaning", ""),
-                    bengali_meaning=item.get("bengali_meaning") or item.get("english_meaning", ""),
+                    bengali_meaning=bengali,
                     part_of_speech=guess_pos(english, item.get("english_meaning", "")),
                     synonyms=item.get("synonyms") or [],
-                    antonyms=[],
+                    antonyms=antonyms,
                     example_sentences=sentences,
                     order_in_pack=order,
                 )

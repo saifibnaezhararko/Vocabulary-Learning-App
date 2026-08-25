@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 
@@ -59,3 +60,38 @@ class MockTestQuestion(models.Model):
     class Meta:
         ordering = ["order"]
         unique_together = [("mock_test", "order")]
+
+
+class MockTestAttempt(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="mock_attempts"
+    )
+    mock_test = models.ForeignKey(MockTest, on_delete=models.CASCADE, related_name="attempts")
+    started_at = models.DateTimeField(auto_now_add=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    total_questions = models.PositiveSmallIntegerField(default=0)
+    correct_answers = models.PositiveSmallIntegerField(default=0)
+    score_percent = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["-started_at"]
+
+    def __str__(self):
+        return f"{self.user} — {self.mock_test} ({self.score_percent}%)"
+
+
+class MockTestAnswer(models.Model):
+    attempt = models.ForeignKey(
+        MockTestAttempt, on_delete=models.CASCADE, related_name="answers"
+    )
+    exercise = models.ForeignKey(GrammarExercise, on_delete=models.CASCADE)
+    selected = models.CharField(max_length=255, blank=True)
+    is_correct = models.BooleanField(default=False)
+    order = models.PositiveSmallIntegerField(default=1)
+
+    class Meta:
+        ordering = ["order"]
+        unique_together = [("attempt", "exercise")]
+
+    def __str__(self):
+        return f"{self.attempt_id} — Q{self.order}"

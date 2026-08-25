@@ -1,6 +1,13 @@
 from django.contrib import admin
 
-from .models import Bookmark, UserPackProgress, UserWordSRS, Word, WordPack
+from .models import (
+    Bookmark,
+    StudyDay,
+    UserPackProgress,
+    UserWordSRS,
+    Word,
+    WordPack,
+)
 
 
 class WordInline(admin.TabularInline):
@@ -53,3 +60,9 @@ class UserPackProgressAdmin(admin.ModelAdmin):
 class UserWordSRSAdmin(admin.ModelAdmin):
     list_display = ("user", "word", "status", "interval_days", "correct_streak", "next_review_at")
     list_filter = ("status",)
+
+
+@admin.register(StudyDay)
+class StudyDayAdmin(admin.ModelAdmin):
+    list_display = ("user", "date", "reviews", "correct", "accuracy")
+    list_filter = ("date",)

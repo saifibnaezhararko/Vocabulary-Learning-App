@@ -146,3 +146,28 @@ class UserWordSRS(models.Model):
         if self.total_reviews == 0:
             return 0
         return round(100 * self.total_correct / self.total_reviews, 1)
+
+
+class StudyDay(models.Model):
+    """One row per user per calendar day — powers streaks and the heatmap."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="study_days"
+    )
+    date = models.DateField()
+    reviews = models.PositiveIntegerField(default=0)
+    correct = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        unique_together = [("user", "date")]
+        ordering = ["-date"]
+        indexes = [models.Index(fields=["user", "date"])]
+
+    def __str__(self):
+        return f"{self.user} — {self.date} ({self.reviews} reviews)"
+
+    @property
+    def accuracy(self):
+        if self.reviews == 0:
+            return 0
+        return round(100 * self.correct / self.reviews)

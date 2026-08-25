@@ -1,6 +1,12 @@
 from django.contrib import admin
 
-from .models import GrammarExercise, GrammarTopic, MockTest, MockTestQuestion
+from .models import (
+    GrammarExercise,
+    GrammarTopic,
+    MockTest,
+    MockTestAttempt,
+    MockTestQuestion,
+)
 
 
 class GrammarExerciseInline(admin.TabularInline):
@@ -31,3 +37,9 @@ class MockTestAdmin(admin.ModelAdmin):
     list_display = ("title", "exam_pattern", "duration_minutes", "is_active")
     prepopulated_fields = {"slug": ("title",)}
     inlines = [MockTestQuestionInline]
+
+
+@admin.register(MockTestAttempt)
+class MockTestAttemptAdmin(admin.ModelAdmin):
+    list_display = ("user", "mock_test", "score_percent", "correct_answers", "completed_at")
+    list_filter = ("mock_test", "completed_at")
