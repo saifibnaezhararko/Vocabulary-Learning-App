@@ -1,0 +1,8 @@
+<form hx-post="{% url 'vocabulary:toggle_bookmark' word.id %}"
+      hx-target="#bookmark-{{ word.id }}"
+      hx-swap="innerHTML">
+  {% csrf_token %}
+  <button type="submit" class="text-2xl" title="Bookmark">
+    {% if bookmarked %}⭐{% else %}☆{% endif %}
+  </button>
+</form>

@@ -1,0 +1,17 @@
+﻿raw entries 40
+parsed 40
+autograph a | signature, especially of a famous person, written  | syns 3 | sent True
+audio relating to | sound or the reproduction of sound | syns 3 | sent True
+annexation the action | of annexing something, especially territory | syns 3 | sent True
+agenda a list | of items to be discussed at a formal meeting | syns 3 | sent True
+accessories additional items | that enhance or decorate something | syns 3 | sent True
+...
+.venv\Scripts\python : Traceback (most recent call last):
+At C:\Users\user\AppData\Local\Temp\ps-script-76c82d66-e368-4b64-88b5-50faa483b1fa.ps1:80 char:22
++ cd c:\vocabpractice; .venv\Scripts\python -c "
++                      ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "<string>", line 92, in <module>
+TypeError: string indices must be integers, not 'str'

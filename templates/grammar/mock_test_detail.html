@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ test.title }}{% endblock %}
+{% block content %}
+<a href="{% url 'grammar:mock_test_list' %}" class="text-blue-600">← Back</a>
+<h1 class="text-3xl font-bold mt-2 mb-2">{{ test.title }}</h1>
+<p class="text-gray-500 mb-6">{{ test.duration_minutes }} minutes · {{ questions|length }} questions</p>
+
+<div class="space-y-6">
+  {% for mq in questions %}
+    <div class="p-5 bg-white dark:bg-gray-800 rounded-xl shadow">
+      <p class="font-medium mb-3">{{ forloop.counter }}. {{ mq.exercise.prompt }}</p>
+      <ul class="space-y-1">
+        {% for opt in mq.exercise.options %}
+          <li class="text-sm">• {{ opt }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

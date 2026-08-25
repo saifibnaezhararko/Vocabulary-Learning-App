@@ -1,0 +1,3487 @@
+[
+  {
+    "english": "autograph",
+    "english_meaning": "A signature, especially of a famous person, written by hand",
+    "bengali_meaning": "স্বাক্ষর",
+    "synonyms": [
+      "signature",
+      "endorsement",
+      "inscription"
+    ],
+    "example_sentences": [
+      "The fan eagerly awaited the celebrity's autograph."
+    ],
+    "page": 3
+  },
+  {
+    "english": "audio",
+    "english_meaning": "Relating to sound or the reproduction of sound",
+    "bengali_meaning": "শ্রুতি",
+    "synonyms": [
+      "sound",
+      "auditory",
+      "sonic"
+    ],
+    "example_sentences": [
+      "We listened to music through the new audio system."
+    ],
+    "page": 3
+  },
+  {
+    "english": "abstract",
+    "english_meaning": "Existing in thought or as an idea but not having a physical or concrete existence",
+    "bengali_meaning": "সারসংক্ষক্ষপ",
+    "synonyms": [
+      "theoretical",
+      "conceptual",
+      "non-concrete"
+    ],
+    "example_sentences": [
+      "The painting was an abstract representation of emotions."
+    ],
+    "page": 3
+  },
+  {
+    "english": "annexation",
+    "english_meaning": "The action of annexing something, especially territory",
+    "bengali_meaning": "অতিগ্রহণ/সংক্ষ াজন",
+    "synonyms": [
+      "takeover",
+      "appropriation",
+      "annexure"
+    ],
+    "example_sentences": [
+      "The annexation of the neighboring town doubled the size of our city."
+    ],
+    "page": 3
+  },
+  {
+    "english": "agenda",
+    "english_meaning": "A list of items to be discussed at a formal meeting",
+    "bengali_meaning": "আক্ষ াচ্যসূতচ্",
+    "synonyms": [
+      "schedule",
+      "itinerary",
+      "program"
+    ],
+    "example_sentences": [
+      "Let's review the agenda for today's meeting."
+    ],
+    "page": 3
+  },
+  {
+    "english": "accessories",
+    "english_meaning": "Additional items that enhance or decorate something",
+    "bengali_meaning": "সরঞ্জাম",
+    "synonyms": [
+      "extras",
+      "attachments",
+      "add- ons"
+    ],
+    "example_sentences": [
+      "She accessorized her outfit with a colorful scarf."
+    ],
+    "page": 3
+  },
+  {
+    "english": "acting",
+    "english_meaning": "The activity or profession of performing in plays, movies, or television productions",
+    "bengali_meaning": "ভারপ্রাপ্ত",
+    "synonyms": [
+      "performance",
+      "portrayal",
+      "enactment"
+    ],
+    "example_sentences": [
+      "He dreamed of becoming an actor and practiced acting every day."
+    ],
+    "page": 3
+  },
+  {
+    "english": "autonomous",
+    "english_meaning": "Having self-government or independence",
+    "bengali_meaning": "স্বািীন",
+    "synonyms": [
+      "independent",
+      "self- governing",
+      "sovereign"
+    ],
+    "example_sentences": [
+      "The country granted autonomy to the region, allowing it to govern itself."
+    ],
+    "page": 3
+  },
+  {
+    "english": "affidavit",
+    "english_meaning": "A written statement confirmed by oath or affirmation, for use as evidence in court",
+    "bengali_meaning": "প্রমাণপত্র/হ ফনামা",
+    "synonyms": [
+      "sworn statement",
+      "deposition",
+      "testimony"
+    ],
+    "example_sentences": [
+      "He signed the affidavit, swearing to tell the truth in court."
+    ],
+    "page": 3
+  },
+  {
+    "english": "auction",
+    "english_meaning": "A public sale in which goods or property are sold to the highest bidder",
+    "bengali_meaning": "তন াম",
+    "synonyms": [
+      "sale",
+      "bidding",
+      "auctioning"
+    ],
+    "example_sentences": [
+      "The auctioneer started the bidding for the valuable painting."
+    ],
+    "page": 3
+  },
+  {
+    "english": "adhoc",
+    "english_meaning": "Formed, arranged, or done for a particular purpose only",
+    "bengali_meaning": "িদার্থক",
+    "synonyms": [
+      "makeshift",
+      "improvised",
+      "impromptu"
+    ],
+    "example_sentences": [
+      "The committee held an ad hoc meeting to address the urgent issue."
+    ],
+    "page": 3
+  },
+  {
+    "english": "allegation",
+    "english_meaning": "A claim or assertion that someone has done something illegal or wrong, typically one made without proof",
+    "bengali_meaning": "অতভক্ষ াগ",
+    "synonyms": [
+      "accusation",
+      "claim",
+      "charge"
+    ],
+    "example_sentences": [
+      "The allegation against him proved to be false."
+    ],
+    "page": 3
+  },
+  {
+    "english": "biography",
+    "english_meaning": "An account of someone's life written by someone else",
+    "bengali_meaning": "জীবনী",
+    "synonyms": [
+      "life story",
+      "autobiography",
+      "memoir"
+    ],
+    "example_sentences": [
+      "She read a biography of her favorite historical figure."
+    ],
+    "page": 4
+  },
+  {
+    "english": "bail",
+    "english_meaning": "The temporary release of an accused person awaiting trial, sometimes on condition that a sum of money be lodged to guarantee their appearance in court",
+    "bengali_meaning": "জাতমন",
+    "synonyms": [
+      "bond",
+      "surety",
+      "security"
+    ],
+    "example_sentences": [
+      "The judge set bail for the accused at $10,000."
+    ],
+    "page": 4
+  },
+  {
+    "english": "banquet",
+    "english_meaning": "A large meal or feast, typically one in celebration of something",
+    "bengali_meaning": "ভভাজসভা",
+    "synonyms": [
+      "feast",
+      "dinner",
+      "reception"
+    ],
+    "example_sentences": [
+      "The banquet featured a delicious array of dishes."
+    ],
+    "page": 4
+  },
+  {
+    "english": "bidder",
+    "english_meaning": "A person or organization making a formal offer for something, especially at an auction",
+    "bengali_meaning": "তন াম ডাতকক্ষে",
+    "synonyms": [
+      "offeror",
+      "proposer",
+      "contender"
+    ],
+    "example_sentences": [
+      "The highest bidder won the antique vase at the auction."
+    ],
+    "page": 4
+  },
+  {
+    "english": "bilingual",
+    "english_meaning": "Able to speak two languages fluently",
+    "bengali_meaning": "ভদাভাষী",
+    "synonyms": [
+      "multilingual",
+      "fluent",
+      "bilingualism"
+    ],
+    "example_sentences": [
+      "Being bilingual, she easily switched between languages during the conversation."
+    ],
+    "page": 4
+  },
+  {
+    "english": "bankrupt",
+    "english_meaning": "Declared in law unable to pay outstanding debts",
+    "bengali_meaning": "ভদউত ো",
+    "synonyms": [
+      "insolvent",
+      "broke",
+      "destitute"
+    ],
+    "example_sentences": [
+      "After declaring bankruptcy, he had to sell his possessions to pay off debts."
+    ],
+    "page": 4
+  },
+  {
+    "english": "ballot",
+    "english_meaning": "A process of voting, in writing and typically in secret",
+    "bengali_meaning": "ভভাট",
+    "synonyms": [
+      "vote",
+      "election",
+      "poll"
+    ],
+    "example_sentences": [
+      "Citizens cast their ballot in the presidential election."
+    ],
+    "page": 4
+  },
+  {
+    "english": "booklet",
+    "english_meaning": "A small book consisting of a few pages, typically with paper covers",
+    "bengali_meaning": "পুতিকা",
+    "synonyms": [
+      "pamphlet",
+      "brochure",
+      "leaflet"
+    ],
+    "example_sentences": [
+      "The booklet contained all the information needed for the workshop."
+    ],
+    "page": 4
+  },
+  {
+    "english": "bulletin",
+    "english_meaning": "A short official statement or broadcast summary of news",
+    "bengali_meaning": "জ্ঞাপনপত্র",
+    "synonyms": [
+      "newsletter",
+      "report",
+      "announcement"
+    ],
+    "example_sentences": [
+      "The bulletin board displayed announcements for upcoming events."
+    ],
+    "page": 4
+  },
+  {
+    "english": "by-election",
+    "english_meaning": "An election held to fill a political office that has become vacant between regularly scheduled elections",
+    "bengali_meaning": "উপতনবথাচ্ন",
+    "synonyms": [
+      "special election",
+      "interim election",
+      "supplementary election"
+    ],
+    "example_sentences": [
+      "A by-election was held to fill the vacant seat in parliament."
+    ],
+    "page": 4
+  },
+  {
+    "english": "caption",
+    "english_meaning": "A title or brief explanation appended to an article, illustration, cartoon, or poster",
+    "bengali_meaning": ")অিযাে, তনবন্ধ, পৃষ্ঠা ইিযাতদর তিক্ষরানাম",
+    "synonyms": [
+      "heading",
+      "subtitle",
+      "legend"
+    ],
+    "example_sentences": [
+      "She wrote a witty caption for the photo she posted on social media."
+    ],
+    "page": 4
+  },
+  {
+    "english": "catalogue",
+    "english_meaning": "A complete list of items, typically one in alphabetical or other systematic order",
+    "bengali_meaning": "িাত কা",
+    "synonyms": [
+      "inventory",
+      "directory",
+      "index"
+    ],
+    "example_sentences": [
+      "He flipped through the catalogue, looking for the item he wanted to purchase."
+    ],
+    "page": 4
+  },
+  {
+    "english": "copyright",
+    "english_meaning": "The exclusive legal right, given to an originator or an assignee to print, publish, perform, film, or record literary, artistic, or musical material",
+    "bengali_meaning": "ভ খস্বত্ত্ব/ক্ষমিাস্বত্ব",
+    "synonyms": [
+      "intellectual property rights",
+      "author's rights",
+      "copyrighting"
+    ],
+    "example_sentences": [
+      "The author registered the copyright for his latest novel."
+    ],
+    "page": 5
+  },
+  {
+    "english": "cabinet",
+    "english_meaning": "A cupboard with drawers or shelves for storing or displaying articles",
+    "bengali_meaning": "আ মাতর",
+    "synonyms": [
+      "cupboard",
+      "closet",
+      "storage"
+    ],
+    "example_sentences": [
+      "The cabinet meeting addressed pressing issues affecting the nation."
+    ],
+    "page": 5
+  },
+  {
+    "english": "cartoon",
+    "english_meaning": "A simple drawing showing the features of its subjects in a humorously exaggerated way, especially a satirical one in a newspaper or magazine",
+    "bengali_meaning": "বযঙ্গতচ্ত্র",
+    "synonyms": [
+      "comic",
+      "caricature",
+      "illustration"
+    ],
+    "example_sentences": [
+      "The cartoon characters made the children laugh."
+    ],
+    "page": 5
+  },
+  {
+    "english": "circle",
+    "english_meaning": "A round plane figure whose boundary consists of points equidistant from a fixed point",
+    "bengali_meaning": "বৃত্ত",
+    "synonyms": [
+      "ring",
+      "loop",
+      "round"
+    ],
+    "example_sentences": [
+      "The children sat in a circle during storytime."
+    ],
+    "page": 5
+  },
+  {
+    "english": "code",
+    "english_meaning": "A system of words, letters, figures, or other symbols substituted for other words, letters, etc., especially for the purposes of secrecy",
+    "bengali_meaning": "সংক্ষকি",
+    "synonyms": [
+      "cipher",
+      "encryption",
+      "cryptogram"
+    ],
+    "example_sentences": [
+      "The programmer wrote a complex code to solve the problem."
+    ],
+    "page": 5
+  },
+  {
+    "english": "cold war",
+    "english_meaning": "A state of political hostility between countries characterized by threats, propaganda, and other measures short of open warfare",
+    "bengali_meaning": "স্নােূ ুদ্ধ",
+    "synonyms": [
+      "standoff",
+      "rivalry",
+      "tension"
+    ],
+    "example_sentences": [
+      "The cold war between the two countries lasted for decades."
+    ],
+    "page": 5
+  },
+  {
+    "english": "comet",
+    "english_meaning": "A celestial object consisting of a nucleus of ice and dust and, when near the sun, a ‘tail’ of gas and dust particles pointing away from the sun",
+    "bengali_meaning": "িূমক্ষকিু",
+    "synonyms": [
+      "shooting star",
+      "meteor",
+      "comet"
+    ],
+    "example_sentences": [
+      "They spotted a comet streaking across the night sky."
+    ],
+    "page": 5
+  },
+  {
+    "english": "correspondent",
+    "english_meaning": "A person who writes letters to a newspaper or periodical, especially on a regular basis, or who provides reports or articles to a newspaper or broadcaster",
+    "bengali_meaning": "সংবাদদািা",
+    "synonyms": [
+      "reporter",
+      "journalist",
+      "contributor"
+    ],
+    "example_sentences": [
+      "The correspondent reported live from the scene of the accident."
+    ],
+    "page": 5
+  },
+  {
+    "english": "custom",
+    "english_meaning": "A traditional and widely accepted way of behaving or doing something that is specific to a particular society, place, or time",
+    "bengali_meaning": "প্রর্া/শুল্ক",
+    "synonyms": [
+      "tradition",
+      "practice",
+      "habit"
+    ],
+    "example_sentences": [
+      "Customs officials inspected the goods at the border."
+    ],
+    "page": 5
+  },
+  {
+    "english": "concession",
+    "english_meaning": "A thing that is granted, especially in response to demands; a thing conceded",
+    "bengali_meaning": "ছাড়",
+    "synonyms": [
+      "allowance",
+      "privilege",
+      "license"
+    ],
+    "example_sentences": [
+      "The company made a concession to the workers' demands."
+    ],
+    "page": 5
+  },
+  {
+    "english": "dynamic",
+    "english_meaning": "Characterized by constant change, activity, or progress",
+    "bengali_meaning": "গতিিী",
+    "synonyms": [
+      "energetic",
+      "lively",
+      "active"
+    ],
+    "example_sentences": [
+      "The dynamic speaker captivated the audience with her words."
+    ],
+    "page": 5
+  },
+  {
+    "english": "deed",
+    "english_meaning": "An action that is performed intentionally or consciously",
+    "bengali_meaning": "দত",
+    "synonyms": [
+      "act",
+      "action",
+      "accomplishment"
+    ],
+    "example_sentences": [
+      "She signed the deed to her new house."
+    ],
+    "page": 5
+  },
+  {
+    "english": "data",
+    "english_meaning": "Facts and statistics collected together for reference or analysis",
+    "bengali_meaning": "উপাত্ত",
+    "synonyms": [
+      "information",
+      "facts",
+      "figures"
+    ],
+    "example_sentences": [
+      "The scientist analyzed the data collected from the experiment."
+    ],
+    "page": 6
+  },
+  {
+    "english": "documentary",
+    "english_meaning": "Consisting of or based on official documents",
+    "bengali_meaning": "প্রামাণয",
+    "synonyms": [
+      "factual",
+      "nonfiction",
+      "informative"
+    ],
+    "example_sentences": [
+      "The documentary explored the life of a famous artist."
+    ],
+    "page": 6
+  },
+  {
+    "english": "dialect",
+    "english_meaning": "A particular form of a language that is peculiar to a specific region or social group",
+    "bengali_meaning": "উপভাষা",
+    "synonyms": [
+      "vernacular",
+      "accent",
+      "jargon"
+    ],
+    "example_sentences": [
+      "They spoke in a dialect unique to their region."
+    ],
+    "page": 6
+  },
+  {
+    "english": "debate",
+    "english_meaning": "A formal discussion on a particular topic in a public meeting or legislative assembly, in which opposing arguments are put forward",
+    "bengali_meaning": "তবিকথ",
+    "synonyms": [
+      "discussion",
+      "argument",
+      "discourse"
+    ],
+    "example_sentences": [
+      "The debate over the proposed law lasted for hours."
+    ],
+    "page": 6
+  },
+  {
+    "english": "evaluation",
+    "english_meaning": "The making of a judgment about the amount, number, or value of something; assessment",
+    "bengali_meaning": "মূ যােন",
+    "synonyms": [
+      "assessment",
+      "appraisal",
+      "analysis"
+    ],
+    "example_sentences": [
+      "The evaluation of his performance was positive."
+    ],
+    "page": 6
+  },
+  {
+    "english": "external",
+    "english_meaning": "Belonging to or forming the outer surface or structure of something",
+    "bengali_meaning": "বাহয",
+    "synonyms": [
+      "outer",
+      "exterior",
+      "outside"
+    ],
+    "example_sentences": [
+      "They hired an external consultant to review their business strategy."
+    ],
+    "page": 6
+  },
+  {
+    "english": "estimate",
+    "english_meaning": "An approximate calculation or judgment of the value, number, quantity, or extent of something",
+    "bengali_meaning": "আনুমাতনক মূ যােন",
+    "synonyms": [
+      "approximation",
+      "assessment",
+      "guesswork"
+    ],
+    "example_sentences": [
+      "The estimate for the project was higher than expected."
+    ],
+    "page": 6
+  },
+  {
+    "english": "embargo",
+    "english_meaning": "An official ban on trade or other commercial activity with a particular country",
+    "bengali_meaning": "তনক্ষষিাজ্ঞা",
+    "synonyms": [
+      "ban",
+      "prohibition",
+      "sanction"
+    ],
+    "example_sentences": [
+      "The embargo on trade with the neighboring country hurt the economy."
+    ],
+    "page": 6
+  },
+  {
+    "english": "eyewitness",
+    "english_meaning": "A person who has seen something happening and can give a first-hand description of it",
+    "bengali_meaning": "প্রিযক্ষদষী",
+    "synonyms": [
+      "observer",
+      "spectator",
+      "onlooker"
+    ],
+    "example_sentences": [
+      "The eyewitness testified in court about what he saw."
+    ],
+    "page": 6
+  },
+  {
+    "english": "ethics",
+    "english_meaning": "Moral principles that govern a person's behavior or the conducting of an activity",
+    "bengali_meaning": "নীতিতবদযা",
+    "synonyms": [
+      "morals",
+      "principles",
+      "values"
+    ],
+    "example_sentences": [
+      "He questioned the ethics of the decision made by the company."
+    ],
+    "page": 6
+  },
+  {
+    "english": "eye wash",
+    "english_meaning": "A solution for rinsing the eye, used to relieve irritation or remove foreign bodies",
+    "bengali_meaning": "ভিাোঁকা",
+    "synonyms": [
+      "eye solution",
+      "eye cleanser",
+      "eyewash"
+    ],
+    "example_sentences": [
+      "She used an eye wash to rinse her irritated eyes."
+    ],
+    "page": 6
+  },
+  {
+    "english": "fine arts",
+    "english_meaning": "Creative art forms, such as painting, sculpture, music, dance, and theater, that are appreciated for their beauty or emotional power",
+    "bengali_meaning": "চ্ারুক া",
+    "synonyms": [
+      "visual arts",
+      "performing arts",
+      "humanities"
+    ],
+    "example_sentences": [
+      "The museum displayed fine arts from different cultures."
+    ],
+    "page": 6
+  },
+  {
+    "english": "fiction",
+    "english_meaning": "Literature in the form of prose, especially novels, that describes imaginary events and people",
+    "bengali_meaning": "কল্পকাতহনী",
+    "synonyms": [
+      "storytelling",
+      "narrative",
+      "literature"
+    ],
+    "example_sentences": [
+      "She enjoyed reading fiction novels in her free time."
+    ],
+    "page": 6
+  },
+  {
+    "english": "file",
+    "english_meaning": "A folder or box for holding loose papers together and in order for easy reference and retrieval",
+    "bengali_meaning": "নর্ী",
+    "synonyms": [
+      "folder",
+      "dossier",
+      "document"
+    ],
+    "example_sentences": [
+      "He organized his documents neatly in a file cabinet."
+    ],
+    "page": 6
+  },
+  {
+    "english": "fundamental",
+    "english_meaning": "Forming a necessary base or core; of central importance",
+    "bengali_meaning": "ভমৌত ক",
+    "synonyms": [
+      "essential",
+      "basic",
+      "primary"
+    ],
+    "example_sentences": [
+      "Understanding basic math concepts is fundamental for solving more complex problems."
+    ],
+    "page": 7
+  },
+  {
+    "english": "forecast",
+    "english_meaning": "A prediction or estimate of future events, especially the weather",
+    "bengali_meaning": "পূবথানুমান",
+    "synonyms": [
+      "prediction",
+      "projection",
+      "outlook"
+    ],
+    "example_sentences": [
+      "The weather forecast predicted heavy rain for tomorrow."
+    ],
+    "page": 7
+  },
+  {
+    "english": "face value",
+    "english_meaning": "The apparent worth or value of something, as opposed to its intrinsic value",
+    "bengali_meaning": "অতভতহি মূ য",
+    "synonyms": [
+      "nominal value",
+      "apparent value",
+      "stated value"
+    ],
+    "example_sentences": [
+      "He took the politician's promise at face value, believing it without question."
+    ],
+    "page": 7
+  },
+  {
+    "english": "farce",
+    "english_meaning": "A comic dramatic work using buffoonery and horseplay and typically including crude characterization and ludicrously improbable situations",
+    "bengali_meaning": "প্রহসন",
+    "synonyms": [
+      "comedy",
+      "parody",
+      "satire"
+    ],
+    "example_sentences": [
+      "The comedy show turned into a farce when the actors forgot their lines and props."
+    ],
+    "page": 7
+  },
+  {
+    "english": "grant",
+    "english_meaning": "A sum of money given by an organization, especially a government, for a particular purpose",
+    "bengali_meaning": "অনুদান",
+    "synonyms": [
+      "subsidy",
+      "allowance",
+      "endowment"
+    ],
+    "example_sentences": [
+      "The grant allowed the researchers to conduct their study."
+    ],
+    "page": 7
+  },
+  {
+    "english": "galaxy",
+    "english_meaning": "A system of millions or billions of stars, together with gas and dust, held together by gravitational attraction",
+    "bengali_meaning": "ঞ্ছাোপর্",
+    "synonyms": [
+      "star system",
+      "celestial system",
+      "cosmos"
+    ],
+    "example_sentences": [
+      "Astronomers discovered a new galaxy in the night sky."
+    ],
+    "page": 7
+  },
+  {
+    "english": "gratuity",
+    "english_meaning": "A sum of money given to someone who provides a service or favors for which payment is not expected or required",
+    "bengali_meaning": "পাতরক্ষিাতষক",
+    "synonyms": [
+      "tip",
+      "bonus",
+      "reward"
+    ],
+    "example_sentences": [
+      "She received a gratuity for providing excellent service at the restaurant."
+    ],
+    "page": 7
+  },
+  {
+    "english": "greenhouse",
+    "english_meaning": "A building with glass walls and a glass roof, used for growing plants that need warmth and protection",
+    "bengali_meaning": "সবুজ ব ে",
+    "synonyms": [
+      "hothouse",
+      "conservatory",
+      "glasshouse"
+    ],
+    "example_sentences": [
+      "The greenhouse was filled with colorful flowers and lush plants."
+    ],
+    "page": 7
+  },
+  {
+    "english": "global",
+    "english_meaning": "Relating to or embracing the whole of something; worldwide",
+    "bengali_meaning": "ববতিক",
+    "synonyms": [
+      "worldwide",
+      "international",
+      "universal"
+    ],
+    "example_sentences": [
+      "Global warming is a significant environmental concern."
+    ],
+    "page": 7
+  },
+  {
+    "english": "goods",
+    "english_meaning": "Merchandise or possessions",
+    "bengali_meaning": "পণয",
+    "synonyms": [
+      "merchandise",
+      "commodities",
+      "products"
+    ],
+    "example_sentences": [
+      "The store sells various goods, from clothing to electronics."
+    ],
+    "page": 7
+  },
+  {
+    "english": "green room",
+    "english_meaning": "A room in a theater or studio in which performers can relax before or after a performance",
+    "bengali_meaning": "সাজঘর",
+    "synonyms": [
+      "waiting room",
+      "lounge",
+      "anteroom"
+    ],
+    "example_sentences": [
+      "Backstage, the actors relaxed in the green room before the performance."
+    ],
+    "page": 7
+  },
+  {
+    "english": "guilty",
+    "english_meaning": "Culpable of or responsible for a specified wrongdoing",
+    "bengali_meaning": "ভদাষী",
+    "synonyms": [
+      "culpable",
+      "blameworthy",
+      "responsible"
+    ],
+    "example_sentences": [
+      "He felt guilty for forgetting his friend's birthday."
+    ],
+    "page": 7
+  },
+  {
+    "english": "hygiene",
+    "english_meaning": "Conditions or practices conducive to maintaining health and preventing disease, especially through cleanliness",
+    "bengali_meaning": "স্বাস্থ্যসংক্রান্ত তনেম- প্রক্ষোগ",
+    "synonyms": [
+      "cleanliness",
+      "sanitation",
+      "healthiness"
+    ],
+    "example_sentences": [
+      "Personal hygiene is essential for maintaining good health."
+    ],
+    "page": 7
+  },
+  {
+    "english": "hood",
+    "english_meaning": "A covering for the head and neck with an opening for the face, typically forming part of a coat or cloak",
+    "bengali_meaning": "ভবারকা",
+    "synonyms": [
+      "cowl",
+      "covering",
+      "capote"
+    ],
+    "example_sentences": [
+      "The hood of the car was dented in the accident."
+    ],
+    "page": 8
+  },
+  {
+    "english": "hoarder",
+    "english_meaning": "A person who accumulates items compulsively and stores them in a disorderly manner",
+    "bengali_meaning": "মজিু দার",
+    "synonyms": [
+      "collector",
+      "accumulator",
+      "pack rat"
+    ],
+    "example_sentences": [
+      "He was labeled as a hoarder because of his excessive collecting habits."
+    ],
+    "page": 8
+  },
+  {
+    "english": "hostile",
+    "english_meaning": "Showing or feeling opposition or dislike; unfriendly or aggressive",
+    "bengali_meaning": "ববতর",
+    "synonyms": [
+      "unfriendly",
+      "antagonistic",
+      "aggressive"
+    ],
+    "example_sentences": [
+      "The negotiations turned hostile as neither side was willing to compromise."
+    ],
+    "page": 8
+  },
+  {
+    "english": "hostage",
+    "english_meaning": "A person seized or held as security for the fulfillment of a condition or the payment of a ransom",
+    "bengali_meaning": "তজতি",
+    "synonyms": [
+      "captive",
+      "prisoner",
+      "detainee"
+    ],
+    "example_sentences": [
+      "The hostage situation ended peacefully with no injuries."
+    ],
+    "page": 8
+  },
+  {
+    "english": "home ministry",
+    "english_meaning": "A government department responsible for internal affairs, especially in relation to law enforcement, public security, and civil registration",
+    "bengali_meaning": "স্বরাষ্ট্র মন্ত্রণা ে",
+    "synonyms": [
+      "interior ministry",
+      "home office",
+      "ministry of internal affairs"
+    ],
+    "example_sentences": [
+      "The home ministry announced new security measures."
+    ],
+    "page": 8
+  },
+  {
+    "english": "isolation",
+    "english_meaning": "The process or fact of isolating or being isolated",
+    "bengali_meaning": "সঙ্গতনক্ষরাি",
+    "synonyms": [
+      "segregation",
+      "separation",
+      "detachment"
+    ],
+    "example_sentences": [
+      "The island's isolation made it a perfect vacation spot."
+    ],
+    "page": 8
+  },
+  {
+    "english": "irrigation",
+    "english_meaning": "The supply of water to land or crops to help growth, typically by means of channels",
+    "bengali_meaning": "ভসচ্",
+    "synonyms": [
+      "watering",
+      "watering system",
+      "hydration"
+    ],
+    "example_sentences": [
+      "The farmers installed irrigation systems to water their crops."
+    ],
+    "page": 8
+  },
+  {
+    "english": "idiom",
+    "english_meaning": "A group of words established by usage as having a meaning not deducible from those of the individual words",
+    "bengali_meaning": "বাগিারা",
+    "synonyms": [
+      "expression",
+      "phrase",
+      "saying"
+    ],
+    "example_sentences": [
+      "Learning idioms can be challenging for non-native speakers."
+    ],
+    "page": 8
+  },
+  {
+    "english": "impeachment",
+    "english_meaning": "A charge of misconduct made against the holder of a public office",
+    "bengali_meaning": "অতভিংসন",
+    "synonyms": [
+      "indictment",
+      "accusation",
+      "charge"
+    ],
+    "example_sentences": [
+      "The president faced impeachment for his actions."
+    ],
+    "page": 8
+  },
+  {
+    "english": "interpreter",
+    "english_meaning": "A person who translates spoken words from one language to another, especially as a profession",
+    "bengali_meaning": "অনুবাদক",
+    "synonyms": [
+      "translator",
+      "linguist",
+      "language specialist"
+    ],
+    "example_sentences": [
+      "The interpreter translated the speech into multiple languages."
+    ],
+    "page": 8
+  },
+  {
+    "english": "initial",
+    "english_meaning": "Existing or occurring at the beginning",
+    "bengali_meaning": "আতদ",
+    "synonyms": [
+      "introductory",
+      "primary",
+      "inaugural"
+    ],
+    "example_sentences": [
+      "The initial plan was to launch the product next month."
+    ],
+    "page": 8
+  },
+  {
+    "english": "immigrant",
+    "english_meaning": "A person who comes to live permanently in a foreign country",
+    "bengali_meaning": "অতভবাসী",
+    "synonyms": [
+      "settler",
+      "newcomer",
+      "migrant"
+    ],
+    "example_sentences": [
+      "My grandfather was an immigrant who came to this country for a better life."
+    ],
+    "page": 8
+  },
+  {
+    "english": "journal",
+    "english_meaning": "A daily record of news and events; a diary",
+    "bengali_meaning": "পতত্রকা",
+    "synonyms": [
+      "diary",
+      "periodical",
+      "magazine"
+    ],
+    "example_sentences": [
+      "She recorded her thoughts in her journal every night."
+    ],
+    "page": 8
+  },
+  {
+    "english": "justice",
+    "english_meaning": "Just behavior or treatment",
+    "bengali_meaning": "তবচ্াা্র",
+    "synonyms": [
+      "fairness",
+      "equity",
+      "impartiality"
+    ],
+    "example_sentences": [
+      "The judge upheld justice by delivering a fair verdict."
+    ],
+    "page": 9
+  },
+  {
+    "english": "kindergarten",
+    "english_meaning": "A preschool for children age 4 to 6 years old",
+    "bengali_meaning": "তিশুতবদযা ে",
+    "synonyms": [
+      "nursery school",
+      "preschool",
+      "pre-primary school"
+    ],
+    "example_sentences": [
+      "Children learn basic skills in kindergarten."
+    ],
+    "page": 9
+  },
+  {
+    "english": "light year",
+    "english_meaning": "The distance that light travels in one year, about 9.46 trillion kilometers",
+    "bengali_meaning": "আক্ষ াকবষথ",
+    "synonyms": [
+      "astronomical unit",
+      "light- distance",
+      "cosmic distance"
+    ],
+    "example_sentences": [
+      "A light year is a unit of distance in astronomy."
+    ],
+    "page": 9
+  },
+  {
+    "english": "leap year",
+    "english_meaning": "A year, occurring once every four years, that has 366 days including February 29th",
+    "bengali_meaning": "অতিবষথ",
+    "synonyms": [
+      "bissextile year",
+      "intercalary year",
+      "embolismic year"
+    ],
+    "example_sentences": [
+      "The extra day in a leap year is called February 29th."
+    ],
+    "page": 9
+  },
+  {
+    "english": "landscape",
+    "english_meaning": "All the visible features of an area of countryside or land, often considered in terms of their aesthetic appeal",
+    "bengali_meaning": "ভূদিৃ য",
+    "synonyms": [
+      "scenery",
+      "vista",
+      "panorama"
+    ],
+    "example_sentences": [
+      "The landscape was breathtaking, with mountains stretching as far as the eye could see."
+    ],
+    "page": 9
+  },
+  {
+    "english": "latitude",
+    "english_meaning": "The angular distance of a place north or south of the earth's equator, usually expressed in degrees and minutes",
+    "bengali_meaning": "অক্ষাংি",
+    "synonyms": [
+      "parallel",
+      "longitude",
+      "scope"
+    ],
+    "example_sentences": [
+      "The equator is an example of a line of latitude."
+    ],
+    "page": 9
+  },
+  {
+    "english": "lease",
+    "english_meaning": "A contract by which one party conveys land, property, services, etc., to another for a specified time, usually in return for a periodic payment of rent",
+    "bengali_meaning": "ইজারা",
+    "synonyms": [
+      "rental agreement",
+      "tenancy",
+      "contract"
+    ],
+    "example_sentences": [
+      "They signed a lease for the apartment, agreeing to pay rent monthly."
+    ],
+    "page": 9
+  },
+  {
+    "english": "legend",
+    "english_meaning": "A traditional story sometimes popularly regarded as historical but unauthenticated",
+    "bengali_meaning": "প্রতসদ্ধ কাতহনী",
+    "synonyms": [
+      "myth",
+      "fable",
+      "folklore"
+    ],
+    "example_sentences": [
+      "The legend of King Arthur has been passed down for generations."
+    ],
+    "page": 9
+  },
+  {
+    "english": "manuscript",
+    "english_meaning": "A handwritten or typed piece of writing, such as a book or document",
+    "bengali_meaning": "পাণ্ডুত তপ",
+    "synonyms": [
+      "document",
+      "script",
+      "text"
+    ],
+    "example_sentences": [
+      "The author worked on his manuscript for years before publishing it."
+    ],
+    "page": 9
+  },
+  {
+    "english": "memorandum",
+    "english_meaning": "A written message, especially in business or diplomacy",
+    "bengali_meaning": "স্মারকত তপ",
+    "synonyms": [
+      "memo",
+      "note",
+      "communication"
+    ],
+    "example_sentences": [
+      "The memorandum outlined the details of the agreement."
+    ],
+    "page": 9
+  },
+  {
+    "english": "myth",
+    "english_meaning": "A traditional story, especially one concerning the early history of a people or explaining some natural or social phenomenon",
+    "bengali_meaning": "ভপৌরাতণক কাতহনী",
+    "synonyms": [
+      "legend",
+      "folklore",
+      "tale"
+    ],
+    "example_sentences": [
+      "Ancient civilizations believed in various myths about gods and heroes."
+    ],
+    "page": 9
+  },
+  {
+    "english": "museum",
+    "english_meaning": "A building in which objects of historical, scientific, artistic, or cultural interest are stored and exhibited",
+    "bengali_meaning": "জাদঘু র",
+    "synonyms": [
+      "gallery",
+      "exhibit",
+      "repository"
+    ],
+    "example_sentences": [
+      "The museum displayed artifacts that told the story of ancient civilizations."
+    ],
+    "page": 9
+  },
+  {
+    "english": "manifesto",
+    "english_meaning": "A public declaration of policy and aims, especially one issued before an election by a political party or candidate",
+    "bengali_meaning": "ইিক্ষিহার",
+    "synonyms": [
+      "proclamation",
+      "declaration",
+      "statement"
+    ],
+    "example_sentences": [
+      "The politician published a manifesto outlining his policies."
+    ],
+    "page": 9
+  },
+  {
+    "english": "marketing",
+    "english_meaning": "The action or business of promoting and selling products or services, including market research and advertising",
+    "bengali_meaning": "তবপণন",
+    "synonyms": [
+      "promotion",
+      "advertising",
+      "selling"
+    ],
+    "example_sentences": [
+      "She studied marketing to learn how to promote her business."
+    ],
+    "page": 10
+  },
+  {
+    "english": "measure",
+    "english_meaning": "Ascertain the size, amount, or degree of (something) by using an instrument or device graduated in standard units",
+    "bengali_meaning": "মাপ",
+    "synonyms": [
+      "gauge",
+      "assess",
+      "evaluate"
+    ],
+    "example_sentences": [
+      "He took accurate measure of the room before buying furniture."
+    ],
+    "page": 10
+  },
+  {
+    "english": "nebula",
+    "english_meaning": "A cloud of gas and dust in outer space, visible in the night sky either as an indistinct bright patch or as a dark silhouette against other luminous matter",
+    "bengali_meaning": "নীহাতরকা",
+    "synonyms": [
+      "cloud",
+      "mass",
+      "accumulation"
+    ],
+    "example_sentences": [
+      "Nebulas are vast clouds of gas and dust in space."
+    ],
+    "page": 10
+  },
+  {
+    "english": "nutrition",
+    "english_meaning": "The process of providing or obtaining the food necessary for health and growth",
+    "bengali_meaning": "পুতি",
+    "synonyms": [
+      "nourishment",
+      "sustenance",
+      "diet"
+    ],
+    "example_sentences": [
+      "Good nutrition is essential for maintaining a healthy lifestyle."
+    ],
+    "page": 10
+  },
+  {
+    "english": "nationalization",
+    "english_meaning": "The process of converting a business or industry from private to government ownership or control",
+    "bengali_meaning": "জািীেকরণ",
+    "synonyms": [
+      "state ownership",
+      "socialism",
+      "government control"
+    ],
+    "example_sentences": [
+      "The government announced the nationalization of the oil industry."
+    ],
+    "page": 10
+  },
+  {
+    "english": "nursery",
+    "english_meaning": "A place where plants are grown for sale or for planting elsewhere",
+    "bengali_meaning": "তিশুিা া/িরুষা া",
+    "synonyms": [
+      "greenhouse",
+      "seedbed",
+      "plantation"
+    ],
+    "example_sentences": [
+      "She worked at the nursery, taking care of young children."
+    ],
+    "page": 10
+  },
+  {
+    "english": "note",
+    "english_meaning": "A brief record of points or ideas written down as an aid to memory, especially one made in a book to be used as an aid in a public speech or debate",
+    "bengali_meaning": "মন্তবয",
+    "synonyms": [
+      "jotting",
+      "memo",
+      "annotation"
+    ],
+    "example_sentences": [
+      "He wrote a note to remind himself of the meeting."
+    ],
+    "page": 10
+  },
+  {
+    "english": "nationalism",
+    "english_meaning": "Patriotic feeling, principles, or efforts",
+    "bengali_meaning": "জািীেিাবাদ",
+    "synonyms": [
+      "patriotism",
+      "loyalty",
+      "devotion"
+    ],
+    "example_sentences": [
+      "Nationalism can sometimes lead to conflicts between countries."
+    ],
+    "page": 10
+  },
+  {
+    "english": "ordinance",
+    "english_meaning": "An authoritative order; a decree",
+    "bengali_meaning": "অিযাক্ষদি",
+    "synonyms": [
+      "regulation",
+      "law",
+      "decree"
+    ],
+    "example_sentences": [
+      "The ordinance prohibited parking on the street overnight."
+    ],
+    "page": 10
+  },
+  {
+    "english": "oath",
+    "english_meaning": "A solemn promise, often invoking a divine witness, regarding one's future action or behavior",
+    "bengali_meaning": "িপর্",
+    "synonyms": [
+      "vow",
+      "pledge",
+      "promise"
+    ],
+    "example_sentences": [
+      "He took an oath to uphold the constitution."
+    ],
+    "page": 10
+  },
+  {
+    "english": "portal",
+    "english_meaning": "A doorway, gate, or other entrance, especially a large and elaborate one",
+    "bengali_meaning": "প্রক্ষবিদ্বার",
+    "synonyms": [
+      "entrance",
+      "gateway",
+      "doorway"
+    ],
+    "example_sentences": [
+      "The portal transported them to a different dimension."
+    ],
+    "page": 10
+  },
+  {
+    "english": "public works",
+    "english_meaning": "Projects, such as the building of roads, schools, and reservoirs, that are constructed by the government for the community's benefit",
+    "bengali_meaning": "গণপূিথ",
+    "synonyms": [
+      "infrastructure",
+      "construction",
+      "development"
+    ],
+    "example_sentences": [
+      "Public works projects aim to improve infrastructure for the community."
+    ],
+    "page": 10
+  },
+  {
+    "english": "principle",
+    "english_meaning": "A fundamental truth or proposition that serves as the foundation for a system of belief or behavior",
+    "bengali_meaning": "সূত্র",
+    "synonyms": [
+      "doctrine",
+      "belief",
+      "rule"
+    ],
+    "example_sentences": [
+      "The principle of the school enforced strict rules."
+    ],
+    "page": 10
+  },
+  {
+    "english": "provost",
+    "english_meaning": "A senior administrative officer in certain colleges and universities",
+    "bengali_meaning": "প্রািযক্ষ",
+    "synonyms": [
+      "chancellor",
+      "dean",
+      "director"
+    ],
+    "example_sentences": [
+      "The provost oversees academic affairs at the university."
+    ],
+    "page": 10
+  },
+  {
+    "english": "prepaid",
+    "english_meaning": "Pay for something in advance before it is due",
+    "bengali_meaning": "আগাম প্রদত্ত",
+    "synonyms": [
+      "paid in advance",
+      "prepayment",
+      "prepay"
+    ],
+    "example_sentences": [
+      "He paid for the service with a prepaid card."
+    ],
+    "page": 11
+  },
+  {
+    "english": "primitive",
+    "english_meaning": "Relating to, denoting, or preserving the character of an early stage in the evolutionary or historical development of something",
+    "bengali_meaning": "আতদম",
+    "synonyms": [
+      "ancient",
+      "primeval",
+      "primordial"
+    ],
+    "example_sentences": [
+      "The cavemen used primitive tools made of stone and wood."
+    ],
+    "page": 11
+  },
+  {
+    "english": "parade",
+    "english_meaning": "A public procession, especially one celebrating a special day or event",
+    "bengali_meaning": "কুচ্কাওোজ",
+    "synonyms": [
+      "procession",
+      "march",
+      "ceremony"
+    ],
+    "example_sentences": [
+      "The town held a parade to celebrate Independence Day."
+    ],
+    "page": 11
+  },
+  {
+    "english": "pen friend",
+    "english_meaning": "A person with whom one becomes friendly by exchanging letters, especially someone in a foreign country",
+    "bengali_meaning": "পত্রতমিা",
+    "synonyms": [
+      "pen pal",
+      "correspondent",
+      "letter friend"
+    ],
+    "example_sentences": [
+      "She has a pen friend in Japan whom she writes to regularly."
+    ],
+    "page": 11
+  },
+  {
+    "english": "plosive",
+    "english_meaning": "A consonant that is produced by stopping the airflow using the lips, teeth, or palate, followed by a sudden release causing an audible burst of sound",
+    "bengali_meaning": "স্পিথবণীে",
+    "synonyms": [
+      "stop consonant",
+      "explosive consonant",
+      "burst sound"
+    ],
+    "example_sentences": [
+      "Some languages have plosive sounds like \"p\" and \"b\" that involve a sudden release of air."
+    ],
+    "page": 11
+  },
+  {
+    "english": "powerhouse",
+    "english_meaning": "A person or thing of great energy, strength, or power",
+    "bengali_meaning": "তবদযুৎক্ষকন্দ্র",
+    "synonyms": [
+      "force",
+      "dynamo",
+      "energy source"
+    ],
+    "example_sentences": [
+      "The factory was a powerhouse of productivity, churning out products day and night."
+    ],
+    "page": 11
+  },
+  {
+    "english": "prefix",
+    "english_meaning": "A word, letter, or number placed before another",
+    "bengali_meaning": "উপসগথ",
+    "synonyms": [
+      "affix",
+      "attachment",
+      "addition"
+    ],
+    "example_sentences": [
+      "In English, the prefix \"pre-\" often indicates something that comes before."
+    ],
+    "page": 11
+  },
+  {
+    "english": "prescription",
+    "english_meaning": "An instruction written by a medical practitioner that authorizes a patient to be provided a medicine or treatment",
+    "bengali_meaning": "বযবস্থ্াপত্র",
+    "synonyms": [
+      "medication",
+      "instruction",
+      "formula"
+    ],
+    "example_sentences": [
+      "The doctor wrote a prescription for antibiotics to treat the infection."
+    ],
+    "page": 11
+  },
+  {
+    "english": "quack",
+    "english_meaning": "A person who dishonestly claims to have special knowledge and skill in some field, typically medicine.",
+    "bengali_meaning": "হািুক্ষড় ডাক্তার",
+    "synonyms": [
+      "charlatan",
+      "fraud",
+      "impostor"
+    ],
+    "example_sentences": [
+      "The quack claimed his herbal remedy could cure any ailment, but few believed him."
+    ],
+    "page": 11
+  },
+  {
+    "english": "quaint",
+    "english_meaning": "attractively unusual or old-fashioned.",
+    "bengali_meaning": "উদ্ভট, খেয়ালী",
+    "synonyms": [
+      "queer",
+      "odd but attractive."
+    ],
+    "example_sentences": [
+      "He thought her old-fashioned dress sense rather quaint"
+    ],
+    "page": 11
+  },
+  {
+    "english": "quality",
+    "english_meaning": "The standard of something as measured against other things of a similar kind; the degree of excellence of something",
+    "bengali_meaning": "গুণ",
+    "synonyms": [
+      "standard",
+      "attribute",
+      "characteristic"
+    ],
+    "example_sentences": [
+      "The restaurant prided itself on the quality of its ingredients and dishes."
+    ],
+    "page": 11
+  },
+  {
+    "english": "quarter",
+    "english_meaning": "Each of four equal or corresponding parts into which something is or can be divided",
+    "bengali_meaning": "চ্িুর্থাংি",
+    "synonyms": [
+      "fourth",
+      "division",
+      "portion"
+    ],
+    "example_sentences": [
+      "He paid a quarter for the candy from the vending machine."
+    ],
+    "page": 11
+  },
+  {
+    "english": "queue",
+    "english_meaning": "A line or sequence of people or vehicles awaiting their turn to be attended to or to proceed",
+    "bengali_meaning": "িাত কা",
+    "synonyms": [
+      "line",
+      "lineup",
+      "waiting line"
+    ],
+    "example_sentences": [
+      "People formed a queue outside the theater, to en ter the show"
+    ],
+    "page": 11
+  },
+  {
+    "english": "reform",
+    "english_meaning": "The improvement or amendment of what is wrong, corrupt, unsatisfactory, etc.",
+    "bengali_meaning": "সংস্কার",
+    "synonyms": [
+      "improvement",
+      "change",
+      "transformation"
+    ],
+    "example_sentences": [
+      "The reform aimed to improve access to education for all children."
+    ],
+    "page": 12
+  },
+  {
+    "english": "racism",
+    "english_meaning": "Prejudice, discrimination, or antagonism directed against someone of a different race based on the belief that one's own race is superior",
+    "bengali_meaning": "বণথবাদ",
+    "synonyms": [
+      "racial discrimination",
+      "bigotry",
+      "prejudice"
+    ],
+    "example_sentences": [
+      "Racism is a harmful ideology that discriminates against certain groups."
+    ],
+    "page": 12
+  },
+  {
+    "english": "rank",
+    "english_meaning": "A position in the hierarchy of the armed forces, police, or other organizations",
+    "bengali_meaning": "পদম থাদা",
+    "synonyms": [
+      "position",
+      "grade",
+      "level"
+    ],
+    "example_sentences": [
+      "The soldier achieved the rank of sergeant after years of service."
+    ],
+    "page": 12
+  },
+  {
+    "english": "rational",
+    "english_meaning": "Based on or in accordance with reason or logic",
+    "bengali_meaning": "ভ ৌতক্তক",
+    "synonyms": [
+      "logical",
+      "reasonable",
+      "sensible"
+    ],
+    "example_sentences": [
+      "Being rational, she carefully considered all options before making a decision."
+    ],
+    "page": 12
+  },
+  {
+    "english": "republic",
+    "english_meaning": "A state in which supreme power is held by the people and their elected representatives, and which has an elected or nominated president",
+    "bengali_meaning": "প্রজািন্ত্র",
+    "synonyms": [
+      "democracy",
+      "commonwealth",
+      "federation"
+    ],
+    "example_sentences": [
+      "The country transitioned from a monarchy to a republic."
+    ],
+    "page": 12
+  },
+  {
+    "english": "retirement",
+    "english_meaning": "The action or fact of leaving one's job and ceasing to work, typically upon reaching a certain age",
+    "bengali_meaning": "অবসর",
+    "synonyms": [
+      "withdrawal",
+      "resignation",
+      "stepping down"
+    ],
+    "example_sentences": [
+      "She looked forward to retirement after working for many years."
+    ],
+    "page": 12
+  },
+  {
+    "english": "rotation",
+    "english_meaning": "The action of rotating around an axis or center",
+    "bengali_meaning": "ঘূণথন",
+    "synonyms": [
+      "revolution",
+      "spinning",
+      "turning"
+    ],
+    "example_sentences": [
+      "The crops needed regular rotation to maintain soil fertility."
+    ],
+    "page": 12
+  },
+  {
+    "english": "referendum",
+    "english_meaning": "A general vote by the electorate on a single political question that has been referred to them for a direct decision",
+    "bengali_meaning": "গণক্ষভাট",
+    "synonyms": [
+      "poll",
+      "vote",
+      "plebiscite"
+    ],
+    "example_sentences": [
+      "Citizens participated in a referendum to vote on a proposed law."
+    ],
+    "page": 12
+  },
+  {
+    "english": "subsidy",
+    "english_meaning": "A sum of money granted by the government or a public body to assist an industry or business so that the price of a commodity or service may remain low or competitive",
+    "bengali_meaning": "ভিুথতক",
+    "synonyms": [
+      "grant",
+      "aid",
+      "allowance"
+    ],
+    "example_sentences": [
+      "The government provided a subsidy to farmers to help with crop production."
+    ],
+    "page": 12
+  },
+  {
+    "english": "study",
+    "english_meaning": "The devotion of time and attention to gaining knowledge of an academic subject, especially by means of books",
+    "bengali_meaning": "অিযেন",
+    "synonyms": [
+      "learning",
+      "research",
+      "investigation"
+    ],
+    "example_sentences": [
+      "He spent hours studying for the final exam in his study."
+    ],
+    "page": 12
+  },
+  {
+    "english": "secular",
+    "english_meaning": "Denoting attitudes, activities, or other things that have no religious or spiritual basis",
+    "bengali_meaning": "িমথতনরক্ষপক্ষ",
+    "synonyms": [
+      "non-religious",
+      "worldly",
+      "temporal"
+    ],
+    "example_sentences": [
+      "The secular society promoted the separation of church and state."
+    ],
+    "page": 12
+  },
+  {
+    "english": "skull",
+    "english_meaning": "The skeleton of a person's or animal's head",
+    "bengali_meaning": "মার্ার খুত , কক্ষরাটি",
+    "synonyms": [
+      "cranium",
+      "head",
+      "bone"
+    ],
+    "example_sentences": [
+      "The archaeologist unearthed a skull dating back to ancient times."
+    ],
+    "page": 12
+  },
+  {
+    "english": "settlement",
+    "english_meaning": "A place, typically one that has hitherto been uninhabited, where people establish a community",
+    "bengali_meaning": "বসতিস্থ্াপন",
+    "synonyms": [
+      "colony",
+      "village",
+      "community"
+    ],
+    "example_sentences": [
+      "The settlement between the two parties resolved the dispute amicably."
+    ],
+    "page": 13
+  },
+  {
+    "english": "sabotage",
+    "english_meaning": "Deliberately destroy, damage, or obstruct (something), especially for political or military advantage",
+    "bengali_meaning": "অন্তঘথাি",
+    "synonyms": [
+      "subversion",
+      "disruption",
+      "vandalism"
+    ],
+    "example_sentences": [
+      "The terrorist group planned to sabotage the city's infrastructure."
+    ],
+    "page": 13
+  },
+  {
+    "english": "symbol",
+    "english_meaning": "A thing that represents or stands for something else, especially a material object representing something abstract",
+    "bengali_meaning": "প্রিীক",
+    "synonyms": [
+      "sign",
+      "emblem",
+      "representation"
+    ],
+    "example_sentences": [
+      "Symbols are used to represent ideas or concepts."
+    ],
+    "page": 13
+  },
+  {
+    "english": "therapy",
+    "english_meaning": "Treatment intended to relieve or heal a disorder",
+    "bengali_meaning": "তচ্তকৎসা",
+    "synonyms": [
+      "treatment",
+      "healing",
+      "remedy"
+    ],
+    "example_sentences": [
+      "The teacher explained the theory of relativity to her students."
+    ],
+    "page": 13
+  },
+  {
+    "english": "token",
+    "english_meaning": "A thing serving as a visible or tangible representation of a fact, quality, feeling, etc.; a symbol",
+    "bengali_meaning": "প্রিীক",
+    "synonyms": [
+      "symbol",
+      "emblem",
+      "representation"
+    ],
+    "example_sentences": [
+      "She received a token of appreciation for her hard work."
+    ],
+    "page": 13
+  },
+  {
+    "english": "trial",
+    "english_meaning": "A formal examination of evidence before a judge, and typically before a jury, in order to decide guilt in a case of criminal or civil proceedings",
+    "bengali_meaning": "তবচ্ার",
+    "synonyms": [
+      "hearing",
+      "investigation",
+      "inquiry"
+    ],
+    "example_sentences": [
+      "The defendant's trial lasted for several weeks before a verdict was reached."
+    ],
+    "page": 13
+  },
+  {
+    "english": "urban",
+    "english_meaning": "In, relating to, or characteristic of a city or town",
+    "bengali_meaning": "িহূক্ষর",
+    "synonyms": [
+      "city",
+      "metropolitan",
+      "civic"
+    ],
+    "example_sentences": [
+      "The urban landscape was filled with tall buildings and bustling streets."
+    ],
+    "page": 13
+  },
+  {
+    "english": "undertaking",
+    "english_meaning": "A formal pledge or promise to do something",
+    "bengali_meaning": "অঙ্গীকার, প্রতিশ্রুতি",
+    "synonyms": [
+      "task",
+      "commitment",
+      "project"
+    ],
+    "example_sentences": [
+      "Starting a business was a risky undertaking, but he was determined to succeed."
+    ],
+    "page": 13
+  },
+  {
+    "english": "uniform",
+    "english_meaning": "Not changing in form or character; remaining the same in all cases and at all times",
+    "bengali_meaning": "উতদথ",
+    "synonyms": [
+      "consistent",
+      "unvarying",
+      "unchanging"
+    ],
+    "example_sentences": [
+      "The soldiers wore identical uniforms for battle."
+    ],
+    "page": 13
+  },
+  {
+    "english": "vacation",
+    "english_meaning": "An extended period of leisure and recreation, especially one spent away from home or in traveling",
+    "bengali_meaning": "ছুটি",
+    "synonyms": [
+      "holiday",
+      "break",
+      "leisure time"
+    ],
+    "example_sentences": [
+      "They planned to go on vacation to the beach next month."
+    ],
+    "page": 13
+  },
+  {
+    "english": "validity",
+    "english_meaning": "The quality of being logically or factually sound; soundness or cogency",
+    "bengali_meaning": "ববিিা",
+    "synonyms": [
+      "legitimacy",
+      "legality",
+      "correctness"
+    ],
+    "example_sentences": [
+      "The validity of his argument was questioned by the jury."
+    ],
+    "page": 13
+  },
+  {
+    "english": "virus",
+    "english_meaning": "An infective agent that typically consists of a nucleic acid molecule in a protein coat, is too small to be seen by light microscopy, and is able to multiply only within the living cells of a host",
+    "bengali_meaning": "ভাইরাস",
+    "synonyms": [
+      "germ",
+      "bacterium",
+      "pathogen"
+    ],
+    "example_sentences": [
+      "A virus spread quickly through the population, causing illness."
+    ],
+    "page": 13
+  },
+  {
+    "english": "vision",
+    "english_meaning": "The ability to see; sight, or the ability to think about or plan the future with imagination or wisdom",
+    "bengali_meaning": "দতৃি",
+    "synonyms": [
+      "sight",
+      "perception",
+      "foresight"
+    ],
+    "example_sentences": [
+      "She had a clear vision of what she wanted to achieve in life."
+    ],
+    "page": 14
+  },
+  {
+    "english": "walk out",
+    "english_meaning": "To leave abruptly or as a protest",
+    "bengali_meaning": "সভা বজথন",
+    "synonyms": [
+      "exit",
+      "depart",
+      "abandon"
+    ],
+    "example_sentences": [
+      "The workers threatened to walk out if their demands were not met."
+    ],
+    "page": 14
+  },
+  {
+    "english": "war criminal",
+    "english_meaning": "A person who has committed acts during a war that violate international laws and agreements",
+    "bengali_meaning": "ুদ্ধ্িাপরািী",
+    "synonyms": [
+      "war offender",
+      "war perpetrator",
+      "combat criminal"
+    ],
+    "example_sentences": [
+      "War criminals were brought to justice for their atrocities."
+    ],
+    "page": 14
+  },
+  {
+    "english": "white paper",
+    "english_meaning": "An authoritative report or guide that addresses important issues or proposals",
+    "bengali_meaning": "ভিিপত্র",
+    "synonyms": [
+      "report",
+      "document",
+      "policy paper"
+    ],
+    "example_sentences": [
+      "The government published a white paper outlining its policies."
+    ],
+    "page": 14
+  },
+  {
+    "english": "war crime",
+    "english_meaning": "An act carried out during the conduct of a war that violates accepted international rules of war",
+    "bengali_meaning": "ুদ্ধ অপরাি",
+    "synonyms": [
+      "atrocity",
+      "violation",
+      "breach"
+    ],
+    "example_sentences": [
+      "The tribunal tried him for war crimes committed during the conflict."
+    ],
+    "page": 14
+  },
+  {
+    "english": "x-ray",
+    "english_meaning": "A form of electromagnetic radiation used for medical imaging and diagnosis",
+    "bengali_meaning": "রঞ্জন রতি",
+    "synonyms": [
+      "radiograph",
+      "imaging",
+      "scan"
+    ],
+    "example_sentences": [
+      "Doctors used an x-ray to examine his broken bone."
+    ],
+    "page": 14
+  },
+  {
+    "english": "xerox",
+    "english_meaning": "To make a photocopy using a machine manufactured by the Xerox Corporation",
+    "bengali_meaning": "আক্ষ াকতচ্ত্র প্রতিত তপ",
+    "synonyms": [
+      "photocopy",
+      "duplicate",
+      "reproduce"
+    ],
+    "example_sentences": [
+      "She made copies of the document using the office xerox machine."
+    ],
+    "page": 14
+  },
+  {
+    "english": "yearbook",
+    "english_meaning": "A publication compiled by the graduating class of a school or college, typically containing photographs, memories, and information about the students",
+    "bengali_meaning": "বষথপতঞ্জ",
+    "synonyms": [
+      "annual",
+      "almanac",
+      "chronicle"
+    ],
+    "example_sentences": [
+      "They reminisced about their high school days while looking through the yearbook."
+    ],
+    "page": 14
+  },
+  {
+    "english": "zany",
+    "english_meaning": "Amusingly unconventional and idiosyncratic; eccentric or unconventional",
+    "bengali_meaning": "তবদষূ ক",
+    "synonyms": [
+      "eccentric",
+      "quirky",
+      "unconventional"
+    ],
+    "example_sentences": [
+      "The comedian's zany antics had the audience laughing uncontrollably."
+    ],
+    "page": 14
+  },
+  {
+    "english": "abate",
+    "english_meaning": "become less in amount or intensity",
+    "bengali_meaning": "হ্রাস করা বা হওো",
+    "synonyms": [
+      "Diminish",
+      "Decrease",
+      "Lessen"
+    ],
+    "example_sentences": [
+      "The storm began to abate as the winds died down."
+    ],
+    "page": 15
+  },
+  {
+    "english": "abdicate",
+    "english_meaning": "give up power, duties, or obligations",
+    "bengali_meaning": "আনুষ্ঠাতনকভাক্ষব বা অনুপতস্থ্ি র্াতকো পতরিযাগ করা (কমথ, পদ, তসংহাসন)",
+    "synonyms": [
+      "Renounce",
+      "Relinquish",
+      "Resign"
+    ],
+    "example_sentences": [
+      "The king decided to abdicate his throne in favor of his daughter."
+    ],
+    "page": 15
+  },
+  {
+    "english": "aberration",
+    "english_meaning": "a state or condition markedly different from the norm",
+    "bengali_meaning": "স্খ ন; তবকার; তবপর্গমন; নীতিভ্রংি; মতিভ্রংি; তবপর্গাতমিা; সামতেক স্মৃতিভ্রংি",
+    "synonyms": [
+      "Anomaly",
+      "Deviation",
+      "Abnormality"
+    ],
+    "example_sentences": [
+      "The strange occurrence was considered an aberration by the townsfolk."
+    ],
+    "page": 15
+  },
+  {
+    "english": "abstain",
+    "english_meaning": "refrain from doing, consuming, or partaking in something",
+    "bengali_meaning": "তবরি র্াকা ; তনবৃি হওো",
+    "synonyms": [
+      "Refrain",
+      "Renounce",
+      "Avoid"
+    ],
+    "example_sentences": [
+      "He chose to abstain from voting due to a conflict of interest."
+    ],
+    "page": 15
+  },
+  {
+    "english": "adversity",
+    "english_meaning": "a state of misfortune or affliction",
+    "bengali_meaning": "তবক্ষদ্বষ; দদু থিা; িত্রুিা; ববরভাব; মন্দ অবস্থ্া",
+    "synonyms": [
+      "Hardship",
+      "Difficulty",
+      "Trouble"
+    ],
+    "example_sentences": [
+      "Despite facing adversity, she remained resilient and determined."
+    ],
+    "page": 15
+  },
+  {
+    "english": "aesthetic",
+    "english_meaning": "characterized by an appreciation of beauty or good taste",
+    "bengali_meaning": "রুতচ্জ্ঞানসম্পন্ন; ভসৌন্দ থক্ষবািসম্পন্ন",
+    "synonyms": [
+      "Artistic",
+      "Beautiful",
+      "Aesthetically pleasing"
+    ],
+    "example_sentences": [
+      "The art gallery displayed an aesthetic collection of modern paintings."
+    ],
+    "page": 15
+  },
+  {
+    "english": "amicable",
+    "english_meaning": "characterized by friendship and good will",
+    "bengali_meaning": "বন্ধুত্বভাবাপূনথ",
+    "synonyms": [
+      "Friendly",
+      "Cordial",
+      "Harmonious"
+    ],
+    "example_sentences": [
+      "After the dispute, they managed to reach an amicable agreement."
+    ],
+    "page": 15
+  },
+  {
+    "english": "anachronistic",
+    "english_meaning": "chronologically misplaced",
+    "bengali_meaning": "কা ানুক্রতমকভাক্ষব ভু স্থ্ানান্ততরি",
+    "synonyms": [
+      "Outdated",
+      "Antiquated",
+      "Obsolete"
+    ],
+    "example_sentences": [
+      "The use of outdated technology seemed anachronistic in the modern era."
+    ],
+    "page": 15
+  },
+  {
+    "english": "arid",
+    "english_meaning": "lacking sufficient water or rainfall",
+    "bengali_meaning": "শুষ্ক; শুকক্ষনা; বৃতিপািহীন;",
+    "synonyms": [
+      "Dry",
+      "Barren",
+      "Desolate"
+    ],
+    "example_sentences": [
+      "The desert was known for its arid climate and sparse vegetation."
+    ],
+    "page": 15
+  },
+  {
+    "english": "asylum",
+    "english_meaning": "a shelter from danger or hardship",
+    "bengali_meaning": "অনার্াশ্রম",
+    "synonyms": [
+      "Sanctuary",
+      "Refuge",
+      "Shelter"
+    ],
+    "example_sentences": [
+      "The refugee found asylum in a neighboring country."
+    ],
+    "page": 15
+  },
+  {
+    "english": "benevolent",
+    "english_meaning": "showing or motivated by sympathy and understanding",
+    "bengali_meaning": "তহতিষী; সদািে; ক যাণমে; বদানয; দানিী ;",
+    "synonyms": [
+      "Kind",
+      "Compassionate",
+      "Generous"
+    ],
+    "example_sentences": [
+      "The billionaire's benevolent donations helped many charitable causes."
+    ],
+    "page": 15
+  },
+  {
+    "english": "bias",
+    "english_meaning": "a partiality preventing objective consideration of an issue",
+    "bengali_meaning": "প্রবনিা",
+    "synonyms": [
+      "Prejudice",
+      "Partiality",
+      "Discrimination"
+    ],
+    "example_sentences": [
+      "His bias towards certain individuals affected his judgment."
+    ],
+    "page": 15
+  },
+  {
+    "english": "boisterous",
+    "english_meaning": "marked by exuberance and high spirits",
+    "bengali_meaning": "ককথি ও প্রচ্ন্ড ; বহতচ্ইপূণথ",
+    "synonyms": [
+      "Noisy",
+      "Rowdy",
+      "Energetic"
+    ],
+    "example_sentences": [
+      "The party was boisterous and filled with laughter."
+    ],
+    "page": 16
+  },
+  {
+    "english": "brazen",
+    "english_meaning": "unrestrained by convention or propriety",
+    "bengali_meaning": "তপি সম্বন্ধীে",
+    "synonyms": [
+      "Bold",
+      "Daring",
+      "Shameless"
+    ],
+    "example_sentences": [
+      "She was known for her brazen attitude and fearless demeanor."
+    ],
+    "page": 16
+  },
+  {
+    "english": "brusque",
+    "english_meaning": "rudely abrupt or blunt in speech or manner",
+    "bengali_meaning": "অসভয; অতিি; স্থ্ূ ; অভবয; রূঢ়;",
+    "synonyms": [
+      "Blunt",
+      "Curt",
+      "Abrupt"
+    ],
+    "example_sentences": [
+      "His brusque manner often rubbed people the wrong way."
+    ],
+    "page": 16
+  },
+  {
+    "english": "camaraderie",
+    "english_meaning": "the quality of affording easy familiarity and sociability",
+    "bengali_meaning": "পারস্পতরক আস্থ্া;",
+    "synonyms": [
+      "Comradeship",
+      "Fellowship",
+      "Unity"
+    ],
+    "example_sentences": [
+      "The soldiers developed a strong camaraderie during their time together."
+    ],
+    "page": 16
+  },
+  {
+    "english": "canny",
+    "english_meaning": "showing self-interest and shrewdness in dealing with others",
+    "bengali_meaning": "চ্িুর, সাবিান, হুতিোর, তমিবযেী",
+    "synonyms": [
+      "Clever",
+      "Shrewd",
+      "Wise"
+    ],
+    "example_sentences": [
+      "His canny investments made him quite wealthy over the years."
+    ],
+    "page": 16
+  },
+  {
+    "english": "capacious",
+    "english_meaning": "large in the amount that can be contained",
+    "bengali_meaning": "প্রিি;",
+    "synonyms": [
+      "Spacious",
+      "Roomy",
+      "Ample"
+    ],
+    "example_sentences": [
+      "The warehouse had a capacious storage area for goods."
+    ],
+    "page": 16
+  },
+  {
+    "english": "capitulate",
+    "english_meaning": "surrender under agreed conditions",
+    "bengali_meaning": "িিথািীক্ষন আত্মসমপথণ করা",
+    "synonyms": [
+      "Surrender",
+      "Yield",
+      "Submit"
+    ],
+    "example_sentences": [
+      "The defeated army was forced to capitulate to the enemy's demands."
+    ],
+    "page": 16
+  },
+  {
+    "english": "clairvoyant",
+    "english_meaning": "someone who can perceive things not present to the senses",
+    "bengali_meaning": "অক্ষ াকদতৃিসম্পন্ন; অক্ষ াকদতৃিসংপন্ন বযতক্ত;",
+    "synonyms": [
+      "Psychic",
+      "Prophetic",
+      "Intuitive"
+    ],
+    "example_sentences": [
+      "Some people claim to possess clairvoyant abilities."
+    ],
+    "page": 16
+  },
+  {
+    "english": "collaborate",
+    "english_meaning": "work together on a common enterprise or project",
+    "bengali_meaning": "সহক্ষ াতগরূক্ষপ কাজ করা",
+    "synonyms": [
+      "Cooperate",
+      "Work together",
+      "Contribute"
+    ],
+    "example_sentences": [
+      "They decided to collaborate on a research project together."
+    ],
+    "page": 16
+  },
+  {
+    "english": "compassion",
+    "english_meaning": "a deep awareness of and sympathy for another's suffering",
+    "bengali_meaning": "করুণা ; সহানুভূতি ; অপক্ষরর দুঃু ক্ষখ দুঃু খক্ষবাি",
+    "synonyms": [
+      "Empathy",
+      "Sympathy",
+      "Caring"
+    ],
+    "example_sentences": [
+      "Her compassion for animals led her to volunteer at the local shelter."
+    ],
+    "page": 16
+  },
+  {
+    "english": "compromise",
+    "english_meaning": "an accommodation in which both sides make concessions",
+    "bengali_meaning": "আপস। মীমাংসা",
+    "synonyms": [
+      "Settlement",
+      "Agreement",
+      "Concession"
+    ],
+    "example_sentences": [
+      "They reached a compromise to resolve their differences."
+    ],
+    "page": 16
+  },
+  {
+    "english": "condescending",
+    "english_meaning": "characteristic of those who treat others with arrogance",
+    "bengali_meaning": "প্রসন্ন",
+    "synonyms": [
+      "Patronizing",
+      "Supercilious",
+      "Haughty"
+    ],
+    "example_sentences": [
+      "His condescending tone irritated his coworkers."
+    ],
+    "page": 16
+  },
+  {
+    "english": "conditional",
+    "english_meaning": "imposing or depending on or containing an assumption",
+    "bengali_meaning": "িিথািীন",
+    "synonyms": [
+      "Contingent",
+      "Dependent",
+      "Qualified"
+    ],
+    "example_sentences": [
+      "Their support was conditional upon certain terms being met."
+    ],
+    "page": 16
+  },
+  {
+    "english": "conformist",
+    "english_meaning": "someone who follows established standards of conduct",
+    "bengali_meaning": "প্রর্ানুসারী; প্রর্ানুবিী; প্রচ্ সিি;",
+    "synonyms": [
+      "Traditionalist",
+      "Follower",
+      "Orthodox"
+    ],
+    "example_sentences": [
+      "He was labeled as a conformist for always following the crowd."
+    ],
+    "page": 16
+  },
+  {
+    "english": "conundrum",
+    "english_meaning": "a difficult problem",
+    "bengali_meaning": "িাোঁিা; প্রক্ষহত কা; সমসযা",
+    "synonyms": [
+      "Riddle",
+      "Puzzle",
+      "Enigma"
+    ],
+    "example_sentences": [
+      "Solving the puzzle proved to be a conundrum for many."
+    ],
+    "page": 16
+  },
+  {
+    "english": "deleterious",
+    "english_meaning": "harmful to living things",
+    "bengali_meaning": "অতনিকর",
+    "synonyms": [
+      "Harmful",
+      "Toxic",
+      "Damaging"
+    ],
+    "example_sentences": [
+      "Smoking has been proven to have deleterious effects on health."
+    ],
+    "page": 17
+  },
+  {
+    "english": "demagogue",
+    "english_meaning": "a leader who seeks support by appealing to popular passions",
+    "bengali_meaning": "জন নােক, গণবক্তা",
+    "synonyms": [
+      "Agitator",
+      "Firebrand",
+      "Instigator"
+    ],
+    "example_sentences": [
+      "The charismatic leader was accused of being a demagogue."
+    ],
+    "page": 17
+  },
+  {
+    "english": "digression",
+    "english_meaning": "a message that departs from the main subject",
+    "bengali_meaning": "অপ্রাসতঙ্গক তবষক্ষের আক্ষ াচ্না",
+    "synonyms": [
+      "Deviation",
+      "Departure",
+      "Divergence"
+    ],
+    "example_sentences": [
+      "His speech was filled with unnecessary digressions."
+    ],
+    "page": 17
+  },
+  {
+    "english": "diligent",
+    "english_meaning": "quietly and steadily persevering in detail or exactness",
+    "bengali_meaning": "অিযবসােী",
+    "synonyms": [
+      "Hardworking",
+      "Assiduous",
+      "Painstaking"
+    ],
+    "example_sentences": [
+      "She was praised for her diligent work ethic."
+    ],
+    "page": 17
+  },
+  {
+    "english": "discredit",
+    "english_meaning": "the state of being held in low esteem",
+    "bengali_meaning": "অখযাতি বা দনূ থাম",
+    "synonyms": [
+      "Disbelieve",
+      "Distrust",
+      "Disprove"
+    ],
+    "example_sentences": [
+      "The scandal served to discredit the politician's reputation."
+    ],
+    "page": 17
+  },
+  {
+    "english": "disdain",
+    "english_meaning": "lack of respect accompanied by a feeling of intense dislike",
+    "bengali_meaning": "ঘৃণা করা",
+    "synonyms": [
+      "Contempt",
+      "Scorn",
+      "Disregard"
+    ],
+    "example_sentences": [
+      "His disdain for authority figures was well-known."
+    ],
+    "page": 17
+  },
+  {
+    "english": "divergent",
+    "english_meaning": "tending to move apart in different directions",
+    "bengali_meaning": "ভকান ভকন্দ্র হইক্ষি তবতভন্ন তদক্ষক াইক্ষিক্ষছ এমন",
+    "synonyms": [
+      "Different",
+      "Dissimilar",
+      "Unsimilar"
+    ],
+    "example_sentences": [
+      "The two friends held divergent opinions on the matter."
+    ],
+    "page": 17
+  },
+  {
+    "english": "empathy",
+    "english_meaning": "understanding and entering into another's feelings",
+    "bengali_meaning": "সহানুভূতি;",
+    "synonyms": [
+      "Compassion",
+      "Understanding",
+      "Sympathy"
+    ],
+    "example_sentences": [
+      "She showed empathy towards those less fortunate than herself."
+    ],
+    "page": 17
+  },
+  {
+    "english": "emulate",
+    "english_meaning": "strive to equal or match, especially by imitating",
+    "bengali_meaning": "সমকক্ষ হক্ষি ভচ্িা করা",
+    "synonyms": [
+      "Imitate",
+      "Mimic",
+      "Follow"
+    ],
+    "example_sentences": [
+      "As a young artist, he sought to emulate the masters."
+    ],
+    "page": 17
+  },
+  {
+    "english": "enervating",
+    "english_meaning": "causing weakness or debilitation",
+    "bengali_meaning": "স্নােুহীন করা; িতক্তহীন করা; সাহসহীন করা; দবু থ করা;",
+    "synonyms": [
+      "Debilitating",
+      "Weakening",
+      "Exhausting"
+    ],
+    "example_sentences": [
+      "The heat was enervating, sapping their energy."
+    ],
+    "page": 17
+  },
+  {
+    "english": "ephemeral",
+    "english_meaning": "anything short-lived, as an insect that lives only for a day",
+    "bengali_meaning": "অল্পক্ষণ স্থ্ােী",
+    "synonyms": [
+      "Fleeting",
+      "Transitory",
+      "Short-lived"
+    ],
+    "example_sentences": [
+      "The beauty of the sunset was ephemeral, fading quickly."
+    ],
+    "page": 17
+  },
+  {
+    "english": "evanescent",
+    "english_meaning": "short-lived; tending to vanish or disappear",
+    "bengali_meaning": "ক্ষণস্থ্ােী; তব ীেমান",
+    "synonyms": [
+      "Vanishing",
+      "Fading",
+      "Transient"
+    ],
+    "example_sentences": [
+      "Like a morning mist, their friendship was evanescent."
+    ],
+    "page": 17
+  },
+  {
+    "english": "exemplary",
+    "english_meaning": "worthy of imitation",
+    "bengali_meaning": "দিৃ ান্তমূ ক, আদিথস্বরূপ",
+    "synonyms": [
+      "Commendable",
+      "Praiseworthy",
+      "Model"
+    ],
+    "example_sentences": [
+      "Her exemplary behavior set a high standard for others to follow."
+    ],
+    "page": 17
+  },
+  {
+    "english": "extenuating",
+    "english_meaning": "partially excusing or justifying",
+    "bengali_meaning": "ঘুকারক; হ্ররাসকারক",
+    "synonyms": [
+      "Mitigating",
+      "Justifying",
+      "Excusing"
+    ],
+    "example_sentences": [
+      "He hoped his explanation would be extenuating enough to avoid punishment."
+    ],
+    "page": 17
+  },
+  {
+    "english": "florid",
+    "english_meaning": "elaborately or excessively ornamented",
+    "bengali_meaning": "বক্ষণথাজ্জ্ব ; অ ংকারপূণথ",
+    "synonyms": [
+      "Ornate",
+      "Elaborate",
+      "Flowery"
+    ],
+    "example_sentences": [
+      "The room was decorated in florid colors and ornate furnishings."
+    ],
+    "page": 18
+  },
+  {
+    "english": "forbearance",
+    "english_meaning": "a delay in enforcing rights or claims or privileges",
+    "bengali_meaning": "বি থয; সতহঞ্া্ ুুিা; তনবৃতত্ত",
+    "synonyms": [
+      "Patience",
+      "Tolerance",
+      "Restraint"
+    ],
+    "example_sentences": [
+      "He showed great forbearance in dealing with difficult customers."
+    ],
+    "page": 18
+  },
+  {
+    "english": "fortitude",
+    "english_meaning": "strength of mind that enables one to endure adversity",
+    "bengali_meaning": "বীরত্বপূণথ সতহঞ্ুিা",
+    "synonyms": [
+      "Courage",
+      "Endurance",
+      "Resilience"
+    ],
+    "example_sentences": [
+      "The soldiers demonstrated fortitude in the face of danger."
+    ],
+    "page": 18
+  },
+  {
+    "english": "fortuitous",
+    "english_meaning": "lucky; occurring by happy chance",
+    "bengali_meaning": "আকতস্মক; বদবাৎ সংঘটনিী",
+    "synonyms": [
+      "Lucky",
+      "Coincidental",
+      "Accidental"
+    ],
+    "example_sentences": [
+      "Winning the lottery was a fortuitous turn of events."
+    ],
+    "page": 18
+  },
+  {
+    "english": "foster",
+    "english_meaning": "providing nurture though not related by blood or legal ties",
+    "bengali_meaning": "া ন পা ন করা",
+    "synonyms": [
+      "Nurture",
+      "Encourage",
+      "Promote"
+    ],
+    "example_sentences": [
+      "The couple decided to foster a child in need of a loving home."
+    ],
+    "page": 18
+  },
+  {
+    "english": "fraught",
+    "english_meaning": "filled with or attended with",
+    "bengali_meaning": "পূণথ",
+    "synonyms": [
+      "Filled",
+      "Loaded",
+      "Full"
+    ],
+    "example_sentences": [
+      "Their relationship was fraught with tension and disagreements."
+    ],
+    "page": 18
+  },
+  {
+    "english": "frugal",
+    "english_meaning": "avoiding waste",
+    "bengali_meaning": "তমিবযেী",
+    "synonyms": [
+      "Thrifty",
+      "Economical",
+      "Sparing"
+    ],
+    "example_sentences": [
+      "They lived a frugal lifestyle to save money for their future."
+    ],
+    "page": 18
+  },
+  {
+    "english": "hackneyed",
+    "english_meaning": "repeated too often; overfamiliar through overuse",
+    "bengali_meaning": "বিাপচ্া; গিানুগতিক; পচ্া; বহু বযবহৃি;",
+    "synonyms": [
+      "Trite",
+      "Clichéd",
+      "Overused"
+    ],
+    "example_sentences": [
+      "The writer avoided using hackneyed phrases in his novel."
+    ],
+    "page": 18
+  },
+  {
+    "english": "haughty",
+    "english_meaning": "having or showing arrogant superiority",
+    "bengali_meaning": "গতবথি; উদ্ধি",
+    "synonyms": [
+      "Arrogant",
+      "Snobbish",
+      "Proud"
+    ],
+    "example_sentences": [
+      "His haughty demeanor often alienated those around him."
+    ],
+    "page": 18
+  },
+  {
+    "english": "hedonist",
+    "english_meaning": "someone motivated by desires for sensual pleasures",
+    "bengali_meaning": "আনন্দবাদী দািথতনক;",
+    "synonyms": [
+      "Pleasure-seeker",
+      "Voluptuary",
+      "Sybarite"
+    ],
+    "example_sentences": [
+      "The hedonist sought pleasure above all else."
+    ],
+    "page": 18
+  },
+  {
+    "english": "hypothesis",
+    "english_meaning": "a tentative insight that is not yet verified or tested",
+    "bengali_meaning": "আক্ষগ ভর্ক্ষকই া সিয বক্ষ ভমক্ষন ভনওো হক্ষেক্ষছ",
+    "synonyms": [
+      "Theory",
+      "Supposition",
+      "Assumption"
+    ],
+    "example_sentences": [
+      "Scientists formulated a hypothesis to explain the phenomenon."
+    ],
+    "page": 18
+  },
+  {
+    "english": "impetuous",
+    "english_meaning": "characterized by undue haste and lack of thought",
+    "bengali_meaning": "আক্ষবগপ্রবন; হঠকারী",
+    "synonyms": [
+      "Rash",
+      "Hasty",
+      "Impulsive"
+    ],
+    "example_sentences": [
+      "His impetuous decision had unforeseen consequences."
+    ],
+    "page": 18
+  },
+  {
+    "english": "impute",
+    "english_meaning": "attribute or credit to",
+    "bengali_meaning": "আক্ষরাপ করা",
+    "synonyms": [
+      "Attribute",
+      "Ascribe",
+      "Credit"
+    ],
+    "example_sentences": [
+      "She didn't appreciate him trying to impute blame onto her."
+    ],
+    "page": 18
+  },
+  {
+    "english": "inconsequential",
+    "english_meaning": "lacking worth or importance",
+    "bengali_meaning": "িুচ্ছ; অবান্তর; ুতক্তিারাহীন; তনষ্ফ ;",
+    "synonyms": [
+      "Trivial",
+      "Insignificant",
+      "Minor"
+    ],
+    "example_sentences": [
+      "The error was inconsequential in the grand scheme of things."
+    ],
+    "page": 18
+  },
+  {
+    "english": "inevitable",
+    "english_meaning": "incapable of being avoided or prevented",
+    "bengali_meaning": "অতনবথা থ, অবিযম্ভাবী",
+    "synonyms": [
+      "Unavoidable",
+      "Inescapable",
+      "Certain"
+    ],
+    "example_sentences": [
+      "Death is inevitable, but we often try to avoid thinking about it."
+    ],
+    "page": 18
+  },
+  {
+    "english": "intuitive",
+    "english_meaning": "spontaneously derived from or prompted by a natural tendency",
+    "bengali_meaning": "স্বজ্ঞাি; স্বজ্ঞামূ ক; স্বজ্ঞা ব্ধ;",
+    "synonyms": [
+      "Instinctive",
+      "Spontaneous",
+      "Perceptive"
+    ],
+    "example_sentences": [
+      "She relied on her intuitive sense to guide her decisions."
+    ],
+    "page": 19
+  },
+  {
+    "english": "jubilation",
+    "english_meaning": "a feeling of extreme joy",
+    "bengali_meaning": "আনন্দধ্বতন; জেধ্বতন;",
+    "synonyms": [
+      "Celebration",
+      "Rejoicing",
+      "Triumph"
+    ],
+    "example_sentences": [
+      "The crowd erupted in jubilation as their team scored the winning goal."
+    ],
+    "page": 19
+  },
+  {
+    "english": "lobbyist",
+    "english_meaning": "someone who is employed to persuade how legislators vote",
+    "bengali_meaning": "িদতবরকারী",
+    "synonyms": [
+      "Advocate",
+      "Influencer",
+      "Campaigner"
+    ],
+    "example_sentences": [
+      "The lobbyist worked tirelessly to sway political decisions in favor of their cause."
+    ],
+    "page": 19
+  },
+  {
+    "english": "longevity",
+    "english_meaning": "the property of having lived for a considerable time",
+    "bengali_meaning": "দীঘথােু; আেু; পরমােু; আেূ; বৃদ্ধ বেস; দীঘথ জীবন; দীঘথ আেু;",
+    "synonyms": [
+      "Lifespan",
+      "Long existence",
+      "Durability"
+    ],
+    "example_sentences": [
+      "The tortoise's longevity amazed all who knew him."
+    ],
+    "page": 19
+  },
+  {
+    "english": "mundane",
+    "english_meaning": "found in the ordinary course of events",
+    "bengali_meaning": "পাতর্থক, জাগতিক",
+    "synonyms": [
+      "Ordinary",
+      "Routine",
+      "Commonplace"
+    ],
+    "example_sentences": [
+      "Their conversation was mundane, filled with everyday topics."
+    ],
+    "page": 19
+  },
+  {
+    "english": "nonchalant",
+    "english_meaning": "marked by casual unconcern or indifference",
+    "bengali_meaning": "উক্ষত্তজনা বা উদ্দীপনাহীন",
+    "synonyms": [
+      "Casual",
+      "Unconcerned",
+      "Indifferent"
+    ],
+    "example_sentences": [
+      "He remained nonchalant even in the face of danger."
+    ],
+    "page": 19
+  },
+  {
+    "english": "opulent",
+    "english_meaning": "rich and superior in quality",
+    "bengali_meaning": "িনী, ঐি থিা ী, প্রচ্ুর প থাপ্ত",
+    "synonyms": [
+      "Luxurious",
+      "Wealthy",
+      "Affluent"
+    ],
+    "example_sentences": [
+      "The mansion was decorated with opulent furnishings and artwork."
+    ],
+    "page": 19
+  },
+  {
+    "english": "orator",
+    "english_meaning": "a person who delivers a speech",
+    "bengali_meaning": "বক্তা ; জনসািারক্ষণর সমক্ষক্ষ ত তন বক্তৃ িা কক্ষরন ;",
+    "synonyms": [
+      "Speaker",
+      "Lecturer",
+      "Rhetorician"
+    ],
+    "example_sentences": [
+      "The politician was known for his eloquence as an orator."
+    ],
+    "page": 19
+  },
+  {
+    "english": "ostentatious",
+    "english_meaning": "intended to attract notice and impress others",
+    "bengali_meaning": "ভানপূণথ; জাোঁক কক্ষর এমন; জাোঁকা ; জাোঁককারী;",
+    "synonyms": [
+      "Showy",
+      "Pretentious",
+      "Flashy"
+    ],
+    "example_sentences": [
+      "His ostentatious display of wealth drew many admirers."
+    ],
+    "page": 19
+  },
+  {
+    "english": "parched",
+    "english_meaning": "extremely thirsty",
+    "bengali_meaning": "শুষ্ক; তবশুষ্ক; দগ্ধ; দগ্ধা; ষৎ ভতজথি; ভরৌদ্রদগ্ধ; ভরৌদ্রদগ্ধ;",
+    "synonyms": [
+      "Dry",
+      "Thirsty",
+      "Dehydrated"
+    ],
+    "example_sentences": [
+      "After hours in the sun, their throats were parched and dry."
+    ],
+    "page": 19
+  },
+  {
+    "english": "perfidious",
+    "english_meaning": "tending to betray",
+    "bengali_meaning": "তবিাসহীন; তবিাসঘািক; অতবিাসী; অতবিি;",
+    "synonyms": [
+      "Betraying",
+      "Deceitful",
+      "Treacherous"
+    ],
+    "example_sentences": [
+      "His perfidious actions betrayed the trust of those who believed in him."
+    ],
+    "page": 19
+  },
+  {
+    "english": "pragmatic",
+    "english_meaning": "concerned with practical matters",
+    "bengali_meaning": "ভ সমি তবষে বদনতন্দন জীবক্ষনর পক্ষক্ষ প্রক্ষোজন ভসসব সম্পতকথ",
+    "synonyms": [
+      "Practical",
+      "Realistic",
+      "Sensible"
+    ],
+    "example_sentences": [
+      "She approached the problem with a pragmatic mindset."
+    ],
+    "page": 19
+  },
+  {
+    "english": "precocious",
+    "english_meaning": "characterized by exceptionally early development",
+    "bengali_meaning": "অকা পক্ক, এোঁচ্ক্ষড় পাকা",
+    "synonyms": [
+      "Gifted",
+      "Talented",
+      "Advanced"
+    ],
+    "example_sentences": [
+      "The child displayed precocious talent in mathematics."
+    ],
+    "page": 19
+  },
+  {
+    "english": "pretentious",
+    "english_meaning": "creating an appearance of importance or distinction",
+    "bengali_meaning": "দাতম্ভক; ভণ্ড; িৃি; ভানপূণথ; তমর্যা দাতবপূণথ;",
+    "synonyms": [
+      "Pompous",
+      "Snobbish",
+      "Arrogant"
+    ],
+    "example_sentences": [
+      "His pretentious behavior irritated those around him."
+    ],
+    "page": 19
+  },
+  {
+    "english": "procrastinate",
+    "english_meaning": "postpone doing what one should be doing",
+    "bengali_meaning": "দীঘথসূত্রী হওো",
+    "synonyms": [
+      "Delay",
+      "Postpone",
+      "Protract"
+    ],
+    "example_sentences": [
+      "He tended to procrastinate when faced with difficult tasks."
+    ],
+    "page": 20
+  },
+  {
+    "english": "prosaic",
+    "english_meaning": "lacking wit or imagination",
+    "bengali_meaning": "গিানুগতিক; গদযমে; ভবরতসক; সািারণ; গদযিু য; নীরস;",
+    "synonyms": [
+      "Ordinary",
+      "Dull",
+      "Uninspired"
+    ],
+    "example_sentences": [
+      "The prose was prosaic, lacking in imagination or creativity."
+    ],
+    "page": 20
+  },
+  {
+    "english": "prosperity",
+    "english_meaning": "the condition of having good fortune",
+    "bengali_meaning": "উন্নতি, ভসৌভাগয",
+    "synonyms": [
+      "Success",
+      "Well-being",
+      "Wealth"
+    ],
+    "example_sentences": [
+      "The country experienced a period of prosperity after years of hardship."
+    ],
+    "page": 20
+  },
+  {
+    "english": "provocative",
+    "english_meaning": "serving or tending to excite or stimulate",
+    "bengali_meaning": "রাগাক্ষনা কুতপি করা",
+    "synonyms": [
+      "Stimulating",
+      "Challenging",
+      "Inciting"
+    ],
+    "example_sentences": [
+      "Her provocative remarks sparked heated debates."
+    ],
+    "page": 20
+  },
+  {
+    "english": "prudent",
+    "english_meaning": "marked by sound judgment",
+    "bengali_meaning": "তবচ্ক্ষণ, দরূ দিী",
+    "synonyms": [
+      "Sensible",
+      "Wise",
+      "Cautious"
+    ],
+    "example_sentences": [
+      "It's prudent to save money for unexpected expenses."
+    ],
+    "page": 20
+  },
+  {
+    "english": "querulous",
+    "english_meaning": "habitually complaining",
+    "bengali_meaning": "অসন্তুি; অনুক্ষ াগকারী; ঝগড়াক্ষট;",
+    "synonyms": [
+      "Complaining",
+      "Grumbling",
+      "Whining"
+    ],
+    "example_sentences": [
+      "His querulous nature made him difficult to work with."
+    ],
+    "page": 20
+  },
+  {
+    "english": "rancorous",
+    "english_meaning": "showing deep-seated resentment",
+    "bengali_meaning": "তবক্ষদ্বষপূণথ; তহংসাপূণথ",
+    "synonyms": [
+      "Bitter",
+      "Hateful",
+      "Resentful"
+    ],
+    "example_sentences": [
+      "The rancorous dispute threatened to tear the family apart."
+    ],
+    "page": 20
+  },
+  {
+    "english": "reclusive",
+    "english_meaning": "withdrawn from society; seeking solitude",
+    "bengali_meaning": "তনুঃসঙ্গভাক্ষব বসাবাসকারী বযতক্ত",
+    "synonyms": [
+      "Hermit-like",
+      "Solitary",
+      "Secluded"
+    ],
+    "example_sentences": [
+      "Seeking solace, she became increasingly reclusive."
+    ],
+    "page": 20
+  },
+  {
+    "english": "reconciliation",
+    "english_meaning": "the reestablishment of cordial relations",
+    "bengali_meaning": "পুনতমথ ন, সামঞ্জসয তবিান; খাপ খাওোন",
+    "synonyms": [
+      "Harmony",
+      "Resolution",
+      "Settlement"
+    ],
+    "example_sentences": [
+      "The reconciliation between the warring factions was a welcome sight."
+    ],
+    "page": 20
+  },
+  {
+    "english": "renovation",
+    "english_meaning": "the act of improving by renewing and restoring",
+    "bengali_meaning": "নবরূপদান",
+    "synonyms": [
+      "Restoration",
+      "Remodeling",
+      "Revamp"
+    ],
+    "example_sentences": [
+      "The building was undergoing extensive renovation."
+    ],
+    "page": 20
+  },
+  {
+    "english": "restrained",
+    "english_meaning": "under control",
+    "bengali_meaning": "সং মী; সং ি",
+    "synonyms": [
+      "Controlled",
+      "Moderate",
+      "Reserved"
+    ],
+    "example_sentences": [
+      "His restrained emotions belied the turmoil within."
+    ],
+    "page": 20
+  },
+  {
+    "english": "reverence",
+    "english_meaning": "a feeling of profound respect for someone or something",
+    "bengali_meaning": "গভীর ভতক্ত, সিান",
+    "synonyms": [
+      "Respect",
+      "Admiration",
+      "Veneration"
+    ],
+    "example_sentences": [
+      "The students showed reverence towards their elderly teacher."
+    ],
+    "page": 20
+  },
+  {
+    "english": "sagacity",
+    "english_meaning": "the trait of having wisdom and good judgment",
+    "bengali_meaning": "তবচ্ক্ষণিা, তবজ্ঞিা",
+    "synonyms": [
+      "Wisdom",
+      "Insight",
+      "Discernment"
+    ],
+    "example_sentences": [
+      "His sagacity was sought after by many seeking advice."
+    ],
+    "page": 20
+  },
+  {
+    "english": "scrutinize",
+    "english_meaning": "examine carefully for accuracy",
+    "bengali_meaning": "পুঙ্খানুপুঙ্খভাক্ষব বা িন্ন িন্ন কক্ষর পরীক্ষা করা ; িদন্ত করা ; সমযক্ পরীক্ষা করা",
+    "synonyms": [
+      "Examine",
+      "Inspect",
+      "Analyze"
+    ],
+    "example_sentences": [
+      "He took great care to scrutinize every detail of the contract."
+    ],
+    "page": 20
+  },
+  {
+    "english": "spontaneous",
+    "english_meaning": "said or done without having been planned in advance",
+    "bengali_meaning": "স্বি:স্ফূিথ, ভস্বচ্ছাবৃত্ত",
+    "synonyms": [
+      "Unplanned",
+      "Impromptu",
+      "Unrehearsed"
+    ],
+    "example_sentences": [
+      "Their spontaneous decision to go on a road trip was exhilarating."
+    ],
+    "page": 20
+  },
+  {
+    "english": "spurious",
+    "english_meaning": "plausible but false",
+    "bengali_meaning": "তমর্যা; কৃতত্রম; খাোঁটি নে এমন; ভভজা",
+    "synonyms": [
+      "False",
+      "Fake",
+      "Counterfeit"
+    ],
+    "example_sentences": [
+      "The evidence against him was spurious and unreliable."
+    ],
+    "page": 21
+  },
+  {
+    "english": "submissive",
+    "english_meaning": "inclined or willing to give in to orders or wishes of others",
+    "bengali_meaning": "বিয; বািয",
+    "synonyms": [
+      "Obedient",
+      "Docile",
+      "Compliant"
+    ],
+    "example_sentences": [
+      "She was submissive in the presence of authority figures."
+    ],
+    "page": 21
+  },
+  {
+    "english": "substantiate",
+    "english_meaning": "establish or strengthen as with new evidence or facts",
+    "bengali_meaning": "প্রতিপন্ন করা; বািবাতেি করা; মূিথ করা; প্রমাণ করা;",
+    "synonyms": [
+      "Confirm",
+      "Support",
+      "Validate"
+    ],
+    "example_sentences": [
+      "They worked tirelessly to substantiate their claims with evidence."
+    ],
+    "page": 21
+  },
+  {
+    "english": "subtle",
+    "english_meaning": "difficult to detect or grasp by the mind or analyze",
+    "bengali_meaning": "অতিসূক্ষ; রহসযমে বা ইতন্দ্রক্ষের অক্ষগাচ্র",
+    "synonyms": [
+      "Slight",
+      "Delicate",
+      "Faint"
+    ],
+    "example_sentences": [
+      "The changes were subtle but noticeable over time."
+    ],
+    "page": 21
+  },
+  {
+    "english": "superficial",
+    "english_meaning": "of, affecting, or being on or near the surface",
+    "bengali_meaning": "ওপর-ওপর বা ভাসা-ভাসা",
+    "synonyms": [
+      "Shallow",
+      "Surface-level",
+      "Trivial"
+    ],
+    "example_sentences": [
+      "Her superficial beauty hid a darker personality underneath."
+    ],
+    "page": 21
+  },
+  {
+    "english": "superfluous",
+    "english_meaning": "more than is needed, desired, or required",
+    "bengali_meaning": "প্রক্ষোজক্ষনর অতিতরক্ত",
+    "synonyms": [
+      "Excessive",
+      "Unnecessary",
+      "Redundant"
+    ],
+    "example_sentences": [
+      "The speech was filled with superfluous details that bored the audience."
+    ],
+    "page": 21
+  },
+  {
+    "english": "surreptitious",
+    "english_meaning": "marked by quiet and caution and secrecy",
+    "bengali_meaning": "ভগাপক্ষন করা; ভগাপনীে",
+    "synonyms": [
+      "Secret",
+      "Covert",
+      "Stealthy"
+    ],
+    "example_sentences": [
+      "He made a surreptitious exit from the party without saying goodbye."
+    ],
+    "page": 21
+  },
+  {
+    "english": "tactful",
+    "english_meaning": "having a sense of what is considerate in dealing with others",
+    "bengali_meaning": "ভকৌি ী;",
+    "synonyms": [
+      "Diplomatic",
+      "Considerate",
+      "Polite"
+    ],
+    "example_sentences": [
+      "She handled the delicate situation with tactful diplomacy."
+    ],
+    "page": 21
+  },
+  {
+    "english": "tenacious",
+    "english_meaning": "stubbornly unyielding",
+    "bengali_meaning": "নাক্ষছারবান্দা ; একগুক্ষে ; সংসক্ত ; চ্টচ্ক্ষট",
+    "synonyms": [
+      "Persistent",
+      "Determined",
+      "Resolute"
+    ],
+    "example_sentences": [
+      "His tenacious spirit refused to give up, even in the face of adversity."
+    ],
+    "page": 21
+  },
+  {
+    "english": "transient",
+    "english_meaning": "lasting a very short time",
+    "bengali_meaning": "অস্থ্ােী; ক্ষণকা ীন; অতনত্যে; ক্ষণজীবী; আকাত ক;",
+    "synonyms": [
+      "Temporary",
+      "Short-lived",
+      "Fleeting"
+    ],
+    "example_sentences": [
+      "The transient nature of life became apparent after the accident."
+    ],
+    "page": 21
+  },
+  {
+    "english": "venerable",
+    "english_meaning": "profoundly honored",
+    "bengali_meaning": "শ্রক্ষদ্ধে; ভতক্তভাজন",
+    "synonyms": [
+      "Respected",
+      "Honored",
+      "Distinguished"
+    ],
+    "example_sentences": [
+      "The ancient temple was considered venerable by all who visited."
+    ],
+    "page": 21
+  },
+  {
+    "english": "vindicate",
+    "english_meaning": "show to be right by providing justification or proof",
+    "bengali_meaning": "সিযিা বা ার্ার্থয প্রতিপাদন করা",
+    "synonyms": [
+      "Justify",
+      "Clear",
+      "Exonerate"
+    ],
+    "example_sentences": [
+      "The evidence presented in court served to vindicate his innocence."
+    ],
+    "page": 21
+  },
+  {
+    "english": "intrepid",
+    "english_meaning": "invulnerable to fear or intimidation",
+    "bengali_meaning": "অকুক্ষিাভে, ভেিূণয, সাহসী",
+    "synonyms": [
+      "Fearless",
+      "Brave",
+      "Courageous"
+    ],
+    "example_sentences": [
+      "The intrepid explorer ventured into the unknown jungle."
+    ],
+    "page": 21
+  },
+  {
+    "english": "convergence",
+    "english_meaning": "the act of coming closer",
+    "bengali_meaning": "অতভসৃতি; এক-ভকন্দ্রাতভমুখিা; অতভসরণ;",
+    "synonyms": [
+      "Meeting",
+      "Intersection",
+      "Concentration"
+    ],
+    "example_sentences": [
+      "The lines appeared to converge at the distant horizon."
+    ],
+    "page": 21
+  },
+  {
+    "english": "wary",
+    "english_meaning": "marked by keen caution and watchful prudence",
+    "bengali_meaning": "সিকথ",
+    "synonyms": [
+      "Cautious",
+      "Suspicious",
+      "Distrustful"
+    ],
+    "example_sentences": [
+      "He remained wary of strangers after his previous bad experiences."
+    ],
+    "page": 21
+  }
+]

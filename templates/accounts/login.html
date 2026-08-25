@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto bg-white dark:bg-gray-800 p-8 rounded-xl shadow">
+  <h1 class="text-2xl font-bold mb-6">Login</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg mt-4">Login</button>
+  </form>
+  <p class="mt-4 text-sm">No account? <a href="{% url 'accounts:register' %}" class="text-blue-600">Register</a></p>
+</div>
+{% endblock %}

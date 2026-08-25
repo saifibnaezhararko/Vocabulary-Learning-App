@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ pack.title }} — VocabPractice{% endblock %}
+{% block content %}
+<div class="mb-6">
+  <a href="{% url 'vocabulary:pack_list' %}" class="text-blue-600">← Back to packs</a>
+  <h1 class="text-3xl font-bold mt-2">{{ pack.title }}</h1>
+  <p class="text-gray-500">{{ pack.description }}</p>
+</div>
+
+<div class="flex flex-wrap gap-3 mb-8">
+  <a href="{% url 'quizzes:start' pack.slug %}?type=active_recall" class="bg-blue-600 text-white px-4 py-2 rounded-lg">Active Recall Quiz</a>
+  <a href="{% url 'quizzes:start' pack.slug %}?type=contextual" class="bg-indigo-600 text-white px-4 py-2 rounded-lg">Contextual Quiz</a>
+  <a href="{% url 'quizzes:start' pack.slug %}?type=synonym" class="bg-purple-600 text-white px-4 py-2 rounded-lg">Synonym Quiz</a>
+  <a href="{% url 'quizzes:start' pack.slug %}?type=antonym" class="bg-pink-600 text-white px-4 py-2 rounded-lg">Antonym Quiz</a>
+</div>
+
+<div class="grid md:grid-cols-2 gap-4">
+  {% for word in words %}
+    <div class="p-4 bg-white dark:bg-gray-800 rounded-xl shadow flex justify-between items-start">
+      <div>
+        <h3 class="font-bold text-lg">{{ word.english }}</h3>
+        <p class="text-gray-500 text-sm">{{ word.bengali_meaning|truncatechars:50 }}</p>
+        <a href="{% url 'vocabulary:flashcard' word.id %}" class="text-blue-600 text-sm mt-2 inline-block">Flashcard →</a>
+      </div>
+      <div id="bookmark-{{ word.id }}">
+        {% if word.id in bookmarked_ids %}
+          {% include "vocabulary/partials/bookmark_button.html" with word=word bookmarked=True %}
+        {% else %}
+          {% include "vocabulary/partials/bookmark_button.html" with word=word bookmarked=False %}
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

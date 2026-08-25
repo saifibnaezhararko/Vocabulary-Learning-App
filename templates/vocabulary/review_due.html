@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Review Due Words{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-6">Spaced Review</h1>
+<div class="grid md:grid-cols-2 gap-6">
+  {% for srs in due_words %}
+    <div class="p-4 bg-white dark:bg-gray-800 rounded-xl shadow">
+      <h3 class="font-bold">{{ srs.word.english }}</h3>
+      <p class="text-sm text-gray-500">Next review was due · Status: {{ srs.get_status_display }}</p>
+      <div class="mt-4" hx-get="{% url 'vocabulary:flashcard' srs.word.id %}" hx-trigger="load" hx-swap="innerHTML">
+        Loading flashcard...
+      </div>
+    </div>
+  {% empty %}
+    <p>No words due for review. Check back tomorrow!</p>
+  {% endfor %}
+</div>
+{% endblock %}

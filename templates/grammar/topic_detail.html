@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ topic.title }}{% endblock %}
+{% block content %}
+<a href="{% url 'grammar:topic_list' %}" class="text-blue-600">← Back</a>
+<h1 class="text-3xl font-bold mt-2 mb-6">{{ topic.title }}</h1>
+
+<section class="prose dark:prose-invert max-w-none mb-8 bg-white dark:bg-gray-800 p-6 rounded-xl shadow">
+  {{ lesson_html }}
+</section>
+
+<h2 class="text-xl font-bold mb-4">Practice Exercises</h2>
+<div class="space-y-4">
+  {% for ex in exercises %}
+    <div class="p-4 bg-white dark:bg-gray-800 rounded-xl shadow">
+      <p class="mb-3">{{ ex.prompt }}</p>
+      <ul class="space-y-1">
+        {% for opt in ex.options %}
+          <li class="text-sm">• {{ opt }}</li>
+        {% endfor %}
+      </ul>
+      <details class="mt-2 text-sm text-gray-500">
+        <summary class="cursor-pointer text-blue-600">Show answer</summary>
+        <p class="mt-1">Answer: {{ ex.correct_answer }}</p>
+        {% if ex.explanation %}<p>{{ ex.explanation }}</p>{% endif %}
+      </details>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

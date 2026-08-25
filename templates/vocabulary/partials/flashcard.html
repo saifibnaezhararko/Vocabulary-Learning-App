@@ -1,0 +1,48 @@
+{% if show_back %}
+<div id="flashcard-{{ word.id }}" class="max-w-md mx-auto">
+  <div class="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-lg text-left cursor-pointer"
+       hx-get="{% url 'vocabulary:flashcard' word.id %}"
+       hx-target="#flashcard-{{ word.id }}"
+       hx-swap="outerHTML">
+    <p class="text-sm text-gray-500 mb-2">Tap to flip back</p>
+    <p class="text-xl font-bold text-blue-600 mb-2">{{ word.bengali_meaning }}</p>
+    {% if word.english_meaning %}
+      <p class="text-sm text-gray-600 dark:text-gray-300 mb-2">{{ word.english_meaning }}</p>
+    {% endif %}
+    <p class="text-sm mb-2"><strong>POS:</strong> {{ word.get_part_of_speech_display }}</p>
+    {% if word.synonyms %}
+      <p class="text-sm mb-1"><strong>Synonyms:</strong> {{ word.synonyms|join:", " }}</p>
+    {% endif %}
+    {% if word.antonyms %}
+      <p class="text-sm mb-2"><strong>Antonyms:</strong> {{ word.antonyms|join:", " }}</p>
+    {% endif %}
+    {% for sentence in word.example_sentences %}
+      <p class="text-sm text-gray-600 dark:text-gray-300 italic mb-1">"{{ sentence }}"</p>
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+<div id="flashcard-{{ word.id }}" class="max-w-md mx-auto">
+  <div class="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-lg text-center cursor-pointer"
+       hx-get="{% url 'vocabulary:flashcard' word.id %}?flip=1"
+       hx-target="#flashcard-{{ word.id }}"
+       hx-swap="outerHTML">
+    <p class="text-sm text-gray-500 mb-4">Tap card to reveal meaning</p>
+    <h2 class="text-4xl font-bold mb-2">{{ word.english }}</h2>
+    {% if word.pronunciation %}
+      <p class="text-gray-500 mb-4">{{ word.pronunciation }}</p>
+    {% endif %}
+    <button type="button" onclick="event.stopPropagation(); speakWord('{{ word.english|escapejs }}')"
+            class="p-3 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-600" aria-label="Play pronunciation">
+      🔊 Listen
+    </button>
+  </div>
+</div>
+<script>
+function speakWord(text) {
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  speechSynthesis.speak(u);
+}
+</script>
+{% endif %}

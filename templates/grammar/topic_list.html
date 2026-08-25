@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Grammar Topics{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-6">Grammar Module</h1>
+<div class="grid md:grid-cols-2 gap-4">
+  {% for topic in topics %}
+    <a href="{% url 'grammar:topic_detail' topic.slug %}" class="block p-5 bg-white dark:bg-gray-800 rounded-xl shadow hover:ring-2 ring-blue-500">
+      <h2 class="font-bold text-lg">{{ topic.title }}</h2>
+    </a>
+  {% empty %}
+    <p>No grammar topics yet. Run seed_words command.</p>
+  {% endfor %}
+</div>
+<a href="{% url 'grammar:mock_test_list' %}" class="inline-block mt-8 text-blue-600">Mock Tests →</a>
+{% endblock %}

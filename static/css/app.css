@@ -1,0 +1,13 @@
+.flashcard-flip {
+  transition: transform 0.3s ease;
+}
+
+.prose h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-top: 1rem;
+}
+
+.prose p {
+  margin-bottom: 0.75rem;
+}

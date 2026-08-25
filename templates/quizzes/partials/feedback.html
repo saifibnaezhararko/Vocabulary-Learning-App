@@ -1,0 +1,19 @@
+<div class="space-y-3">
+  <p class="text-lg font-medium">{{ question.prompt }}</p>
+
+  {% if question.is_correct %}
+    <div class="p-4 rounded-lg bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-100">
+      <p class="font-semibold">✓ Correct!</p>
+    </div>
+  {% else %}
+    <div class="p-4 rounded-lg bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-100">
+      <p class="font-semibold">✗ Incorrect</p>
+      <p>Your answer: {{ question.user_answer|default:"—" }}</p>
+      <p>Correct answer: <strong>{{ question.correct_answer }}</strong></p>
+    </div>
+  {% endif %}
+
+  {% if question.explanation %}
+    <p class="text-sm text-gray-600 dark:text-gray-300">{{ question.explanation }}</p>
+  {% endif %}
+</div>

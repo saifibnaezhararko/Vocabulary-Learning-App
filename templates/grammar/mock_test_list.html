@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Mock Tests{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-6">Mock Tests</h1>
+<div class="space-y-4">
+  {% for test in tests %}
+    <a href="{% url 'grammar:mock_test_detail' test.slug %}" class="block p-5 bg-white dark:bg-gray-800 rounded-xl shadow">
+      <h2 class="font-bold">{{ test.title }}</h2>
+      <p class="text-sm text-gray-500">{{ test.exam_pattern|upper }} · {{ test.duration_minutes }} min</p>
+    </a>
+  {% empty %}
+    <p>No mock tests available yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

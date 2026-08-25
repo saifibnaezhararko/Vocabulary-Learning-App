@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — VocabPractice{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-6">Your Dashboard</h1>
+
+<div class="grid md:grid-cols-4 gap-4 mb-8">
+  <div class="p-4 bg-green-100 dark:bg-green-900 rounded-xl">
+    <p class="text-sm text-green-800 dark:text-green-200">Mastered</p>
+    <p class="text-2xl font-bold">{{ buckets.mastered.count }}</p>
+  </div>
+  <div class="p-4 bg-blue-100 dark:bg-blue-900 rounded-xl">
+    <p class="text-sm text-blue-800 dark:text-blue-200">Doing Well</p>
+    <p class="text-2xl font-bold">{{ buckets.doing_well.count }}</p>
+  </div>
+  <div class="p-4 bg-orange-100 dark:bg-orange-900 rounded-xl">
+    <p class="text-sm text-orange-800 dark:text-orange-200">Needs Practice</p>
+    <p class="text-2xl font-bold">{{ buckets.needs_practice.count }}</p>
+  </div>
+  <div class="p-4 bg-purple-100 dark:bg-purple-900 rounded-xl">
+    <p class="text-sm text-purple-800 dark:text-purple-200">Due Today</p>
+    <p class="text-2xl font-bold">{{ buckets.due_today }}</p>
+  </div>
+</div>
+
+<div class="grid md:grid-cols-2 gap-6">
+  <section class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow">
+    <h2 class="font-bold text-lg mb-4">Due for Review</h2>
+    {% if due_words %}
+      <ul class="space-y-2">
+        {% for srs in due_words %}
+          <li class="flex justify-between items-center border-b dark:border-gray-700 pb-2">
+            <span>{{ srs.word.english }}</span>
+            <a href="{% url 'vocabulary:flashcard' srs.word.id %}" class="text-blue-600 text-sm">Review</a>
+          </li>
+        {% endfor %}
+      </ul>
+      <a href="{% url 'vocabulary:review_due' %}" class="inline-block mt-4 text-blue-600">View all →</a>
+    {% else %}
+      <p class="text-gray-500">No words due today. Great job!</p>
+    {% endif %}
+  </section>
+
+  <section class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow">
+    <h2 class="font-bold text-lg mb-4">Bookmarks</h2>
+    {% if bookmarks %}
+      <ul class="space-y-2">
+        {% for bm in bookmarks %}
+          <li>{{ bm.word.english }} — {{ bm.word.bengali_meaning|truncatechars:40 }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-gray-500">Bookmark difficult words while studying.</p>
+    {% endif %}
+  </section>
+</div>
+
+<a href="{% url 'vocabulary:pack_list' %}" class="inline-block mt-8 bg-blue-600 text-white px-6 py-3 rounded-xl">Continue Learning</a>
+{% endblock %}

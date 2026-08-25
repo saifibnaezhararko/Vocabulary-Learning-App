@@ -1,0 +1,24 @@
+<form hx-post="{% url 'quizzes:submit_answer' question.id %}"
+      hx-target="#question-wrap-{{ question.id }}"
+      hx-swap="innerHTML"
+      class="space-y-4">
+  {% csrf_token %}
+  <p class="text-lg font-medium">{{ question.prompt }}</p>
+
+  {% if question.options %}
+    <div class="space-y-2">
+      {% for opt in question.options %}
+        <label class="flex items-center gap-2 p-3 rounded-lg border dark:border-gray-600 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700">
+          <input type="radio" name="answer" value="{{ opt }}" required class="accent-blue-600">
+          <span>{{ opt }}</span>
+        </label>
+      {% endfor %}
+    </div>
+  {% else %}
+    <input type="text" name="answer" required
+           class="w-full p-3 rounded-lg border dark:border-gray-600 dark:bg-gray-700"
+           placeholder="Type your answer">
+  {% endif %}
+
+  <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg">Check Answer</button>
+</form>

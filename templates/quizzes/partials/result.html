@@ -1,0 +1,22 @@
+<div class="p-6 bg-white dark:bg-gray-800 rounded-xl shadow-lg">
+  <h2 class="text-2xl font-bold mb-2">Quiz Complete!</h2>
+  <p class="text-lg mb-1">Score: <strong>{{ session.score_percent }}%</strong> ({{ session.correct_answers }}/{{ session.total_questions }})</p>
+  <p class="mb-4">
+    {% if session.passed %}
+      <span class="text-green-600 font-semibold">✓ Passed! (Need {{ session.pack.unlock_threshold }}%)</span>
+    {% else %}
+      <span class="text-red-600 font-semibold">✗ Not passed yet. Keep practicing!</span>
+    {% endif %}
+  </p>
+
+  {% if unlock_result.unlocked_next_pack %}
+    <div class="p-4 bg-green-50 dark:bg-green-900 rounded-lg mb-4">
+      🎉 Next pack unlocked!
+      {% if unlock_result.next_pack_slug %}
+        <a href="{% url 'vocabulary:pack_detail' unlock_result.next_pack_slug %}" class="text-blue-600 block mt-2">Go to next pack →</a>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <a href="{% url 'vocabulary:pack_detail' session.pack.slug %}" class="text-blue-600">Back to pack</a>
+</div>
