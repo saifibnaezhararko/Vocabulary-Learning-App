@@ -2,16 +2,17 @@
 
 from django.utils import timezone
 
-from apps.vocabulary.models import StudyDay, UserWordSRS
+from apps.vocabulary.models import MeaningLanguage, StudyDay, UserProfile, UserWordSRS
 
 
 def nav_state(request):
     user = getattr(request, "user", None)
     if not user or not user.is_authenticated:
-        return {}
+        return {"meaning_lang": MeaningLanguage.BENGALI}
 
     today = timezone.localdate()
     today_row = StudyDay.objects.filter(user=user, date=today).first()
+    profile = UserProfile.objects.filter(user=user).only("meaning_language").first()
 
     return {
         "due_count": UserWordSRS.objects.filter(
@@ -19,6 +20,7 @@ def nav_state(request):
         ).count(),
         "nav_streak": _streak(user, today),
         "today_reviews": today_row.reviews if today_row else 0,
+        "meaning_lang": profile.meaning_language if profile else MeaningLanguage.BENGALI,
     }
 
 

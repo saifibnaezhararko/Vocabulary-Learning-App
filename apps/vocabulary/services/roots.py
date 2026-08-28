@@ -18,7 +18,11 @@ def _matches(word_lower: str, patterns: list[str]) -> bool:
 
 def root_families(limit_per_root: int = 14) -> list[dict]:
     """Every root that actually has words behind it, richest family first."""
-    words = list(Word.objects.values("id", "english", "bengali_meaning"))
+    words = list(
+        Word.objects.filter(is_public=True).values(
+            "id", "english", "bengali_meaning", "english_meaning"
+        )
+    )
 
     families = []
     for entry in ROOTS:

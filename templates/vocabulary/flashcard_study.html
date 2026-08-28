@@ -1,0 +1,447 @@
+{% extends "base.html" %}
+{% block title %}{{ deck.title }} — Flashcards{% endblock %}
+
+{% block content %}
+<div class="fc-shell"
+     id="fc"
+     data-grade-url="{% url 'vocabulary:flashcard_grade' %}"
+     data-finish-url="{% url 'vocabulary:flashcard_finish' %}?{{ deck.key }}"
+     data-bookmark-url="{% url 'vocabulary:toggle_bookmark' 0 %}"
+     data-mastery="{{ mastery_box }}">
+
+  <div class="fc-head">
+    <a class="fc-head__back" href="{{ back_url }}" aria-label="Back to decks">←</a>
+    <div class="fc-head__title">
+      <p class="eyebrow">{{ deck.eyebrow }}</p>
+      <h1>{{ deck.title }}</h1>
+    </div>
+    <div class="fc-head__stat">
+      <span class="fc-head__count" id="fc-position">1</span>
+      <span class="fc-head__total">/ {{ card_count }}</span>
+    </div>
+  </div>
+
+  <div class="progress fc-progress"><div class="progress__bar" id="fc-progress" style="width:0%;"></div></div>
+
+  <div class="fc-meta">
+    <span class="badge badge--success">{{ stats.mastered }} mastered</span>
+    <span class="badge badge--warn">{{ stats.learning }} learning</span>
+    <span class="badge">{{ stats.unseen }} new</span>
+    <span class="spacer"></span>
+    <span class="fc-meta__again" id="fc-again" hidden>🔁 <span id="fc-again-count">0</span> to repeat</span>
+    <span class="badge badge--brand" id="fc-xp" hidden></span>
+  </div>
+
+  {% if revising %}
+    <p class="fc-note">
+      Every card in this deck is mastered — this round is a refresher, so nothing can climb higher.
+    </p>
+  {% endif %}
+
+  {# ------------------------------------------------------------ the card #}
+  <div id="fc-stage">
+    <div class="fcard" id="fc-card" role="button" tabindex="0"
+         aria-label="Flashcard — press space to flip">
+      <div class="fcard__inner">
+
+        <div class="fcard__face fcard__face--front">
+          <div class="fcard__bar">
+            <button type="button" class="fcard__star" id="fc-star" aria-label="Star this word">☆</button>
+            <span class="badge badge--outline" id="fc-pos">—</span>
+          </div>
+          <div class="fcard__center">
+            <h2 class="fcard__word" id="fc-word">—</h2>
+            <p class="fcard__ipa" id="fc-ipa"></p>
+            <button type="button" class="btn btn--ghost btn--sm" id="fc-speak">🔊 Listen</button>
+          </div>
+          <div class="fcard__foot">
+            <span class="fcard__pips" id="fc-pips-front"></span>
+            <span class="fcard__hint">Tap to flip · <kbd>space</kbd></span>
+          </div>
+        </div>
+
+        <div class="fcard__face fcard__face--back">
+          <div class="fcard__bar">
+            <span class="fcard__eyebrow" id="fc-back-word">—</span>
+            <span class="fcard__pips" id="fc-pips-back"></span>
+          </div>
+          <div class="fcard__scroll">
+            <p class="fcard__bn bn" id="fc-bn"></p>
+            <p class="fcard__def" id="fc-def"></p>
+            <div class="fcard__block" id="fc-syn-block" hidden>
+              <span class="flashcard__section-label">Synonyms</span>
+              <div class="chips" id="fc-syn"></div>
+            </div>
+            <div class="fcard__block" id="fc-ant-block" hidden>
+              <span class="flashcard__section-label">Antonyms</span>
+              <div class="chips" id="fc-ant"></div>
+            </div>
+            <div id="fc-examples"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="fc-actions" id="fc-actions">
+      <button type="button" class="fc-btn fc-btn--miss" id="fc-miss">
+        <span class="fc-btn__mark" aria-hidden="true">✗</span>
+        <span>Didn't know</span>
+        <kbd>1</kbd>
+      </button>
+      <button type="button" class="fc-btn fc-btn--knew" id="fc-knew">
+        <span class="fc-btn__mark" aria-hidden="true">✓</span>
+        <span>Knew it</span>
+        <kbd>2</kbd>
+      </button>
+    </div>
+
+    <div class="fc-tools">
+      <span class="tiny subtle">
+        <kbd>space</kbd> flip · <kbd>1</kbd> didn't know · <kbd>2</kbd> knew it · <kbd>s</kbd> star
+      </span>
+      <span class="spacer"></span>
+      <span class="tiny subtle">Round size:</span>
+      {% for option in sizes %}
+        <a class="chip chip--xs {% if size == option %}chip--active{% endif %}"
+           href="?{{ deck.key }}&size={{ option }}">{{ option }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  {# --------------------------------------------------------- end of round #}
+  <div id="fc-result" hidden>
+    <div class="card fc-result">
+      <p class="eyebrow">{{ deck.title }}</p>
+      <h2 id="fc-result-title">Round complete</h2>
+
+      <div class="fc-scoreboard">
+        <div class="fc-score fc-score--knew">
+          <span class="fc-score__value" id="fc-knew-count">0</span>
+          <span class="fc-score__label">knew it</span>
+        </div>
+        <div class="fc-score fc-score--miss">
+          <span class="fc-score__value" id="fc-miss-count">0</span>
+          <span class="fc-score__label">missed</span>
+        </div>
+        <div class="fc-score fc-score--master">
+          <span class="fc-score__value" id="fc-master-count">0</span>
+          <span class="fc-score__label">newly mastered</span>
+        </div>
+      </div>
+
+      <div class="progress mt-3"><div class="progress__bar progress__bar--success" id="fc-deck-bar" style="width:{{ stats.percent }}%;"></div></div>
+      <p class="small muted mt-1" id="fc-deck-line">
+        {{ stats.mastered }} of {{ stats.total }} cards in this deck are mastered.
+      </p>
+
+      <div class="row row--wrap mt-2" style="justify-content:center;" id="fc-badges"></div>
+
+      <div class="row mt-3" style="justify-content:center;">
+        <a class="btn btn--primary" href="?{{ deck.key }}&size={{ size }}">Next round</a>
+        <a class="btn btn--ghost" href="{{ back_url }}">All decks</a>
+      </div>
+      <form method="post" action="{% url 'vocabulary:flashcard_reset' %}?{{ deck.key }}" class="mt-2">
+        {% csrf_token %}
+        <button type="submit" class="btn btn--quiet btn--sm"
+                onclick="return confirm('Reset every card in this deck back to level 0?');">
+          Reset deck levels
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="fc-empty" {% if card_count %}hidden{% endif %}>
+    <div class="card">
+      <div class="empty">
+        <span class="empty__icon">🃏</span>
+        <p class="empty__title">No cards in this deck</p>
+        <p class="small">Star some words or open a pack, then come back.</p>
+        <a class="btn btn--primary mt-1" href="{{ back_url }}">Pick another deck</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="fc-data" type="application/json">{{ cards_json|safe }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  "use strict";
+
+  var root = document.getElementById("fc");
+  var cards = JSON.parse(document.getElementById("fc-data").textContent);
+  var MASTERY = parseInt(root.dataset.mastery, 10) || 5;
+
+  var el = {
+    stage: document.getElementById("fc-stage"),
+    result: document.getElementById("fc-result"),
+    empty: document.getElementById("fc-empty"),
+    card: document.getElementById("fc-card"),
+    word: document.getElementById("fc-word"),
+    backWord: document.getElementById("fc-back-word"),
+    ipa: document.getElementById("fc-ipa"),
+    pos: document.getElementById("fc-pos"),
+    bn: document.getElementById("fc-bn"),
+    def: document.getElementById("fc-def"),
+    syn: document.getElementById("fc-syn"),
+    synBlock: document.getElementById("fc-syn-block"),
+    ant: document.getElementById("fc-ant"),
+    antBlock: document.getElementById("fc-ant-block"),
+    examples: document.getElementById("fc-examples"),
+    pipsFront: document.getElementById("fc-pips-front"),
+    pipsBack: document.getElementById("fc-pips-back"),
+    star: document.getElementById("fc-star"),
+    speak: document.getElementById("fc-speak"),
+    actions: document.getElementById("fc-actions"),
+    knew: document.getElementById("fc-knew"),
+    miss: document.getElementById("fc-miss"),
+    position: document.getElementById("fc-position"),
+    progress: document.getElementById("fc-progress"),
+    again: document.getElementById("fc-again"),
+    againCount: document.getElementById("fc-again-count"),
+    xp: document.getElementById("fc-xp"),
+  };
+
+  if (!cards.length) {
+    el.stage.hidden = true;
+    return;
+  }
+
+  /* The round is a queue, not a list: a missed card is spliced back in a few
+     places later, so it comes round again before the round can end. */
+  var queue = cards.slice();
+  var total = cards.length;
+  var retired = 0;
+  var flipped = false;
+  var graded = false;
+  var current = null;
+  var tally = { knew: 0, missed: 0, mastered: 0, xp: 0 };
+  var wordIds = cards.map(function (card) { return card.id; });
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (char) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+    });
+  }
+
+  function getCookie(name) {
+    var match = document.cookie.match("(^|;)\\s*" + name + "\\s*=\\s*([^;]+)");
+    return match ? decodeURIComponent(match.pop()) : "";
+  }
+
+  function post(url, body) {
+    return fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": getCookie("csrftoken"),
+      },
+      body: JSON.stringify(body || {}),
+    }).then(function (response) {
+      return response.ok ? response.json() : null;
+    });
+  }
+
+  function pips(box) {
+    var out = "";
+    for (var i = 1; i <= MASTERY; i++) {
+      out += '<i class="pip' + (i <= box ? " pip--on" : "") + '"></i>';
+    }
+    out += '<span class="pip__label">' +
+      (box >= MASTERY ? "Mastered" : box === 0 ? "New" : "Level " + box) + "</span>";
+    return out;
+  }
+
+  function chips(values) {
+    return values.map(function (value) {
+      return '<span class="chip">' + escapeHtml(value) + "</span>";
+    }).join("");
+  }
+
+  function render() {
+    current = queue[0];
+    if (!current) return finish();
+
+    flipped = false;
+    graded = false;
+    el.card.classList.remove("fcard--flipped");
+    el.actions.classList.remove("fc-actions--ready");
+
+    el.word.textContent = current.english;
+    el.backWord.textContent = current.english;
+    el.ipa.textContent = current.pronunciation || "";
+    el.pos.textContent = current.pos || "";
+    el.bn.textContent = current.bengali || "";
+    el.def.textContent = current.meaning || "";
+    el.star.textContent = current.starred ? "★" : "☆";
+    el.star.classList.toggle("fcard__star--on", !!current.starred);
+
+    el.synBlock.hidden = !(current.synonyms && current.synonyms.length);
+    el.syn.innerHTML = chips(current.synonyms || []);
+    el.antBlock.hidden = !(current.antonyms && current.antonyms.length);
+    el.ant.innerHTML = chips(current.antonyms || []);
+
+    el.examples.innerHTML = (current.examples || []).map(function (sentence) {
+      return '<p class="example">' + escapeHtml(sentence) + "</p>";
+    }).join("");
+
+    el.pipsFront.innerHTML = pips(current.box);
+    el.pipsBack.innerHTML = pips(current.box);
+
+    el.position.textContent = Math.min(retired + 1, total);
+    el.progress.style.width = (100 * retired / total) + "%";
+
+    var repeats = queue.filter(function (card) { return card.repeat; }).length;
+    el.again.hidden = repeats <= 0;
+    el.againCount.textContent = repeats;
+  }
+
+  function flip() {
+    if (flipped) return;
+    flipped = true;
+    el.card.classList.add("fcard--flipped");
+    /* Grading only opens once the answer is visible — grading a face-down
+       card is guessing, not recall. */
+    el.actions.classList.add("fc-actions--ready");
+  }
+
+  function unflip() {
+    flipped = false;
+    el.card.classList.remove("fcard--flipped");
+    el.actions.classList.remove("fc-actions--ready");
+  }
+
+  function grade(knew) {
+    if (!flipped || graded || !current) return;
+    graded = true;
+    var card = current;
+
+    queue.shift();
+    if (knew) {
+      tally.knew += 1;
+      card.repeat = false;
+      card.box = Math.min(MASTERY, card.box + 1);
+      if (card.box >= MASTERY) tally.mastered += 1;
+      retired += 1;
+    } else {
+      tally.missed += 1;
+      card.box = 1;
+      card.misses = (card.misses || 0) + 1;
+      if (card.misses < 2) {
+        /* Back into the pile a few cards later — near enough to still be in
+           working memory, far enough that you have to actually recall it.
+           Only one repeat per round: a word you genuinely do not know yet
+           should go back to the schedule, not trap you in a loop. */
+        card.repeat = true;
+        queue.splice(Math.min(3, queue.length), 0, card);
+      } else {
+        card.repeat = false;
+        retired += 1;
+      }
+    }
+
+    el.card.classList.add(knew ? "fcard--knew" : "fcard--missed");
+    window.setTimeout(function () {
+      el.card.classList.remove("fcard--knew", "fcard--missed");
+      unflip();
+      window.setTimeout(render, 120);
+    }, 260);
+
+    /* Fire and forget: the next card should never wait on the network. */
+    post(root.dataset.gradeUrl, { word_id: card.id, knew: knew }).then(function (data) {
+      if (!data) return;
+      card.box = data.box;
+      if (data.xp) {
+        tally.xp += data.xp;
+        el.xp.hidden = false;
+        el.xp.textContent = "+" + tally.xp + " XP";
+      }
+    }).catch(function () {});
+  }
+
+  function finish() {
+    el.stage.hidden = true;
+    el.result.hidden = false;
+    el.progress.style.width = "100%";
+    el.position.textContent = total;
+
+    document.getElementById("fc-knew-count").textContent = tally.knew;
+    document.getElementById("fc-miss-count").textContent = tally.missed;
+    document.getElementById("fc-master-count").textContent = tally.mastered;
+    document.getElementById("fc-result-title").textContent =
+      tally.missed === 0 ? "Clean sweep 🎉" : tally.mastered ? "Cards mastered" : "Round complete";
+
+    if (tally.missed === 0 && window.vpConfetti) window.vpConfetti();
+
+    post(root.dataset.finishUrl, { word_ids: wordIds }).then(function (data) {
+      if (!data) return;
+      if (data.stats) {
+        document.getElementById("fc-deck-bar").style.width = data.stats.percent + "%";
+        document.getElementById("fc-deck-line").textContent =
+          data.stats.mastered + " of " + data.stats.total +
+          " cards in this deck are mastered.";
+      }
+      var badges = [];
+      if (tally.xp) badges.push('<span class="badge badge--brand">+' + tally.xp + " XP</span>");
+      if (data.streak) badges.push('<span class="badge badge--warn">🔥 ' + data.streak + " day streak</span>");
+      if (data.goal_hit) badges.push('<span class="badge badge--success">🎯 Daily goal met</span>');
+      (data.badges || []).forEach(function (badge) {
+        badges.push('<span class="badge badge--success">' + badge.icon + " " +
+          escapeHtml(badge.title) + "</span>");
+      });
+      document.getElementById("fc-badges").innerHTML = badges.join("");
+    }).catch(function () {});
+  }
+
+  el.card.addEventListener("click", function (event) {
+    if (event.target.closest("#fc-star, #fc-speak")) return;
+    flip();
+  });
+
+  el.knew.addEventListener("click", function () { grade(true); });
+  el.miss.addEventListener("click", function () { grade(false); });
+
+  el.speak.addEventListener("click", function (event) {
+    event.stopPropagation();
+    if (current) window.speakWord(current.english);
+  });
+
+  el.star.addEventListener("click", function (event) {
+    event.stopPropagation();
+    if (!current) return;
+    current.starred = !current.starred;
+    el.star.textContent = current.starred ? "★" : "☆";
+    el.star.classList.toggle("fcard__star--on", current.starred);
+    fetch(root.dataset.bookmarkUrl.replace(/\/0\//, "/" + current.id + "/"), {
+      method: "POST",
+      headers: { "X-CSRFToken": getCookie("csrftoken"), "HX-Request": "true" },
+    }).catch(function () {});
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
+    var palette = document.getElementById("palette");
+    if (palette && !palette.hidden) return;
+    if (!el.result.hidden) return;
+
+    if (event.key === " " || event.key === "Enter") {
+      event.preventDefault();
+      flip();
+    } else if (event.key === "1" || event.key === "ArrowLeft") {
+      event.preventDefault();
+      grade(false);
+    } else if (event.key === "2" || event.key === "ArrowRight") {
+      event.preventDefault();
+      grade(true);
+    } else if (event.key === "s" || event.key === "S") {
+      el.star.click();
+    }
+  });
+
+  render();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}My words — VocabPractice{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Dictionary</p>
+    <h1>My words</h1>
+    <p class="page-head__lede">
+      Words you added yourself. Pending ones are private to you but fully studyable in
+      Flashcards ("My added words" deck) and Review — once staff approve one, it joins the
+      shared dictionary for everyone.
+    </p>
+  </div>
+  <a class="btn btn--primary btn--sm" href="{% url 'vocabulary:word_add' %}">+ Add a word</a>
+</div>
+
+<div class="stack">
+  {% for word in words %}
+    <article class="card">
+      <div class="row row--between" style="align-items:flex-start;">
+        <div style="min-width:0;">
+          <a class="strong" href="{% url 'vocabulary:word_detail' word.id %}">{{ word.english }}</a>
+          <p class="small muted bn" style="margin:2px 0 0;">{{ word|meaning:meaning_lang }}</p>
+          <div class="row row--wrap mt-1">
+            <span class="badge">{{ word.get_part_of_speech_display }}</span>
+            {% if word.is_public %}
+              <span class="badge badge--success">Live in the dictionary</span>
+            {% else %}
+              <span class="badge badge--warn">Pending review</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="row" style="gap:8px;flex-shrink:0;">
+          <a class="btn btn--ghost btn--sm" href="{% url 'vocabulary:flashcard' word.id %}">Practise</a>
+          {% if not word.is_public %}
+            <form method="post" action="{% url 'vocabulary:word_remove' word.id %}"
+                  onsubmit="return confirm('Remove this word?');">
+              {% csrf_token %}
+              <button class="btn btn--icon" type="submit" title="Remove" aria-label="Remove {{ word.english }}">✕</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </article>
+  {% empty %}
+    <div class="empty">
+      <span class="empty__icon">➕</span>
+      <p class="empty__title">You haven't added a word yet</p>
+      <p class="small muted">Can't find a word in the dictionary? Add it yourself.</p>
+      <a class="btn btn--primary btn--sm mt-2" href="{% url 'vocabulary:word_add' %}">+ Add a word</a>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

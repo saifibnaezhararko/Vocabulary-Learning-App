@@ -3317,3 +3317,487 @@ body {
   --h1-grad: none;
   --h1-color: var(--text);
 }
+
+/* ==========================================================================
+   Flashcard decks — the Magoosh-shaped mode
+
+   Two screens: a shelf of decks with a mastery split, and a single card you
+   flip and self-grade. Everything here is scoped to .fc-* / .fcard so it
+   cannot collide with the older .flashcard partial used in the Review grid.
+   ========================================================================== */
+
+/* -- Deck shelf ---------------------------------------------------------- */
+
+.deck-summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.quick-decks {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+}
+.quick-deck {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--r-lg, 16px);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.18s var(--ease-spring), box-shadow 0.18s ease, border-color 0.18s ease;
+}
+a.quick-deck:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand-300);
+  box-shadow: var(--shadow-md);
+}
+.quick-deck--empty { opacity: 0.55; }
+.quick-deck__icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 12px;
+  background: var(--brand-wash);
+  color: var(--brand-ink);
+  font-size: 1.05rem;
+}
+.quick-deck__body { display: grid; gap: 2px; min-width: 0; }
+.quick-deck__title { font-weight: 650; font-size: 0.94rem; }
+.quick-deck__sub {
+  font-size: 0.76rem;
+  color: var(--text-subtle);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.quick-deck__count {
+  margin-left: auto;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--brand-ink);
+}
+
+.deck-card {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 18px;
+  border-radius: var(--r-lg, 16px);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.18s var(--ease-spring), box-shadow 0.18s ease, border-color 0.18s ease;
+}
+a.deck-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--brand-300);
+  box-shadow: var(--shadow-lg);
+}
+.deck-card--locked { opacity: 0.62; }
+.deck-card__title {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.deck-card__desc {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* The split bar is the whole story of a deck: green mastered, amber in
+   flight, the rest untouched. Flex weights mean no maths in the template. */
+.deck-card__meter {
+  display: flex;
+  height: 8px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--track-bg, var(--surface-sunken));
+}
+.deck-card__seg { display: block; min-width: 0; }
+.deck-card__seg--mastered { background: linear-gradient(90deg, #12c47b, #10b8ab); }
+.deck-card__seg--learning { background: linear-gradient(90deg, #f0a415, #f9695a); }
+.deck-card__seg--unseen { background: transparent; }
+
+.deck-card__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.72rem;
+  color: var(--text-subtle);
+}
+.deck-card__legend span { display: inline-flex; align-items: center; gap: 5px; }
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--border-strong);
+  display: inline-block;
+}
+.dot--mastered { background: #12c47b; }
+.dot--learning { background: #f0a415; }
+.dot--unseen { background: var(--border-strong); }
+
+.deck-card__cta {
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--brand-ink);
+}
+
+/* -- The card screen ----------------------------------------------------- */
+
+.fc-shell { max-width: 620px; margin: 0 auto; }
+/* Several things on this screen start hidden and are revealed by script, and
+   `.badge`/`.fcard__block` set their own display — which beats the UA rule for
+   [hidden]. Say it once here rather than juggling inline styles in JS. */
+.fc-shell [hidden] { display: none !important; }
+
+.fc-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.fc-head__back {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 1.05rem;
+}
+.fc-head__back:hover { border-color: var(--brand-300); color: var(--brand-ink); }
+.fc-head__title { min-width: 0; flex: 1; }
+.fc-head__title h1 {
+  font-size: 1.3rem;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fc-head__stat { text-align: right; white-space: nowrap; }
+.fc-head__count {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 750;
+  line-height: 1;
+}
+.fc-head__total { font-size: 0.82rem; color: var(--text-subtle); }
+
+.fc-progress { margin-bottom: 12px; }
+
+.fc-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+.fc-meta__again {
+  font-size: 0.76rem;
+  font-weight: 650;
+  color: var(--warn-fg);
+}
+.fc-note {
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: var(--r-md, 12px);
+  background: var(--info-bg);
+  color: var(--info-fg);
+  font-size: 0.83rem;
+}
+
+/* -- The flip card itself ------------------------------------------------ */
+
+.fcard {
+  perspective: 1600px;
+  min-height: clamp(300px, 46vh, 420px);
+  margin-bottom: 16px;
+  cursor: pointer;
+}
+.fcard__inner {
+  position: relative;
+  width: 100%;
+  height: clamp(300px, 46vh, 420px);
+  transform-style: preserve-3d;
+  transition: transform 0.52s cubic-bezier(0.3, 1.1, 0.4, 1);
+}
+.fcard--flipped .fcard__inner { transform: rotateY(180deg); }
+
+.fcard__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 22px;
+  border-radius: var(--r-xl);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+.fcard__face--back {
+  transform: rotateY(180deg);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--brand-500) 7%, transparent), transparent 42%),
+    var(--surface);
+}
+
+.fcard__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+.fcard__eyebrow {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.98rem;
+  letter-spacing: -0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fcard__star {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-size: 1.15rem;
+  line-height: 1;
+  color: var(--text-subtle);
+  padding: 2px 4px;
+  border-radius: 8px;
+}
+.fcard__star--on,
+.fcard__star:hover { color: var(--amber-500); }
+
+.fcard__center {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.fcard__word {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 7vw, 3rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.fcard__ipa {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+.fcard__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+.fcard__hint {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+
+/* The back can outrun the card on a long entry, so it scrolls in place
+   rather than stretching the face out of the 3D box. */
+.fcard__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding-right: 4px;
+}
+.fcard__bn {
+  font-family: var(--font-bn);
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.65;
+  color: var(--brand-ink);
+  margin: 0;
+}
+.fcard__def {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+.fcard__def:empty { display: none; }
+.fcard__block { display: grid; gap: 5px; }
+
+/* Level pips — five boxes, filled as the card climbs. */
+.fcard__pips { display: inline-flex; align-items: center; gap: 4px; }
+.pip {
+  width: 14px;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--track-bg, var(--surface-sunken));
+  border: 1px solid var(--border);
+}
+.pip--on {
+  background: linear-gradient(90deg, var(--brand-500), var(--violet-500));
+  border-color: transparent;
+}
+.pip__label {
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+  margin-left: 4px;
+}
+
+/* Graded feedback: the card takes the colour of your answer as it leaves. */
+.fcard--knew .fcard__face,
+.fcard--missed .fcard__face { transition: border-color 0.16s ease, box-shadow 0.16s ease; }
+.fcard--knew .fcard__face {
+  border-color: var(--success-solid);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--success-solid) 22%, transparent), var(--shadow-lg);
+}
+.fcard--missed .fcard__face {
+  border-color: var(--danger-solid);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger-solid) 22%, transparent), var(--shadow-lg);
+}
+
+/* -- Grade buttons ------------------------------------------------------- */
+
+.fc-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+/* Grading stays sealed until the answer is showing — grading a face-down
+   card is guessing, not recall. */
+.fc-actions:not(.fc-actions--ready) .fc-btn {
+  opacity: 0.42;
+  pointer-events: none;
+}
+.fc-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 15px 12px;
+  border-radius: var(--r-lg, 16px);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 650;
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.14s var(--ease-spring), background 0.16s ease, border-color 0.16s ease;
+}
+.fc-btn:hover { transform: translateY(-2px); }
+.fc-btn:active { transform: translateY(0) scale(0.985); }
+.fc-btn kbd { margin-left: 2px; }
+.fc-btn__mark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 99px;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.fc-btn--miss { border-color: color-mix(in srgb, var(--danger-solid) 40%, var(--border)); }
+.fc-btn--miss .fc-btn__mark { background: var(--danger-bg); color: var(--danger-fg); }
+.fc-btn--miss:hover { background: var(--danger-bg); color: var(--danger-fg); }
+.fc-btn--knew { border-color: color-mix(in srgb, var(--success-solid) 40%, var(--border)); }
+.fc-btn--knew .fc-btn__mark { background: var(--success-bg); color: var(--success-fg); }
+.fc-btn--knew:hover { background: var(--success-bg); color: var(--success-fg); }
+
+.fc-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 14px;
+}
+.chip--xs { padding: 3px 10px; font-size: 0.74rem; }
+
+/* -- Round recap --------------------------------------------------------- */
+
+.fc-result { text-align: center; }
+.fc-scoreboard {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+.fc-score {
+  padding: 14px 8px;
+  border-radius: var(--r-lg, 16px);
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+}
+.fc-score__value {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 750;
+  line-height: 1;
+}
+.fc-score__label {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+.fc-score--knew .fc-score__value { color: var(--success-fg); }
+.fc-score--miss .fc-score__value { color: var(--danger-fg); }
+.fc-score--master .fc-score__value { color: var(--brand-ink); }
+
+@media (max-width: 480px) {
+  .fc-btn { flex-direction: column; gap: 4px; padding: 13px 8px; font-size: 0.86rem; }
+  .fc-btn kbd { display: none; }
+  .fc-scoreboard { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fcard__inner,
+  .quick-deck,
+  .deck-card,
+  .fc-btn { transition: none; }
+  a.quick-deck:hover,
+  a.deck-card:hover,
+  .fc-btn:hover { transform: none; }
+}

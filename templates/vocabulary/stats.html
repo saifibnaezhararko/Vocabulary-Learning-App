@@ -124,7 +124,7 @@
           {% for srs in leeches %}
             <tr>
               <td><a class="strong" href="{% url 'vocabulary:word_detail' srs.word.id %}">{{ srs.word.english }}</a></td>
-              <td class="bn">{{ srs.word.bengali_meaning|truncatechars:40 }}</td>
+              <td class="bn">{{ srs.word|meaning:meaning_lang|truncatechars:40 }}</td>
               <td><span class="badge badge--danger">{{ srs.accuracy }}%</span></td>
               <td>{{ srs.total_reviews }}</td>
               <td>{{ srs.lapses }}</td>

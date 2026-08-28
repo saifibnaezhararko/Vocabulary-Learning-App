@@ -106,7 +106,7 @@ EXAMPLE_SCHEMA = {
 }
 
 
-def personalised_examples(word, interests: str) -> dict:
+def personalised_examples(word, interests: str, lang: str = "bn") -> dict:
     """Example sentences set in the learner's own domain.
 
     This is the retrieval-augmented bit: the learner's stated interests are the
@@ -126,7 +126,7 @@ def personalised_examples(word, interests: str) -> dict:
     if data and data.get("sentences"):
         return {"sentences": data["sentences"][:3], "hook": data.get("hook", ""), "source": "claude"}
 
-    return _offline_examples(word, interests)
+    return _offline_examples(word, interests, lang)
 
 
 # Frames that read naturally once a domain noun is spliced in.
@@ -139,7 +139,7 @@ _FRAMES = [
 ]
 
 
-def _offline_examples(word, interests: str) -> dict:
+def _offline_examples(word, interests: str, lang: str = "bn") -> dict:
     """Domain-flavoured frames — worse than Claude, but never blank."""
     domain = (interests.split(",")[0].strip() if interests else "") or "academic writing"
     frames = random.sample(_FRAMES, k=min(2, len(_FRAMES)))
@@ -148,11 +148,12 @@ def _offline_examples(word, interests: str) -> dict:
     if word.example_sentences:
         sentences.insert(0, word.example_sentences[0])
 
+    meaning = word.meaning_for(lang)
     return {
         "sentences": sentences[:3],
         "hook": (
             f"Tie “{word.english}” to something you already know in {domain} — "
-            f"the meaning is “{word.bengali_meaning}”."
+            f"the meaning is “{meaning}”."
         ),
         "source": "offline",
     }

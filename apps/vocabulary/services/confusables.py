@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from apps.vocabulary.models import Word
+from apps.vocabulary.models import MeaningLanguage, Word
 
 MIN_LENGTH = 5
 MAX_EDIT_DISTANCE = 2
@@ -58,7 +58,8 @@ def _shared_prefix(a: str, b: str) -> int:
 def find_pairs(limit: int = 80) -> list[dict]:
     """Near-identical spellings with genuinely different meanings."""
     rows = list(
-        Word.objects.exclude(bengali_meaning="")
+        Word.objects.filter(is_public=True)
+        .exclude(bengali_meaning="")
         .values("id", "english", "bengali_meaning", "english_meaning", "synonyms")
     )
     # One row per headword: the same word can legitimately sit in two tracks,
@@ -123,7 +124,19 @@ def clear_cache() -> None:
     find_pairs.cache_clear()
 
 
-def quiz_items(limit: int = 12) -> list[dict]:
+def _pick(row: dict, lang: str) -> str:
+    if lang == MeaningLanguage.ENGLISH:
+        return row["english_meaning"] or row["bengali_meaning"]
+    return row["bengali_meaning"] or row["english_meaning"]
+
+
+def _pick_other(row: dict, lang: str) -> str:
+    if lang == MeaningLanguage.ENGLISH:
+        return row["bengali_meaning"]
+    return row["english_meaning"]
+
+
+def quiz_items(limit: int = 12, lang: str = MeaningLanguage.BENGALI) -> list[dict]:
     """Build head-to-head questions: given a meaning, pick the right twin."""
     import random
 
@@ -145,11 +158,11 @@ def quiz_items(limit: int = 12) -> list[dict]:
         items.append(
             {
                 "id": target["id"],
-                "prompt": target["english_meaning"] or target["bengali_meaning"],
-                "bengali": target["bengali_meaning"],
+                "prompt": _pick(target, lang),
+                "bengali": _pick_other(target, lang),
                 "answer": target["english"],
                 "options": options,
-                "other_meaning": other["english_meaning"] or other["bengali_meaning"],
+                "other_meaning": _pick(other, lang),
                 "other": other["english"],
             }
         )

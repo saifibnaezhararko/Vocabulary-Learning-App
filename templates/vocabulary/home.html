@@ -19,7 +19,7 @@
       Vocabulary that <span class="hero__gradient">actually sticks</span>
     </h1>
     <p class="hero__lede">
-      GRE and IELTS words with Bengali meanings, scheduled by the same spaced-repetition
+      GRE and IELTS words with Bengali or English meanings — your choice — scheduled by the same spaced-repetition
       algorithm Anki uses — so you review each word at the exact moment you are about to forget it.
     </p>
     <div class="row row--wrap" style="justify-content:center;">
@@ -30,7 +30,7 @@
     {% if sample_words %}
       <div class="marquee mt-3">
         {% for word in sample_words %}
-          <span class="chip">{{ word.english }} <span class="bn subtle">{{ word.bengali_meaning|truncatechars:20 }}</span></span>
+          <span class="chip">{{ word.english }} <span class="bn subtle">{{ word|meaning:meaning_lang|truncatechars:20 }}</span></span>
         {% endfor %}
       </div>
     {% endif %}
@@ -48,10 +48,11 @@
       </article>
       <article class="feature">
         <div class="feature__icon">🇧🇩</div>
-        <h3>Bengali meanings</h3>
+        <h3>Bengali or English meanings</h3>
         <p class="small muted">
-          Every one of the {{ word_total }} words carries a Bengali gloss, synonyms,
-          antonyms and a real example sentence — not a bare dictionary dump.
+          Every one of the {{ word_total }} words carries a Bengali gloss, an English
+          definition, synonyms, antonyms and a real example sentence — switch languages
+          any time in your profile.
         </p>
       </article>
       <article class="feature">

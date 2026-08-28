@@ -8,6 +8,7 @@ from apps.quizzes.models import QuizQuestion, QuizSession, QuizType
 from apps.quizzes.services.generator import build_pack_quiz
 from apps.vocabulary.models import UserWordSRS, WordPack
 from apps.vocabulary.services.activity import record_activity
+from apps.vocabulary.services.gamification import get_profile
 from apps.vocabulary.services.srs import apply_quiz_results_to_srs, update_srs
 from apps.vocabulary.services.unlock import (
     is_pack_unlocked,
@@ -44,7 +45,8 @@ def start_quiz(request, pack_slug):
         quiz_type = QuizType.ACTIVE_RECALL
 
     session = QuizSession.objects.create(user=request.user, pack=pack, quiz_type=quiz_type)
-    questions = build_pack_quiz(session, quiz_type)
+    lang = get_profile(request.user).meaning_language
+    questions = build_pack_quiz(session, quiz_type, lang)
 
     if not questions:
         session.delete()

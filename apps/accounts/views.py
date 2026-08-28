@@ -14,7 +14,7 @@ from django.views.generic import CreateView
 
 from apps.common.images import ImageUploadError, clean_image
 from apps.feedback.models import FeatureRequest, Feedback
-from apps.vocabulary.models import Bookmark, CustomDeck, Mnemonic
+from apps.vocabulary.models import Bookmark, CustomDeck, Mnemonic, MeaningLanguage
 from apps.vocabulary.services.activity import current_streak, overall_stats
 from apps.vocabulary.services.gamification import get_profile, goal_progress
 
@@ -81,7 +81,7 @@ def profile_edit(request):
         return render(
             request,
             "accounts/profile_edit.html",
-            {"profile": prof, "avatars": AVATARS},
+            {"profile": prof, "avatars": AVATARS, "meaning_languages": MeaningLanguage.choices},
         )
 
     # Everything that can be rejected is checked first: past this point the
@@ -133,6 +133,10 @@ def profile_edit(request):
 
     prof.exam_date = exam_date
 
+    meaning_language = request.POST.get("meaning_language")
+    if meaning_language in MeaningLanguage.values:
+        prof.meaning_language = meaning_language
+
     prof.save(
         update_fields=[
             "avatar_emoji",
@@ -144,6 +148,7 @@ def profile_edit(request):
             "exam_name",
             "daily_goal",
             "exam_date",
+            "meaning_language",
         ]
     )
     messages.success(request, "Profile saved.")

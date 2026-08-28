@@ -13,7 +13,7 @@
       <div class="word-card__top">
         <div style="min-width:0;">
           <a class="word-card__word" href="{% url 'vocabulary:word_detail' word.id %}">{{ word.english }}</a>
-          <p class="word-card__bn bn">{{ word.bengali_meaning }}</p>
+          <p class="word-card__bn bn">{{ word|meaning:meaning_lang }}</p>
         </div>
         <div class="row" style="gap:4px;flex-shrink:0;">
           <button type="button" class="btn btn--icon" data-speak="{{ word.english }}" aria-label="Pronounce {{ word.english }}">🔊</button>
@@ -22,12 +22,18 @@
           </span>
         </div>
       </div>
-      {% if word.english_meaning %}
-        <p class="word-card__en">{{ word.english_meaning|truncatechars:100 }}</p>
-      {% endif %}
+      {% with other=word|other_meaning:meaning_lang %}
+        {% if other %}
+          <p class="word-card__en">{{ other|truncatechars:100 }}</p>
+        {% endif %}
+      {% endwith %}
       <div class="word-card__foot">
         <span class="badge">{{ word.get_part_of_speech_display }}</span>
-        <span class="badge badge--outline">{{ word.pack.get_category_display }}</span>
+        {% if word.is_public %}
+          <span class="badge badge--outline">{{ word.pack.get_category_display }}</span>
+        {% else %}
+          <span class="badge badge--warn">Pending review</span>
+        {% endif %}
         {% if word.srs_status != 'new' %}
           <span class="badge badge--{% if word.srs_status == 'mastered' %}success{% elif word.srs_status == 'learning' %}warn{% else %}info{% endif %}">
             {{ word.srs_status|title }}
@@ -40,6 +46,11 @@
       <span class="empty__icon">🔍</span>
       <p class="empty__title">Nothing matched</p>
       <p class="small">Try a shorter search, or clear the filters.</p>
+      {% if query %}
+        <a class="btn btn--primary btn--sm mt-2" href="{% url 'vocabulary:word_add' %}?english={{ query|urlencode }}">
+          + Add “{{ query }}” as a new word
+        </a>
+      {% endif %}
     </div>
   {% endfor %}
 </div>

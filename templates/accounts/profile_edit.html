@@ -120,6 +120,20 @@
         <div class="card__head"><h2 class="card__title">Study settings</h2></div>
 
         <div class="field">
+          <span class="label">Word meanings shown in</span>
+          <p class="help">Applies everywhere a meaning is quizzed or displayed — flashcards, quizzes, Rush, Dictation, Match and more.</p>
+          <div class="stack" style="gap:6px;">
+            {% for value, label in meaning_languages %}
+              <label class="row small" style="gap:8px;cursor:pointer;">
+                <input type="radio" name="meaning_language" value="{{ value }}"
+                       {% if profile.meaning_language == value %}checked{% endif %}>
+                {{ label }}
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="field">
           <label class="label" for="daily_goal">Daily goal</label>
           <select class="select" id="daily_goal" name="daily_goal">
             <option value="10" {% if profile.daily_goal == 10 %}selected{% endif %}>Casual — 10 a day</option>

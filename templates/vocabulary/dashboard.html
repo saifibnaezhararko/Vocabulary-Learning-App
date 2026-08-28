@@ -16,6 +16,13 @@
     </p>
   </div>
   <div class="row row--wrap">
+    <form method="post" action="{% url 'vocabulary:toggle_meaning_language' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <button type="submit" class="btn btn--ghost" title="Click to switch">
+        {% if meaning_lang == 'en' %}🔤 English → English{% else %}🇧🇩 English → Bangla{% endif %}
+      </button>
+    </form>
     <a class="btn btn--primary" href="{% url 'vocabulary:review_due' %}" data-shortcut="r">Start review</a>
     <a class="btn btn--ghost" href="{% url 'vocabulary:rush_setup' %}">⚡ Word Rush</a>
   </div>
@@ -171,10 +178,12 @@
         <a href="{% url 'vocabulary:word_detail' word_of_the_day.id %}" class="flashcard__word" style="font-size:1.75rem;">{{ word_of_the_day.english }}</a>
         <button type="button" class="btn btn--icon" data-speak="{{ word_of_the_day.english }}" aria-label="Play pronunciation">🔊</button>
       </div>
-      <p class="word-card__bn bn mt-1">{{ word_of_the_day.bengali_meaning }}</p>
-      {% if word_of_the_day.english_meaning %}
-        <p class="small muted mt-1">{{ word_of_the_day.english_meaning }}</p>
-      {% endif %}
+      <p class="word-card__bn bn mt-1">{{ word_of_the_day|meaning:meaning_lang }}</p>
+      {% with other=word_of_the_day|other_meaning:meaning_lang %}
+        {% if other %}
+          <p class="small muted mt-1">{{ other }}</p>
+        {% endif %}
+      {% endwith %}
       {% for sentence in word_of_the_day.example_sentences|slice:":1" %}
         <p class="example mt-2">{{ sentence }}</p>
       {% endfor %}
@@ -218,7 +227,7 @@
           <div class="row row--between" style="padding-bottom:8px;border-bottom:1px solid var(--border);">
             <div style="min-width:0;">
               <a class="strong" href="{% url 'vocabulary:word_detail' srs.word.id %}">{{ srs.word.english }}</a>
-              <div class="tiny subtle bn">{{ srs.word.bengali_meaning|truncatechars:44 }}</div>
+              <div class="tiny subtle bn">{{ srs.word|meaning:meaning_lang|truncatechars:44 }}</div>
             </div>
             <span class="badge badge--{% if srs.status == 'mastered' %}success{% elif srs.status == 'learning' %}warn{% else %}info{% endif %}">
               {{ srs.get_status_display }}

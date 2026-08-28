@@ -30,7 +30,7 @@
       <div class="root-card__words">
         {% for word in family.words %}
           <a class="root-word" href="{% url 'vocabulary:word_detail' word.id %}"
-             title="{{ word.bengali_meaning }}">{{ word.english }}</a>
+             title="{{ word|meaning:meaning_lang }}">{{ word.english }}</a>
         {% endfor %}
         {% if family.more %}
           <span class="root-word subtle">+{{ family.more }} more</span>

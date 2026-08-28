@@ -11,15 +11,25 @@ urlpatterns = [
     path("achievements/", views.achievements, name="achievements"),
     path("leaderboard/", views.leaderboard, name="leaderboard"),
     path("achievements/goal/", views.set_daily_goal, name="set_daily_goal"),
+    path("meaning-language/toggle/", views.toggle_meaning_language, name="toggle_meaning_language"),
     # Browse
     path("packs/", views.pack_list, name="pack_list"),
     path("packs/<slug:slug>/", views.pack_detail, name="pack_detail"),
     path("words/", views.word_search, name="word_search"),
+    path("words/add/", views.word_add, name="word_add"),
+    path("words/mine/", views.my_words, name="my_words"),
     path("words/<int:word_id>/", views.word_detail, name="word_detail"),
+    path("words/<int:word_id>/remove/", views.word_remove, name="word_remove"),
     # Review
     path("flashcard/<int:word_id>/", views.flashcard, name="flashcard"),
     path("flashcard/<int:word_id>/rate/", views.rate_word, name="rate_word"),
     path("review/", views.review_due, name="review_due"),
+    # Magoosh-style flashcard decks
+    path("flashcards/", views.flashcard_decks, name="flashcard_decks"),
+    path("flashcards/study/", views.flashcard_study, name="flashcard_study"),
+    path("flashcards/grade/", views.flashcard_grade, name="flashcard_grade"),
+    path("flashcards/finish/", views.flashcard_finish, name="flashcard_finish"),
+    path("flashcards/reset/", views.flashcard_reset, name="flashcard_reset"),
     # Practice modes
     path("rush/", views.rush_setup, name="rush_setup"),
     path("rush/play/", views.rush_play, name="rush_play"),

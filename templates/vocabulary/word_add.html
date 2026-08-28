@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Add a word — VocabPractice{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Dictionary</p>
+    <h1>Add a word</h1>
+    <p class="page-head__lede">
+      Can't find a word in the dictionary? Add it. It's saved to your account right away —
+      you can study it in Flashcards and Review immediately — and it's queued for staff
+      review to join the shared dictionary for everyone.
+    </p>
+  </div>
+  <a class="btn btn--ghost btn--sm" href="{% url 'vocabulary:my_words' %}">➕ My words</a>
+</div>
+
+{% if existing_word %}
+  <section class="card">
+    <div class="card__head">
+      <h2 class="card__title">⚠ This word already exists</h2>
+    </div>
+    <p class="small muted mb-2">
+      <strong>{{ existing_word.english }}</strong> is already in the shared dictionary — no need to add it again.
+    </p>
+    <div class="row row--between" style="align-items:center;">
+      <div>
+        <p class="small strong" style="margin:0;">{{ existing_word.english }}</p>
+        <p class="small muted bn" style="margin:2px 0 0;">{{ existing_word|meaning:meaning_lang }}</p>
+      </div>
+      <div class="row" style="gap:8px;">
+        <span id="bookmark-{{ existing_word.id }}">
+          {% include "vocabulary/partials/bookmark_button.html" with word=existing_word bookmarked=existing_bookmarked %}
+        </span>
+        <a class="btn btn--primary btn--sm" href="{% url 'vocabulary:word_detail' existing_word.id %}">View word</a>
+      </div>
+    </div>
+    <p class="small mt-2">
+      Want to bookmark this word instead? Use the star above, or
+      <a href="{% url 'vocabulary:word_detail' existing_word.id %}">open it</a> to study it right away.
+    </p>
+  </section>
+{% endif %}
+
+<section class="card mt-3">
+  <div class="card__head"><h2 class="card__title">New word</h2></div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="grid grid--2">
+      <div class="field">
+        <label class="label" for="english">English word</label>
+        <input class="input" type="text" id="english" name="english" maxlength="120" required
+               value="{{ form_values.english|default:prefill_english }}"
+               placeholder="e.g. ephemeral">
+      </div>
+      <div class="field">
+        <label class="label" for="pronunciation">Pronunciation <span class="tiny subtle">(optional)</span></label>
+        <input class="input" type="text" id="pronunciation" name="pronunciation" maxlength="120"
+               value="{{ form_values.pronunciation }}" placeholder="e.g. ih-FEM-er-uhl">
+      </div>
+    </div>
+    <div class="field">
+      <label class="label" for="bengali_meaning">Bengali meaning</label>
+      <input class="input bn" type="text" id="bengali_meaning" name="bengali_meaning" required
+             value="{{ form_values.bengali_meaning }}" placeholder="বাংলা অর্থ লিখুন">
+    </div>
+    <div class="field">
+      <label class="label" for="english_meaning">English meaning <span class="tiny subtle">(optional)</span></label>
+      <input class="input" type="text" id="english_meaning" name="english_meaning"
+             value="{{ form_values.english_meaning }}" placeholder="A short English definition">
+    </div>
+    <div class="grid grid--2">
+      <div class="field">
+        <label class="label" for="part_of_speech">Part of speech</label>
+        <select class="select" id="part_of_speech" name="part_of_speech">
+          {% for value, label in parts_of_speech %}
+            <option value="{{ value }}" {% if form_values.part_of_speech == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label class="label" for="example_sentence">Example sentence <span class="tiny subtle">(optional)</span></label>
+        <input class="input" type="text" id="example_sentence" name="example_sentence"
+               value="{{ form_values.example_sentence }}" placeholder="A sentence using the word">
+      </div>
+    </div>
+    <button class="btn btn--primary" type="submit">Add to my words</button>
+  </form>
+</section>
+{% endblock %}

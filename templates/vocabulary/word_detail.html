@@ -2,7 +2,21 @@
 {% block title %}{{ word.english }} — VocabPractice{% endblock %}
 
 {% block content %}
-<a class="small muted" href="{% url 'vocabulary:pack_detail' word.pack.slug %}">← {{ word.pack.title }}</a>
+{% if word.is_public %}
+  <a class="small muted" href="{% url 'vocabulary:pack_detail' word.pack.slug %}">← {{ word.pack.title }}</a>
+{% else %}
+  <a class="small muted" href="{% url 'vocabulary:my_words' %}">← My words</a>
+{% endif %}
+
+{% if not word.is_public %}
+  <div class="card mt-2" style="border-color:var(--warn-solid);">
+    <p class="small strong" style="margin:0;">⏳ Pending review</p>
+    <p class="small muted" style="margin:4px 0 0;">
+      Only you can see this word right now. You can study it in Flashcards and Review straight
+      away — once staff approve it, it joins the shared dictionary for everyone.
+    </p>
+  </div>
+{% endif %}
 
 <div class="grid mt-2 word-detail-grid">
   <div class="stack stack--lg">
@@ -12,7 +26,11 @@
           <h1 style="font-size:clamp(1.9rem,4.6vw,2.6rem);">{{ word.english }}</h1>
           <div class="row row--wrap mt-1">
             <span class="badge badge--brand">{{ word.get_part_of_speech_display }}</span>
-            <span class="badge badge--outline">{{ word.pack.get_category_display }}</span>
+            {% if word.is_public %}
+              <span class="badge badge--outline">{{ word.pack.get_category_display }}</span>
+            {% else %}
+              <span class="badge badge--warn">Pending review</span>
+            {% endif %}
             {% if word.pronunciation %}<span class="badge mono">{{ word.pronunciation }}</span>{% endif %}
           </div>
         </div>
@@ -24,10 +42,12 @@
         </div>
       </div>
 
-      <p class="flashcard__bn bn mt-2">{{ word.bengali_meaning }}</p>
-      {% if word.english_meaning %}
-        <p class="muted mt-1">{{ word.english_meaning }}</p>
-      {% endif %}
+      <p class="flashcard__bn bn mt-2">{{ word|meaning:meaning_lang }}</p>
+      {% with other=word|other_meaning:meaning_lang %}
+        {% if other %}
+          <p class="muted mt-1">{{ other }}</p>
+        {% endif %}
+      {% endwith %}
 
       {% if word.example_sentences %}
         <div class="stack mt-3" style="gap:8px;">
@@ -179,7 +199,7 @@
           {% for other in related %}
             <a class="row row--between" href="{% url 'vocabulary:word_detail' other.id %}" style="color:inherit;">
               <span class="small strong">{{ other.english }}</span>
-              <span class="tiny subtle bn">{{ other.bengali_meaning|truncatechars:22 }}</span>
+              <span class="tiny subtle bn">{{ other|meaning:meaning_lang|truncatechars:22 }}</span>
             </a>
           {% endfor %}
         </div>

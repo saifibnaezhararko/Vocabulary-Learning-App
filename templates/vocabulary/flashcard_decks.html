@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Flashcards — VocabPractice{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Flashcards</p>
+    <h1>Card decks</h1>
+    <p class="page-head__lede">
+      Flip a card, be honest, move on. Every card climbs five levels — five straight
+      "knew it" taps and it is mastered. Miss one and it drops back to level 1 and
+      returns before the round is over.
+    </p>
+  </div>
+
+  {% if summary.total %}
+    <div class="deck-summary">
+      <div class="ring">
+        <svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true">
+          <circle class="ring__track" cx="52" cy="52" r="44" fill="none" stroke-width="10"/>
+          <circle class="ring__fill" cx="52" cy="52" r="44" fill="none" stroke-width="10"
+                  stroke-dasharray="277"
+                  style="stroke-dashoffset: calc(277px - 277px * {{ summary.percent }} / 100);"/>
+        </svg>
+        <div class="ring__label">
+          <span class="ring__value" style="font-size:1.3rem;">{{ summary.percent }}%</span>
+          <span class="ring__unit">mastered</span>
+        </div>
+      </div>
+      <div>
+        <p class="small strong">{{ summary.mastered }} of {{ summary.total }} cards</p>
+        <p class="tiny subtle">{{ summary.learning }} still in progress</p>
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+{# ---- Quick decks: the piles that matter today, not a fixed pack. ---- #}
+<div class="quick-decks mb-3">
+  {% for set in quick_sets %}
+    {% if set.count %}
+      <a class="quick-deck quick-deck--{{ set.key }}" href="{% url 'vocabulary:flashcard_study' %}?set={{ set.key }}">
+        <span class="quick-deck__icon" aria-hidden="true">{{ set.icon }}</span>
+        <span class="quick-deck__body">
+          <span class="quick-deck__title">{{ set.title }}</span>
+          <span class="quick-deck__sub">{{ set.subtitle }}</span>
+        </span>
+        <span class="quick-deck__count">{{ set.count }}</span>
+      </a>
+    {% else %}
+      <div class="quick-deck quick-deck--empty">
+        <span class="quick-deck__icon" aria-hidden="true">{{ set.icon }}</span>
+        <span class="quick-deck__body">
+          <span class="quick-deck__title">{{ set.title }}</span>
+          <span class="quick-deck__sub">Nothing here yet.</span>
+        </span>
+      </div>
+    {% endif %}
+  {% endfor %}
+</div>
+
+<div class="chips mb-3">
+  <a class="chip {% if not selected_category %}chip--active{% endif %}" href="{% url 'vocabulary:flashcard_decks' %}">All decks</a>
+  {% for value, label, count in categories %}
+    {% if count %}
+      <a class="chip {% if selected_category == value %}chip--active{% endif %}" href="?category={{ value }}">
+        {{ label }} <span class="chip__count">{{ count }}</span>
+      </a>
+    {% endif %}
+  {% endfor %}
+</div>
+
+<div class="grid grid--cards">
+  {% for item in decks %}
+    {% if item.unlocked %}
+      <a class="deck-card" href="{% url 'vocabulary:flashcard_study' %}?deck={{ item.pack.slug }}">
+        <div class="row row--between">
+          <span class="badge badge--brand">{{ item.pack.get_category_display }}</span>
+          {% if item.stats.total and item.stats.mastered == item.stats.total %}
+            <span class="badge badge--success">✓ Deck mastered</span>
+          {% elif item.stats.mastered %}
+            <span class="tiny subtle">{{ item.stats.percent }}% mastered</span>
+          {% else %}
+            <span class="tiny subtle">Not started</span>
+          {% endif %}
+        </div>
+
+        <h2 class="deck-card__title">{{ item.pack.title }}</h2>
+        <p class="deck-card__desc">{{ item.pack.description|default:"Flip through this pack one card at a time." }}</p>
+
+        <div class="deck-card__meter" aria-hidden="true">
+          <span class="deck-card__seg deck-card__seg--mastered" style="flex:{{ item.stats.mastered }};"></span>
+          <span class="deck-card__seg deck-card__seg--learning" style="flex:{{ item.stats.learning }};"></span>
+          <span class="deck-card__seg deck-card__seg--unseen" style="flex:{{ item.stats.unseen }};"></span>
+        </div>
+
+        <div class="deck-card__legend">
+          <span><i class="dot dot--mastered"></i>{{ item.stats.mastered }} mastered</span>
+          <span><i class="dot dot--learning"></i>{{ item.stats.learning }} learning</span>
+          <span><i class="dot dot--unseen"></i>{{ item.stats.unseen }} new</span>
+        </div>
+
+        <span class="deck-card__cta">
+          {% if item.stats.remaining %}Study {{ item.stats.remaining }} card{{ item.stats.remaining|pluralize }} →{% else %}Review the deck again →{% endif %}
+        </span>
+      </a>
+    {% else %}
+      <div class="deck-card deck-card--locked">
+        <div class="row row--between">
+          <span class="badge">{{ item.pack.get_category_display }}</span>
+          <span class="badge">🔒 Locked</span>
+        </div>
+        <h2 class="deck-card__title">{{ item.pack.title }}</h2>
+        <p class="deck-card__desc">{{ item.pack.description }}</p>
+        <p class="tiny subtle mt-1">
+          Score {{ item.pack.unlock_threshold }}% on the previous pack's quiz to open these
+          {{ item.stats.total }} card{{ item.stats.total|pluralize }}.
+        </p>
+      </div>
+    {% endif %}
+  {% empty %}
+    <div class="empty" style="grid-column:1/-1;">
+      <span class="empty__icon">🃏</span>
+      <p class="empty__title">No decks yet</p>
+      <p class="small">Import a word bank first, then every pack shows up here as a deck.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

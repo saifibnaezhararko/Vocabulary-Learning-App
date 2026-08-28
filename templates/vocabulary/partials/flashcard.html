@@ -10,10 +10,12 @@
         <span class="badge badge--outline">{{ word.get_part_of_speech_display }}</span>
       </div>
 
-      <p class="flashcard__bn bn">{{ word.bengali_meaning }}</p>
-      {% if word.english_meaning %}
-        <p class="muted">{{ word.english_meaning }}</p>
-      {% endif %}
+      <p class="flashcard__bn bn">{{ word|meaning:meaning_lang }}</p>
+      {% with other=word|other_meaning:meaning_lang %}
+        {% if other %}
+          <p class="muted">{{ other }}</p>
+        {% endif %}
+      {% endwith %}
 
       {% if word.synonyms %}
         <div class="flashcard__section">

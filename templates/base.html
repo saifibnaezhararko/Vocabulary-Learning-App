@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#6d63f0">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Learn GRE and IELTS vocabulary with spaced repetition, Bengali meanings, and adaptive quizzes.">
+  <meta name="description" content="Learn GRE and IELTS vocabulary with spaced repetition, Bengali or English meanings, and adaptive quizzes.">
   <title>{% block title %}VocabPractice{% endblock %}</title>
 
   <link rel="manifest" href="{% static 'manifest.json' %}">
@@ -48,13 +48,16 @@
         <span class="nav-item__icon" aria-hidden="true">⟳</span> Review
         {% if due_count %}<span class="nav-item__badge">{{ due_count }}</span>{% endif %}
       </a>
+      <a class="nav-item {% if '/flashcards' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:flashcard_decks' %}">
+        <span class="nav-item__icon" aria-hidden="true">🃏</span> Flashcards
+      </a>
       <a class="nav-item {% if '/leaderboard' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:leaderboard' %}">
         <span class="nav-item__icon" aria-hidden="true">🏆</span> Leaderboard
       </a>
       <a class="nav-item {% if '/packs' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:pack_list' %}">
         <span class="nav-item__icon" aria-hidden="true">▤</span> Word Packs
       </a>
-      <a class="nav-item {% if '/words' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:word_search' %}">
+      <a class="nav-item {% if '/words' in request.path and '/words/mine' not in request.path and '/words/add' not in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:word_search' %}">
         <span class="nav-item__icon" aria-hidden="true">⌕</span> Dictionary
       </a>
 
@@ -92,6 +95,9 @@
       </a>
       <a class="nav-item {% if '/decks' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:deck_list' %}">
         <span class="nav-item__icon" aria-hidden="true">🗂</span> My Decks
+      </a>
+      <a class="nav-item {% if '/words/mine' in request.path or '/words/add' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:my_words' %}">
+        <span class="nav-item__icon" aria-hidden="true">➕</span> My Words
       </a>
       <a class="nav-item {% if '/bookmarks' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:bookmark_list' %}">
         <span class="nav-item__icon" aria-hidden="true">★</span> Bookmarks
@@ -155,8 +161,8 @@
     <a class="tabbar__item {% if '/review/' in request.path %}tabbar__item--active{% endif %}" href="{% url 'vocabulary:review_due' %}">
       <span class="tabbar__icon" aria-hidden="true">⟳</span> Review
     </a>
-    <a class="tabbar__item {% if '/leaderboard' in request.path %}tabbar__item--active{% endif %}" href="{% url 'vocabulary:leaderboard' %}">
-      <span class="tabbar__icon" aria-hidden="true">🏆</span> Ranks
+    <a class="tabbar__item {% if '/flashcards' in request.path %}tabbar__item--active{% endif %}" href="{% url 'vocabulary:flashcard_decks' %}">
+      <span class="tabbar__icon" aria-hidden="true">🃏</span> Cards
     </a>
     <a class="tabbar__item {% if '/rush' in request.path %}tabbar__item--active{% endif %}" href="{% url 'vocabulary:rush_setup' %}">
       <span class="tabbar__icon" aria-hidden="true">⚡</span> Rush

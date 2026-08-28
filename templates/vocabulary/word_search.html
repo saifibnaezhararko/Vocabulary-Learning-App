@@ -7,10 +7,12 @@
     <p class="eyebrow">Dictionary</p>
     <h1>Search every word</h1>
     <p class="page-head__lede">
-      Search in English or Bengali, then filter by exam, part of speech, or how well you know it.
+      Search in English, Bengali or English meanings, then filter by exam, part of speech, or how well you know it.
     </p>
   </div>
   <div class="row row--wrap">
+    <a class="btn btn--ghost btn--sm" href="{% url 'vocabulary:my_words' %}">➕ My words</a>
+    <a class="btn btn--primary btn--sm" href="{% url 'vocabulary:word_add' %}">+ Add a word</a>
     <a class="btn btn--ghost btn--sm" href="{% url 'vocabulary:export_words' %}?scope=all">⬇ Export CSV</a>
   </div>
 </div>

@@ -6,8 +6,9 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Count, F, Q
-from django.http import HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_POST
@@ -18,6 +19,7 @@ from apps.vocabulary.models import (
     CustomDeck,
     DebateSession,
     GeneratedExample,
+    MeaningLanguage,
     Mnemonic,
     MnemonicVote,
     PackCategory,
@@ -39,6 +41,19 @@ from apps.vocabulary.services.ambient import transform as ambient_transform
 from apps.vocabulary.services.confusables import (
     find_pairs as find_confusable_pairs,
     quiz_items as confusable_quiz,
+)
+from apps.vocabulary.services.flashcards import (
+    DEFAULT_SESSION_SIZE,
+    MASTERY_BOX,
+    SESSION_SIZES,
+    card_payload,
+    deck_board,
+    grade_card,
+    quick_sets,
+    reset_deck,
+    resolve_deck,
+    session_cards,
+    stats_for_words,
 )
 from apps.vocabulary.services.forecast import at_risk_words, forecast_curve, readiness
 from apps.vocabulary.services.activity import (
@@ -66,6 +81,11 @@ from apps.vocabulary.services.leaderboard import (
     tabs as leaderboard_tabs,
 )
 from apps.vocabulary.services.roots import root_families, roots_for_word
+from apps.vocabulary.services.submissions import (
+    find_own_submission,
+    find_public_word,
+    submit_word,
+)
 from apps.vocabulary.services.srs import (
     apply_rating,
     dashboard_buckets,
@@ -84,6 +104,14 @@ LOCKED_MESSAGE = "Complete the previous pack with at least 60% to unlock this pa
 DAILY_GOAL = 20
 
 
+def _visible_word_or_404(request, word_id):
+    """A word the requester is allowed to see: public, or their own private submission."""
+    word = get_object_or_404(Word.objects.select_related("pack"), pk=word_id)
+    if not word.is_public and word.owner_id != request.user.id:
+        raise Http404("No such word")
+    return word
+
+
 def home(request):
     if request.user.is_authenticated:
         return redirect("vocabulary:dashboard")
@@ -91,9 +119,9 @@ def home(request):
         request,
         "vocabulary/home.html",
         {
-            "word_total": Word.objects.count(),
+            "word_total": Word.objects.filter(is_public=True).count(),
             "pack_total": WordPack.objects.filter(is_active=True).count(),
-            "sample_words": Word.objects.order_by("?")[:6],
+            "sample_words": Word.objects.filter(is_public=True).order_by("?")[:6],
         },
     )
 
@@ -237,7 +265,9 @@ def word_search(request):
     pos = request.GET.get("pos") or ""
     status = request.GET.get("status") or ""
 
-    words = Word.objects.select_related("pack")
+    words = Word.objects.select_related("pack").filter(
+        Q(is_public=True) | Q(owner=request.user)
+    )
     if query:
         words = words.filter(
             Q(english__icontains=query)
@@ -289,7 +319,7 @@ def word_search(request):
 
 @login_required
 def word_detail(request, word_id):
-    word = get_object_or_404(Word.objects.select_related("pack"), pk=word_id)
+    word = _visible_word_or_404(request, word_id)
     if not is_pack_unlocked(request.user, word.pack):
         return locked_response(request, word.pack, word)
 
@@ -309,7 +339,7 @@ def word_detail(request, word_id):
 
 @login_required
 def flashcard(request, word_id):
-    word = get_object_or_404(Word.objects.select_related("pack"), pk=word_id)
+    word = _visible_word_or_404(request, word_id)
     if not is_pack_unlocked(request.user, word.pack):
         return locked_response(request, word.pack, word)
 
@@ -327,7 +357,7 @@ def flashcard(request, word_id):
 @login_required
 @require_POST
 def rate_word(request, word_id):
-    word = get_object_or_404(Word.objects.select_related("pack"), pk=word_id)
+    word = _visible_word_or_404(request, word_id)
     if not is_pack_unlocked(request.user, word.pack):
         return locked_response(request, word.pack, word)
 
@@ -349,6 +379,149 @@ def review_due(request):
     )
 
 
+# ------------------------------------------------- Magoosh-style flashcards
+
+
+@login_required
+def flashcard_decks(request):
+    """The deck shelf: every pack as a flashcard deck, plus the quick decks."""
+    category = request.GET.get("category")
+    decks = deck_board(request.user, category=category)
+
+    unlocked = [d for d in decks if d["unlocked"]]
+    summary = {
+        "total": sum(d["stats"]["total"] for d in unlocked),
+        "mastered": sum(d["stats"]["mastered"] for d in unlocked),
+        "learning": sum(d["stats"]["learning"] for d in unlocked),
+    }
+    summary["percent"] = (
+        round(100 * summary["mastered"] / summary["total"]) if summary["total"] else 0
+    )
+
+    counts = dict(
+        WordPack.objects.filter(is_active=True).values_list("category").annotate(n=Count("id"))
+    )
+    return render(
+        request,
+        "vocabulary/flashcard_decks.html",
+        {
+            "decks": decks,
+            "quick_sets": quick_sets(request.user),
+            "categories": [(v, l, counts.get(v, 0)) for v, l in PackCategory.choices],
+            "selected_category": category,
+            "summary": summary,
+            "mastery_box": MASTERY_BOX,
+        },
+    )
+
+
+def _resolve_or_404(request):
+    deck = resolve_deck(request.user, request.GET.get("deck"), request.GET.get("set"))
+    if deck is None:
+        raise Http404("No such flashcard deck")
+    return deck
+
+
+@login_required
+def flashcard_study(request):
+    """One round of cards from a deck — flip, self-grade, repeat the misses."""
+    deck = _resolve_or_404(request)
+    if deck["pack"] and not is_pack_unlocked(request.user, deck["pack"]):
+        return locked_response(request, deck["pack"])
+
+    try:
+        size = int(request.GET.get("size") or DEFAULT_SESSION_SIZE)
+    except ValueError:
+        size = DEFAULT_SESSION_SIZE
+    size = min(max(size, 5), 100)
+
+    cards, revising = session_cards(request.user, deck["words"], size)
+    lang = get_profile(request.user).meaning_language
+    return render(
+        request,
+        "vocabulary/flashcard_study.html",
+        {
+            "deck": deck,
+            "pack": deck["pack"],
+            "stats": stats_for_words(request.user, [w.id for w in deck["words"]]),
+            "cards_json": json.dumps(
+                card_payload(request.user, cards, lang), ensure_ascii=False
+            ),
+            "card_count": len(cards),
+            "revising": revising,
+            "size": size,
+            "sizes": SESSION_SIZES,
+            "mastery_box": MASTERY_BOX,
+            "back_url": f"{reverse('vocabulary:flashcard_decks')}"
+            + (f"?category={deck['pack'].category}" if deck["pack"] else ""),
+        },
+    )
+
+
+@login_required
+@require_POST
+def flashcard_grade(request):
+    """Record one Knew it / Didn't know tap."""
+    try:
+        payload = json.loads(request.body.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({"error": "bad payload"}, status=400)
+
+    word = Word.objects.filter(pk=payload.get("word_id")).select_related("pack").first()
+    if not word:
+        return JsonResponse({"error": "unknown word"}, status=404)
+    if not word.is_public and word.owner_id != request.user.id:
+        return JsonResponse({"error": "unknown word"}, status=404)
+    if not is_pack_unlocked(request.user, word.pack):
+        return JsonResponse({"error": "locked"}, status=403)
+
+    return JsonResponse(grade_card(request.user, word, bool(payload.get("knew"))))
+
+
+@login_required
+@require_POST
+def flashcard_finish(request):
+    """End of a round: award the goal bonus, hand back badges and deck stats."""
+    try:
+        payload = json.loads(request.body.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        payload = {}
+
+    goal_hit = check_daily_goal(request.user)
+    badges = sync_achievements(request.user)
+
+    # Restate progress for the whole deck, not just the cards in this round —
+    # "12 of 50 mastered" is the number the learner is actually tracking.
+    deck = resolve_deck(request.user, request.GET.get("deck"), request.GET.get("set"))
+    if deck:
+        word_ids = [w.id for w in deck["words"]]
+    else:
+        word_ids = [i for i in (payload.get("word_ids") or [])[:200] if isinstance(i, int)]
+
+    return JsonResponse(
+        {
+            "goal_hit": goal_hit,
+            "streak": current_streak(request.user),
+            "badges": [{"icon": b.icon, "title": b.title} for b in badges],
+            "stats": stats_for_words(request.user, word_ids) if word_ids else None,
+            "goal": goal_progress(request.user),
+        }
+    )
+
+
+@login_required
+@require_POST
+def flashcard_reset(request):
+    """Send a deck back to level 0 so it can be walked through again."""
+    deck = _resolve_or_404(request)
+    if deck["pack"] and not is_pack_unlocked(request.user, deck["pack"]):
+        return locked_response(request, deck["pack"])
+
+    reset_deck(request.user, deck["words"])
+    messages.success(request, f"{deck['title']} reset — every card is back to level 0.")
+    return redirect(f"{reverse('vocabulary:flashcard_study')}?{deck['key']}")
+
+
 @login_required
 def bookmark_list(request):
     bookmarks = (
@@ -362,7 +535,7 @@ def bookmark_list(request):
 @login_required
 @require_POST
 def toggle_bookmark(request, word_id):
-    word = get_object_or_404(Word, pk=word_id)
+    word = _visible_word_or_404(request, word_id)
     bookmark, created = Bookmark.objects.get_or_create(user=request.user, word=word)
     if not created:
         bookmark.delete()
@@ -389,6 +562,86 @@ def save_bookmark_note(request, word_id):
     )
 
 
+# ------------------------------------------------------------ add a new word
+
+
+@login_required
+def word_add(request):
+    if request.method == "POST":
+        english = (request.POST.get("english") or "").strip()[:120]
+        bengali_meaning = (request.POST.get("bengali_meaning") or "").strip()
+        english_meaning = (request.POST.get("english_meaning") or "").strip()
+        pronunciation = (request.POST.get("pronunciation") or "").strip()[:120]
+        example_sentence = (request.POST.get("example_sentence") or "").strip()
+        pos = request.POST.get("part_of_speech")
+        part_of_speech = pos if pos in PartOfSpeech.values else PartOfSpeech.OTHER
+
+        if not english or not bengali_meaning:
+            messages.error(request, "A word needs at least an English spelling and a Bengali meaning.")
+        else:
+            existing = find_public_word(english)
+            if existing:
+                return render(
+                    request,
+                    "vocabulary/word_add.html",
+                    {
+                        "existing_word": existing,
+                        "existing_bookmarked": Bookmark.objects.filter(
+                            user=request.user, word=existing
+                        ).exists(),
+                        "parts_of_speech": PartOfSpeech.choices,
+                        "form_values": request.POST,
+                        "prefill_english": "",
+                    },
+                )
+
+            own = find_own_submission(request.user, english)
+            if own:
+                messages.info(request, f"You already added “{own.english}” — see its status below.")
+                return redirect("vocabulary:my_words")
+
+            submit_word(
+                request.user,
+                english=english,
+                bengali_meaning=bengali_meaning,
+                english_meaning=english_meaning,
+                pronunciation=pronunciation,
+                part_of_speech=part_of_speech,
+                example_sentence=example_sentence,
+            )
+            messages.success(
+                request,
+                "Added to your words — you can study it right away. It's queued for "
+                "staff review to join the shared dictionary for everyone.",
+            )
+            return redirect("vocabulary:my_words")
+
+    return render(
+        request,
+        "vocabulary/word_add.html",
+        {
+            "parts_of_speech": PartOfSpeech.choices,
+            "prefill_english": request.GET.get("english", ""),
+            "form_values": request.POST if request.method == "POST" else None,
+        },
+    )
+
+
+@login_required
+def my_words(request):
+    words = Word.objects.filter(owner=request.user).select_related("pack").order_by("-id")
+    return render(request, "vocabulary/my_words.html", {"words": words})
+
+
+@login_required
+@require_POST
+def word_remove(request, word_id):
+    word = get_object_or_404(Word, pk=word_id, owner=request.user, is_public=False)
+    word.delete()
+    messages.success(request, "Removed.")
+    return redirect("vocabulary:my_words")
+
+
 # ---------------------------------------------------------------- search API
 
 
@@ -400,22 +653,25 @@ def search_api(request):
         return JsonResponse({"results": []})
 
     words = (
-        Word.objects.filter(
+        Word.objects.filter(Q(is_public=True) | Q(owner=request.user))
+        .filter(
             Q(english__istartswith=query)
             | Q(english__icontains=query)
             | Q(bengali_meaning__icontains=query)
+            | Q(english_meaning__icontains=query)
         )
         .select_related("pack")
         .order_by("english")[:8]
     )
 
+    lang = get_profile(request.user).meaning_language
     return JsonResponse(
         {
             "results": [
                 {
                     "id": w.id,
                     "english": w.english,
-                    "bengali": w.bengali_meaning,
+                    "bengali": w.meaning_for(lang),
                     "url": f"/words/{w.id}/",
                 }
                 for w in words
@@ -447,35 +703,50 @@ def _session_words(user, scope: str, size: int) -> list[Word]:
         words = list(Word.objects.filter(id__in=ids).select_related("pack"))
     elif scope in dict(PackCategory.choices):
         words = list(
-            Word.objects.filter(pack__category=scope)
+            Word.objects.filter(pack__category=scope, is_public=True)
             .select_related("pack")
             .order_by("?")[: size * 2]
         )
     else:
-        words = list(Word.objects.select_related("pack").order_by("?")[: size * 2])
+        words = list(
+            Word.objects.filter(is_public=True).select_related("pack").order_by("?")[: size * 2]
+        )
 
     # Fall back to a random draw when the chosen scope is too thin to play.
     if len(words) < 4:
-        words = list(Word.objects.select_related("pack").order_by("?")[: size * 2])
+        words = list(
+            Word.objects.filter(is_public=True).select_related("pack").order_by("?")[: size * 2]
+        )
 
     random.shuffle(words)
     return words[:size]
 
 
-def _build_mcq_payload(words: list[Word], pool: list[str]) -> list[dict]:
-    """word → four Bengali options, one of them right."""
+def _meaning_pool(lang: str, limit: int = 220) -> list[str]:
+    field = "english_meaning" if lang == MeaningLanguage.ENGLISH else "bengali_meaning"
+    return list(
+        Word.objects.filter(is_public=True)
+        .exclude(**{field: ""})
+        .order_by("?")
+        .values_list(field, flat=True)[:limit]
+    )
+
+
+def _build_mcq_payload(words: list[Word], pool: list[str], lang: str) -> list[dict]:
+    """word → four options in the learner's language, one of them right."""
     payload = []
     for word in words:
-        distractors = [m for m in pool if m and m != word.bengali_meaning]
+        answer = word.meaning_for(lang)
+        distractors = [m for m in pool if m and m != answer]
         random.shuffle(distractors)
-        options = distractors[:3] + [word.bengali_meaning]
+        options = distractors[:3] + [answer]
         random.shuffle(options)
         payload.append(
             {
                 "id": word.id,
                 "english": word.english,
-                "bengali": word.bengali_meaning,
-                "meaning": word.english_meaning,
+                "bengali": answer,
+                "meaning": word.other_meaning_for(lang),
                 "options": options,
             }
         )
@@ -503,17 +774,16 @@ def rush_setup(request):
 def rush_play(request):
     scope = request.GET.get("scope") or "all"
     words = _session_words(request.user, scope, size=60)
-    pool = list(
-        Word.objects.exclude(bengali_meaning="")
-        .order_by("?")
-        .values_list("bengali_meaning", flat=True)[:220]
-    )
+    lang = get_profile(request.user).meaning_language
+    pool = _meaning_pool(lang)
     return render(
         request,
         "vocabulary/rush_play.html",
         {
             "scope": scope,
-            "questions_json": json.dumps(_build_mcq_payload(words, pool), ensure_ascii=False),
+            "questions_json": json.dumps(
+                _build_mcq_payload(words, pool, lang), ensure_ascii=False
+            ),
             "best": get_profile(request.user).total_rush_best,
         },
     )
@@ -577,12 +847,13 @@ def dictation(request):
     """Memrise/IELTS-style listening drill: hear the word, spell it."""
     scope = request.GET.get("scope") or "all"
     words = _session_words(request.user, scope, size=15)
+    lang = get_profile(request.user).meaning_language
     payload = [
         {
             "id": w.id,
             "english": w.english,
-            "bengali": w.bengali_meaning,
-            "meaning": w.english_meaning,
+            "bengali": w.meaning_for(lang),
+            "meaning": w.other_meaning_for(lang),
             "example": (w.example_sentences or [""])[0],
         }
         for w in words
@@ -603,8 +874,9 @@ def match_game(request):
     """Quizlet-style Match: pair six words with six meanings against the clock."""
     scope = request.GET.get("scope") or "all"
     words = _session_words(request.user, scope, size=6)
+    lang = get_profile(request.user).meaning_language
     payload = [
-        {"id": w.id, "english": w.english, "bengali": w.bengali_meaning} for w in words
+        {"id": w.id, "english": w.english, "bengali": w.meaning_for(lang)} for w in words
     ]
     return render(
         request,
@@ -618,18 +890,15 @@ def learn_mode(request):
     """Quizlet Learn: recognise first, then produce, then you're done."""
     scope = request.GET.get("scope") or "all"
     words = _session_words(request.user, scope, size=12)
-    pool = list(
-        Word.objects.exclude(bengali_meaning="")
-        .order_by("?")
-        .values_list("bengali_meaning", flat=True)[:160]
-    )
+    lang = get_profile(request.user).meaning_language
+    pool = _meaning_pool(lang, limit=160)
 
     stages = dict(
         UserWordSRS.objects.filter(user=request.user, word__in=words).values_list(
             "word_id", "learn_stage"
         )
     )
-    payload = _build_mcq_payload(words, pool)
+    payload = _build_mcq_payload(words, pool, lang)
     for item in payload:
         item["stage"] = stages.get(item["id"], "recognise")
 
@@ -702,7 +971,7 @@ def roots(request):
 @login_required
 @require_POST
 def add_mnemonic(request, word_id):
-    word = get_object_or_404(Word, pk=word_id)
+    word = _visible_word_or_404(request, word_id)
     text = (request.POST.get("text") or "").strip()[:400]
     if text:
         Mnemonic.objects.create(word=word, author=request.user, text=text)
@@ -719,6 +988,8 @@ def add_mnemonic(request, word_id):
 @require_POST
 def vote_mnemonic(request, mnemonic_id):
     mnemonic = get_object_or_404(Mnemonic.objects.select_related("word"), pk=mnemonic_id)
+    if not mnemonic.word.is_public and mnemonic.word.owner_id != request.user.id:
+        raise Http404("No such word")
     _, created = MnemonicVote.objects.get_or_create(mnemonic=mnemonic, user=request.user)
     if created:
         Mnemonic.objects.filter(pk=mnemonic.pk).update(votes=F("votes") + 1)
@@ -885,6 +1156,24 @@ def leaderboard(request):
 
 @login_required
 @require_POST
+def toggle_meaning_language(request):
+    """Flip English→Bangla / English→English from the quick dashboard switch."""
+    profile = get_profile(request.user)
+    profile.meaning_language = (
+        MeaningLanguage.ENGLISH
+        if profile.meaning_language == MeaningLanguage.BENGALI
+        else MeaningLanguage.BENGALI
+    )
+    profile.save(update_fields=["meaning_language"])
+
+    next_url = request.POST.get("next") or ""
+    if not next_url.startswith("/"):
+        next_url = reverse("vocabulary:dashboard")
+    return redirect(next_url)
+
+
+@login_required
+@require_POST
 def set_daily_goal(request):
     profile = get_profile(request.user)
     try:
@@ -912,7 +1201,7 @@ def _interests_key(interests: str) -> str:
 @login_required
 @require_POST
 def generate_examples(request, word_id):
-    word = get_object_or_404(Word.objects.select_related("pack"), pk=word_id)
+    word = _visible_word_or_404(request, word_id)
     profile = get_profile(request.user)
 
     interests = (request.POST.get("interests") or profile.interests or "").strip()[:300]
@@ -925,7 +1214,7 @@ def generate_examples(request, word_id):
     if cached and request.POST.get("refresh") != "1":
         payload = {"sentences": cached.sentences, "hook": cached.hook, "source": cached.source}
     else:
-        payload = personalised_examples(word, interests)
+        payload = personalised_examples(word, interests, profile.meaning_language)
         GeneratedExample.objects.update_or_create(
             word=word,
             interests_key=key,
@@ -1050,7 +1339,8 @@ def reader_transform(request):
         rate = 0.05
     rate = max(0.01, min(rate, 0.25))
 
-    result = ambient_transform(text, rate=rate)
+    lang = get_profile(request.user).meaning_language
+    result = ambient_transform(text, rate=rate, lang=lang)
 
     if result["swap_count"]:
         session = ReadingSession.objects.create(
@@ -1075,6 +1365,7 @@ def reader_transform(request):
 
 @login_required
 def constellation(request):
+    lang = get_profile(request.user).meaning_language
     families = root_families(limit_per_root=10)
     nodes: list[dict] = []
     links: list[dict] = []
@@ -1101,7 +1392,10 @@ def constellation(request):
                         "id": node_id,
                         "label": word["english"],
                         "type": "word",
-                        "meaning": word["bengali_meaning"],
+                        "meaning": (
+                            word["english_meaning"] if lang == MeaningLanguage.ENGLISH else word["bengali_meaning"]
+                        )
+                        or word["bengali_meaning"],
                         "url": f"/words/{word['id']}/",
                         "size": 4,
                     }
@@ -1120,12 +1414,13 @@ def constellation(request):
 
 @login_required
 def confusables(request):
+    lang = get_profile(request.user).meaning_language
     return render(
         request,
         "vocabulary/confusables.html",
         {
             "pairs": find_confusable_pairs()[:40],
-            "quiz_json": json.dumps(confusable_quiz(limit=12), ensure_ascii=False),
+            "quiz_json": json.dumps(confusable_quiz(limit=12, lang=lang), ensure_ascii=False),
         },
     )
 
@@ -1188,7 +1483,11 @@ def export_words(request):
     scope = request.GET.get("scope") or "bookmarks"
 
     if scope == "all":
-        words = Word.objects.select_related("pack").order_by("pack__category", "english")
+        words = (
+            Word.objects.filter(is_public=True)
+            .select_related("pack")
+            .order_by("pack__category", "english")
+        )
         stem = "vocabpractice-all"
     elif scope == "weak":
         words = Word.objects.filter(

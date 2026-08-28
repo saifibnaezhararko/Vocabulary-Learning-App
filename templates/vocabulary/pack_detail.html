@@ -31,6 +31,7 @@
       <a class="btn btn--ghost" href="{% url 'quizzes:start' pack.slug %}?type=antonym">Antonyms</a>
     {% endif %}
     <span class="spacer"></span>
+    <a class="btn btn--quiet btn--sm" href="{% url 'vocabulary:flashcard_study' %}?deck={{ pack.slug }}">🃏 Flashcards</a>
     <a class="btn btn--quiet btn--sm" href="{% url 'vocabulary:learn_mode' %}?scope={{ pack.category }}">🎓 Learn Mode</a>
     <a class="btn btn--quiet btn--sm" href="{% url 'vocabulary:rush_setup' %}">⚡ Rush</a>
   </div>
@@ -46,7 +47,7 @@
       <div class="word-card__top">
         <div style="min-width:0;">
           <a class="word-card__word" href="{% url 'vocabulary:word_detail' word.id %}">{{ word.english }}</a>
-          <p class="word-card__bn bn">{{ word.bengali_meaning }}</p>
+          <p class="word-card__bn bn">{{ word|meaning:meaning_lang }}</p>
         </div>
         <div class="row" style="gap:4px;flex-shrink:0;">
           <button type="button" class="btn btn--icon" data-speak="{{ word.english }}" aria-label="Pronounce {{ word.english }}">🔊</button>
@@ -55,9 +56,11 @@
           </span>
         </div>
       </div>
-      {% if word.english_meaning %}
-        <p class="word-card__en">{{ word.english_meaning|truncatechars:110 }}</p>
-      {% endif %}
+      {% with other=word|other_meaning:meaning_lang %}
+        {% if other %}
+          <p class="word-card__en">{{ other|truncatechars:110 }}</p>
+        {% endif %}
+      {% endwith %}
       <div class="word-card__foot">
         <span class="badge">{{ word.get_part_of_speech_display }}</span>
         {% if word.srs_status != 'new' %}

@@ -25,11 +25,18 @@ class WordPackAdmin(admin.ModelAdmin):
     inlines = [WordInline]
 
 
+@admin.action(description="Publish selected words to the shared dictionary")
+def publish_words(modeladmin, request, queryset):
+    updated = queryset.filter(is_public=False).update(is_public=True)
+    modeladmin.message_user(request, f"Published {updated} word(s) to the shared dictionary.")
+
+
 @admin.register(Word)
 class WordAdmin(admin.ModelAdmin):
-    list_display = ("english", "pack", "part_of_speech", "order_in_pack")
-    list_filter = ("pack__category", "part_of_speech")
-    search_fields = ("english", "bengali_meaning", "english_meaning")
+    list_display = ("english", "pack", "part_of_speech", "order_in_pack", "owner", "is_public")
+    list_filter = ("pack__category", "part_of_speech", "is_public")
+    search_fields = ("english", "bengali_meaning", "english_meaning", "owner__username")
+    actions = [publish_words]
     fields = (
         "pack",
         "english",
@@ -42,6 +49,8 @@ class WordAdmin(admin.ModelAdmin):
         "example_sentences",
         "audio_url",
         "order_in_pack",
+        "owner",
+        "is_public",
     )
 
 

@@ -155,7 +155,7 @@
           {% for item in at_risk %}
             <tr>
               <td><a class="strong" href="{% url 'vocabulary:word_detail' item.srs.word.id %}">{{ item.srs.word.english }}</a></td>
-              <td class="bn">{{ item.srs.word.bengali_meaning|truncatechars:38 }}</td>
+              <td class="bn">{{ item.srs.word|meaning:meaning_lang|truncatechars:38 }}</td>
               <td>
                 <span class="badge badge--{% if item.retention < 40 %}danger{% else %}warn{% endif %}">{{ item.retention }}%</span>
               </td>

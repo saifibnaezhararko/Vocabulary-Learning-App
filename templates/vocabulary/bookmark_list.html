@@ -26,7 +26,7 @@
         <div class="row row--between" style="align-items:flex-start;">
           <div style="min-width:0;">
             <a class="word-card__word" href="{% url 'vocabulary:word_detail' bookmark.word.id %}">{{ bookmark.word.english }}</a>
-            <p class="word-card__bn bn">{{ bookmark.word.bengali_meaning }}</p>
+            <p class="word-card__bn bn">{{ bookmark.word|meaning:meaning_lang }}</p>
           </div>
           <div class="row" style="gap:4px;flex-shrink:0;">
             <button type="button" class="btn btn--icon" data-speak="{{ bookmark.word.english }}" aria-label="Pronounce">🔊</button>
@@ -35,9 +35,11 @@
             </span>
           </div>
         </div>
-        {% if bookmark.word.english_meaning %}
-          <p class="small muted mt-1">{{ bookmark.word.english_meaning|truncatechars:120 }}</p>
-        {% endif %}
+        {% with other=bookmark.word|other_meaning:meaning_lang %}
+          {% if other %}
+            <p class="small muted mt-1">{{ other|truncatechars:120 }}</p>
+          {% endif %}
+        {% endwith %}
         <div class="row row--wrap mt-1">
           <span class="badge">{{ bookmark.word.get_part_of_speech_display }}</span>
           <span class="badge badge--outline">{{ bookmark.word.pack.get_category_display }}</span>

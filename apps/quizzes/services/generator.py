@@ -1,13 +1,14 @@
 import random
 
 from apps.quizzes.models import QuizQuestion, QuizSession, QuizType
-from apps.vocabulary.models import Word
+from apps.vocabulary.models import MeaningLanguage, Word
 
 
-def _distractors(word: Word, field: str, count: int = 3) -> list[str]:
+def _distractors(word: Word, field: str, count: int = 3, lang: str = MeaningLanguage.BENGALI) -> list[str]:
     others = Word.objects.filter(pack=word.pack).exclude(pk=word.pk)
     if field == "meaning":
-        pool = list(others.values_list("bengali_meaning", flat=True))
+        meaning_field = "english_meaning" if lang == MeaningLanguage.ENGLISH else "bengali_meaning"
+        pool = list(others.values_list(meaning_field, flat=True))
     elif field == "synonym":
         pool = [s for w in others for s in w.synonyms if s]
     elif field == "antonym":
@@ -19,7 +20,7 @@ def _distractors(word: Word, field: str, count: int = 3) -> list[str]:
     return pool[:count]
 
 
-def _make_contextual(word: Word) -> dict:
+def _make_contextual(word: Word, lang: str = MeaningLanguage.BENGALI) -> dict:
     sentences = word.example_sentences or [f"I learned the word ____ today."]
     sentence = random.choice(sentences)
     blanked = sentence.replace(word.english, "____", 1)
@@ -30,22 +31,23 @@ def _make_contextual(word: Word) -> dict:
         "prompt": blanked,
         "options": [],
         "correct_answer": word.english,
-        "explanation": f"'{word.english}' fits this context. Meaning: {word.bengali_meaning}",
+        "explanation": f"'{word.english}' fits this context. Meaning: {word.meaning_for(lang)}",
     }
 
 
-def _make_active_recall(word: Word) -> dict:
-    options = _distractors(word, "meaning", 3) + [word.bengali_meaning]
+def _make_active_recall(word: Word, lang: str = MeaningLanguage.BENGALI) -> dict:
+    answer = word.meaning_for(lang)
+    options = _distractors(word, "meaning", 3, lang=lang) + [answer]
     random.shuffle(options)
     return {
-        "prompt": f"What is the Bengali meaning of '{word.english}'?",
+        "prompt": f"What is the meaning of '{word.english}'?",
         "options": options,
-        "correct_answer": word.bengali_meaning,
-        "explanation": f"'{word.english}' means {word.bengali_meaning}.",
+        "correct_answer": answer,
+        "explanation": f"'{word.english}' means {answer}.",
     }
 
 
-def _make_synonym(word: Word) -> dict | None:
+def _make_synonym(word: Word, lang: str = MeaningLanguage.BENGALI) -> dict | None:
     if not word.synonyms:
         return None
     correct = word.synonyms[0]
@@ -62,7 +64,7 @@ def _make_synonym(word: Word) -> dict | None:
     }
 
 
-def _make_antonym(word: Word) -> dict | None:
+def _make_antonym(word: Word, lang: str = MeaningLanguage.BENGALI) -> dict | None:
     if not word.antonyms:
         return None
     correct = word.antonyms[0]
@@ -87,7 +89,9 @@ BUILDERS = {
 }
 
 
-def build_pack_quiz(session: QuizSession, quiz_type: str | None = None) -> list[QuizQuestion]:
+def build_pack_quiz(
+    session: QuizSession, quiz_type: str | None = None, lang: str = MeaningLanguage.BENGALI
+) -> list[QuizQuestion]:
     quiz_type = quiz_type or session.quiz_type
     builder = BUILDERS.get(quiz_type, _make_active_recall)
     words = list(session.pack.words.all())
@@ -96,7 +100,7 @@ def build_pack_quiz(session: QuizSession, quiz_type: str | None = None) -> list[
     questions = []
     order = 1
     for word in words:
-        data = builder(word)
+        data = builder(word, lang)
         if data is None:
             continue
         q = QuizQuestion.objects.create(

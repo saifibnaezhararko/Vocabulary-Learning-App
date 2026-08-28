@@ -59,7 +59,7 @@
         <div class="row row--between" style="padding-bottom:8px;border-bottom:1px solid var(--border);">
           <div style="min-width:0;">
             <a class="strong" href="{% url 'vocabulary:word_detail' question.word.id %}">{{ question.word.english }}</a>
-            <div class="tiny subtle bn">{{ question.word.bengali_meaning|truncatechars:48 }}</div>
+            <div class="tiny subtle bn">{{ question.word|meaning:meaning_lang|truncatechars:48 }}</div>
           </div>
           <button type="button" class="btn btn--icon" data-speak="{{ question.word.english }}" aria-label="Pronounce">🔊</button>
         </div>

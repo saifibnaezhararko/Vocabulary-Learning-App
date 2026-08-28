@@ -43,7 +43,7 @@
       <form id="learn-produce" class="mt-3" hidden>
         <label class="visually-hidden" for="learn-answer">Type the meaning</label>
         <input class="spell-input" id="learn-answer" type="text" autocomplete="off"
-               spellcheck="false" placeholder="Type the Bengali meaning…">
+               spellcheck="false" placeholder="Type the meaning…">
         <div class="row mt-2">
           <button class="btn btn--primary" type="submit">Check</button>
           <button class="btn btn--quiet" type="button" id="learn-skip">I don't know</button>
@@ -121,7 +121,11 @@
     els.position.textContent = index + 1;
     els.progress.style.width = (100 * index / questions.length) + "%";
     els.word.textContent = question.english;
-    els.hint.textContent = question.meaning || "";
+    /* The hint is the *other* language's meaning — showing it during multiple
+       choice gives the answer away outright, since the options are just the
+       translation of that same hint. It only belongs in typed recall, where
+       producing the answer still takes real effort. */
+    els.hint.textContent = producing ? (question.meaning || "") : "";
     els.feedback.hidden = true;
     els.feedback.innerHTML = "";
 

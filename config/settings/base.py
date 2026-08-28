@@ -59,6 +59,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "apps.vocabulary.context_processors.nav_state",
             ],
+            "builtins": ["apps.vocabulary.templatetags.vocab_extras"],
         },
     },
 ]

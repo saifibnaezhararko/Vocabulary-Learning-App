@@ -78,14 +78,14 @@
     <article class="pair">
       <div class="pair__side">
         <a class="pair__word" href="{% url 'vocabulary:word_detail' pair.left.id %}">{{ pair.left.english }}</a>
-        <p class="small muted">{{ pair.left.english_meaning|default:pair.left.bengali_meaning|truncatechars:90 }}</p>
-        <p class="small bn" style="color:var(--brand-600);">{{ pair.left.bengali_meaning }}</p>
+        <p class="small muted">{{ pair.left|meaning:meaning_lang|truncatechars:90 }}</p>
+        <p class="small bn" style="color:var(--brand-600);">{{ pair.left|other_meaning:meaning_lang }}</p>
       </div>
       <div class="pair__vs">VS</div>
       <div class="pair__side">
         <a class="pair__word" href="{% url 'vocabulary:word_detail' pair.right.id %}">{{ pair.right.english }}</a>
-        <p class="small muted">{{ pair.right.english_meaning|default:pair.right.bengali_meaning|truncatechars:90 }}</p>
-        <p class="small bn" style="color:var(--brand-600);">{{ pair.right.bengali_meaning }}</p>
+        <p class="small muted">{{ pair.right|meaning:meaning_lang|truncatechars:90 }}</p>
+        <p class="small bn" style="color:var(--brand-600);">{{ pair.right|other_meaning:meaning_lang }}</p>
       </div>
     </article>
   {% empty %}

@@ -38,6 +38,13 @@ class LearnStage(models.TextChoices):
     DONE = "done", "Learned"
 
 
+class MeaningLanguage(models.TextChoices):
+    """Which language a learner wants word meanings shown in."""
+
+    BENGALI = "bn", "English → Bangla"
+    ENGLISH = "en", "English → English"
+
+
 class WordPack(models.Model):
     title = models.CharField(max_length=120)
     slug = models.SlugField(unique=True)
@@ -76,13 +83,40 @@ class Word(models.Model):
     example_sentences = models.JSONField(default=list)
     audio_url = models.URLField(blank=True)
     order_in_pack = models.PositiveSmallIntegerField(default=1)
+    # Set only for a word a learner added themselves. is_public stays False
+    # until staff review it, so it lives only in the owner's private pack and
+    # never appears in search, quizzes, or anyone else's session.
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="added_words",
+    )
+    is_public = models.BooleanField(
+        default=True,
+        help_text="False while a user-submitted word awaits staff review",
+    )
 
     class Meta:
         ordering = ["pack", "order_in_pack"]
         unique_together = [("pack", "english")]
+        indexes = [models.Index(fields=["owner"])]
 
     def __str__(self):
         return self.english
+
+    def meaning_for(self, lang: str) -> str:
+        """The meaning in the learner's preferred language, falling back to the other."""
+        if lang == MeaningLanguage.ENGLISH:
+            return self.english_meaning or self.bengali_meaning
+        return self.bengali_meaning or self.english_meaning
+
+    def other_meaning_for(self, lang: str) -> str:
+        """The meaning in the language opposite the preference — used as a hint."""
+        if lang == MeaningLanguage.ENGLISH:
+            return self.bengali_meaning
+        return self.english_meaning
 
 
 class Bookmark(models.Model):
@@ -138,6 +172,11 @@ class UserWordSRS(models.Model):
     incorrect_streak = models.PositiveIntegerField(default=0)
     total_reviews = models.PositiveIntegerField(default=0)
     total_correct = models.PositiveIntegerField(default=0)
+    # Leitner box for the Magoosh-style flashcard decks: 0 = never flipped,
+    # 5 = mastered. It runs alongside the SM-2 numbers above rather than
+    # replacing them — the box answers "how far through this deck am I",
+    # the interval answers "when should this word come back".
+    box = models.PositiveSmallIntegerField(default=0)
     last_reviewed_at = models.DateTimeField(null=True, blank=True)
     next_review_at = models.DateTimeField(default=timezone.now)
 
@@ -148,6 +187,7 @@ class UserWordSRS(models.Model):
         indexes = [
             models.Index(fields=["user", "next_review_at"]),
             models.Index(fields=["user", "status"]),
+            models.Index(fields=["user", "box"]),
         ]
 
     def __str__(self):
@@ -302,6 +342,12 @@ class UserProfile(models.Model):
         null=True, blank=True, help_text="Target exam date, for the readiness forecast"
     )
     exam_name = models.CharField(max_length=40, blank=True)
+    meaning_language = models.CharField(
+        max_length=2,
+        choices=MeaningLanguage.choices,
+        default=MeaningLanguage.BENGALI,
+        help_text="Which language word meanings are shown in across the app",
+    )
 
     def __str__(self):
         return f"{self.user} — {self.xp} XP"
