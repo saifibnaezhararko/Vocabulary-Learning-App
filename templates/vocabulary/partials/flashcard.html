@@ -1,48 +1,67 @@
 {% if show_back %}
-<div id="flashcard-{{ word.id }}" class="max-w-md mx-auto">
-  <div class="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-lg text-left cursor-pointer"
-       hx-get="{% url 'vocabulary:flashcard' word.id %}"
-       hx-target="#flashcard-{{ word.id }}"
-       hx-swap="outerHTML">
-    <p class="text-sm text-gray-500 mb-2">Tap to flip back</p>
-    <p class="text-xl font-bold text-blue-600 mb-2">{{ word.bengali_meaning }}</p>
-    {% if word.english_meaning %}
-      <p class="text-sm text-gray-600 dark:text-gray-300 mb-2">{{ word.english_meaning }}</p>
-    {% endif %}
-    <p class="text-sm mb-2"><strong>POS:</strong> {{ word.get_part_of_speech_display }}</p>
-    {% if word.synonyms %}
-      <p class="text-sm mb-1"><strong>Synonyms:</strong> {{ word.synonyms|join:", " }}</p>
-    {% endif %}
-    {% if word.antonyms %}
-      <p class="text-sm mb-2"><strong>Antonyms:</strong> {{ word.antonyms|join:", " }}</p>
-    {% endif %}
-    {% for sentence in word.example_sentences %}
-      <p class="text-sm text-gray-600 dark:text-gray-300 italic mb-1">"{{ sentence }}"</p>
-    {% endfor %}
+  <div id="flashcard-{{ word.id }}">
+    <div class="flashcard flashcard--back"
+         hx-get="{% url 'vocabulary:flashcard' word.id %}"
+         hx-target="#flashcard-{{ word.id }}"
+         hx-swap="outerHTML"
+         role="button" tabindex="0">
+      <div class="row row--between">
+        <span class="flashcard__hint">Tap to flip back</span>
+        <span class="badge badge--outline">{{ word.get_part_of_speech_display }}</span>
+      </div>
+
+      <p class="flashcard__bn bn">{{ word.bengali_meaning }}</p>
+      {% if word.english_meaning %}
+        <p class="muted">{{ word.english_meaning }}</p>
+      {% endif %}
+
+      {% if word.synonyms %}
+        <div class="flashcard__section">
+          <span class="flashcard__section-label">Synonyms</span>
+          <div class="chips">{% for s in word.synonyms %}<span class="chip">{{ s }}</span>{% endfor %}</div>
+        </div>
+      {% endif %}
+      {% if word.antonyms %}
+        <div class="flashcard__section">
+          <span class="flashcard__section-label">Antonyms</span>
+          <div class="chips">{% for a in word.antonyms %}<span class="chip">{{ a }}</span>{% endfor %}</div>
+        </div>
+      {% endif %}
+      {% for sentence in word.example_sentences|slice:":2" %}
+        <p class="example">{{ sentence }}</p>
+      {% endfor %}
+    </div>
+
+    <form class="rating mt-2"
+          hx-post="{% url 'vocabulary:rate_word' word.id %}"
+          hx-target="#flashcard-{{ word.id }}"
+          hx-swap="outerHTML">
+      {% csrf_token %}
+      <button class="rating__btn" name="rating" value="again" data-rating="again" type="submit">
+        Again <kbd>1</kbd>
+      </button>
+      <button class="rating__btn" name="rating" value="hard" data-rating="hard" type="submit">
+        Hard <kbd>2</kbd>
+      </button>
+      <button class="rating__btn" name="rating" value="good" data-rating="good" type="submit">
+        Good <kbd>3</kbd>
+      </button>
+      <button class="rating__btn" name="rating" value="easy" data-rating="easy" type="submit">
+        Easy <kbd>4</kbd>
+      </button>
+    </form>
   </div>
-</div>
 {% else %}
-<div id="flashcard-{{ word.id }}" class="max-w-md mx-auto">
-  <div class="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-lg text-center cursor-pointer"
-       hx-get="{% url 'vocabulary:flashcard' word.id %}?flip=1"
-       hx-target="#flashcard-{{ word.id }}"
-       hx-swap="outerHTML">
-    <p class="text-sm text-gray-500 mb-4">Tap card to reveal meaning</p>
-    <h2 class="text-4xl font-bold mb-2">{{ word.english }}</h2>
-    {% if word.pronunciation %}
-      <p class="text-gray-500 mb-4">{{ word.pronunciation }}</p>
-    {% endif %}
-    <button type="button" onclick="event.stopPropagation(); speakWord('{{ word.english|escapejs }}')"
-            class="p-3 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-600" aria-label="Play pronunciation">
-      🔊 Listen
-    </button>
+  <div id="flashcard-{{ word.id }}">
+    <div class="flashcard"
+         hx-get="{% url 'vocabulary:flashcard' word.id %}?flip=1"
+         hx-target="#flashcard-{{ word.id }}"
+         hx-swap="outerHTML"
+         role="button" tabindex="0">
+      <span class="flashcard__hint">Tap to reveal · <kbd>space</kbd></span>
+      <h2 class="flashcard__word">{{ word.english }}</h2>
+      {% if word.pronunciation %}<p class="flashcard__ipa">{{ word.pronunciation }}</p>{% endif %}
+      <button type="button" class="btn btn--ghost" data-speak="{{ word.english }}">🔊 Listen</button>
+    </div>
   </div>
-</div>
-<script>
-function speakWord(text) {
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'en-US';
-  speechSynthesis.speak(u);
-}
-</script>
 {% endif %}

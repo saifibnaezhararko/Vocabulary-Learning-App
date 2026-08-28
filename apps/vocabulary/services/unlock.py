@@ -1,7 +1,30 @@
 from django.db import transaction
+from django.shortcuts import render
 from django.utils import timezone
 
 from apps.vocabulary.models import UserPackProgress, WordPack
+
+
+def locked_response(request, pack, word=None):
+    """A styled 'this pack is locked' page instead of a bare 403 body.
+
+    The dictionary deliberately searches the whole bank, so hitting a locked
+    word is a normal thing to do — it should explain the route forward rather
+    than dump plain text.
+    """
+    previous = (
+        WordPack.objects.filter(
+            category=pack.category, order=pack.order - 1, is_active=True
+        ).first()
+        if pack.order > 1
+        else None
+    )
+    return render(
+        request,
+        "vocabulary/locked.html",
+        {"pack": pack, "word": word, "previous": previous},
+        status=403,
+    )
 
 
 def get_or_create_progress(user, pack: WordPack) -> UserPackProgress:

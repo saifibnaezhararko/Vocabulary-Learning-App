@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Locked — VocabPractice{% endblock %}
+
+{% block content %}
+<div class="quiz-shell">
+  <div class="card" style="text-align:center;">
+    <p style="font-size:2.6rem;">🔒</p>
+    <h1 style="font-size:1.5rem;">{{ pack.title }} is still locked</h1>
+    <p class="muted mt-1" style="max-width:52ch;margin-inline:auto;">
+      Packs open in order so you meet words at a manageable rate. Score
+      <strong>{{ pack.unlock_threshold }}%</strong> or better on
+      {% if previous %}<strong>{{ previous.title }}</strong>{% else %}the previous pack{% endif %}
+      and this one opens straight away.
+    </p>
+
+    {% if word %}
+      <div class="card card--sunken mt-3" style="text-align:left;">
+        <p class="flashcard__section-label mb-1">You searched for</p>
+        <div class="row row--between">
+          <div>
+            <p class="word-card__word">{{ word.english }}</p>
+            <p class="tiny subtle">{{ word.get_part_of_speech_display }} · {{ pack.get_category_display }}</p>
+          </div>
+          <button type="button" class="btn btn--icon" data-speak="{{ word.english }}" aria-label="Pronounce">🔊</button>
+        </div>
+        <p class="small muted mt-2">
+          The meaning is hidden until you reach this pack — a word you have not
+          earned yet is a word you will not remember.
+        </p>
+      </div>
+    {% endif %}
+
+    <div class="row row--wrap mt-3" style="justify-content:center;">
+      {% if previous %}
+        <a class="btn btn--primary" href="{% url 'vocabulary:pack_detail' previous.slug %}">Go to {{ previous.title }}</a>
+      {% endif %}
+      <a class="btn btn--ghost" href="{% url 'vocabulary:pack_list' %}">All packs</a>
+      <a class="btn btn--quiet" href="{% url 'vocabulary:dashboard' %}">Dashboard</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

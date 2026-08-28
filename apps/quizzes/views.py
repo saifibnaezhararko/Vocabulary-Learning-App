@@ -1,6 +1,5 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -10,10 +9,11 @@ from apps.quizzes.services.generator import build_pack_quiz
 from apps.vocabulary.models import UserWordSRS, WordPack
 from apps.vocabulary.services.activity import record_activity
 from apps.vocabulary.services.srs import apply_quiz_results_to_srs, update_srs
-from apps.vocabulary.services.unlock import is_pack_unlocked, record_quiz_attempt
-
-LOCKED_MESSAGE = "Complete the previous pack with at least 60% to unlock this pack."
-
+from apps.vocabulary.services.unlock import (
+    is_pack_unlocked,
+    locked_response,
+    record_quiz_attempt,
+)
 
 def _question_context(question: QuizQuestion) -> dict:
     """Everything a question/feedback partial needs to drive the stepper."""
@@ -37,7 +37,7 @@ def _question_context(question: QuizQuestion) -> dict:
 def start_quiz(request, pack_slug):
     pack = get_object_or_404(WordPack, slug=pack_slug, is_active=True)
     if not is_pack_unlocked(request.user, pack):
-        return HttpResponseForbidden(LOCKED_MESSAGE)
+        return locked_response(request, pack)
 
     quiz_type = request.GET.get("type", QuizType.ACTIVE_RECALL)
     if quiz_type not in QuizType.values:

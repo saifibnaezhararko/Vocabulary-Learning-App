@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+{% block title %}Dictation — VocabPractice{% endblock %}
+
+{% block content %}
+<div class="quiz-shell" id="dictation" data-finish-url="{% url 'vocabulary:session_finish' %}">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Listening drill</p>
+      <h1>🎧 Dictation</h1>
+      <p class="page-head__lede">
+        Hear the word, then spell it. IELTS Listening penalises spelling errors on words you
+        "know" perfectly well by sight — this is the drill that fixes that gap.
+      </p>
+    </div>
+  </div>
+
+  <div class="chips mb-3">
+    <a class="chip {% if scope == 'all' %}chip--active{% endif %}" href="?scope=all">All words</a>
+    <a class="chip {% if scope == 'due' %}chip--active{% endif %}" href="?scope=due">Due</a>
+    <a class="chip {% if scope == 'weak' %}chip--active{% endif %}" href="?scope=weak">Weak words</a>
+    {% for value, label in categories %}
+      <a class="chip {% if scope == value %}chip--active{% endif %}" href="?scope={{ value }}">{{ label }}</a>
+    {% endfor %}
+  </div>
+
+  <div id="dict-game">
+    <div class="row row--between mb-1">
+      <span class="small muted"><span id="dict-position">1</span> of <span id="dict-total">0</span></span>
+      <span class="small muted"><span id="dict-correct">0</span> correct</span>
+    </div>
+    <div class="progress mb-3"><div class="progress__bar" id="dict-progress" style="width:0%;"></div></div>
+
+    <div class="card" style="text-align:center;">
+      <button type="button" class="dictation-speaker" id="dict-play" aria-label="Play the word again">🔊</button>
+      <p class="small muted mt-2">Tap to hear it again · <kbd>ctrl</kbd> + <kbd>↵</kbd> replays</p>
+
+      <div class="row mt-2" style="justify-content:center;gap:8px;">
+        <button type="button" class="btn btn--quiet btn--sm" id="dict-slow">🐢 Slower</button>
+        <button type="button" class="btn btn--quiet btn--sm" id="dict-meaning">💡 Show meaning</button>
+      </div>
+      <p class="small muted mt-2 bn" id="dict-hint" hidden></p>
+
+      <form id="dict-form" class="mt-3">
+        <label class="visually-hidden" for="dict-answer">Spell the word you heard</label>
+        <input class="spell-input" id="dict-answer" type="text" autocomplete="off"
+               autocapitalize="off" spellcheck="false" placeholder="Type what you hear…">
+        <div class="row mt-2" style="justify-content:center;">
+          <button class="btn btn--primary" type="submit">Check</button>
+          <button class="btn btn--quiet" type="button" id="dict-skip">Skip</button>
+        </div>
+      </form>
+
+      <div id="dict-feedback" class="mt-3" hidden></div>
+    </div>
+  </div>
+
+  <div id="dict-result" hidden>
+    <div class="card" style="text-align:center;">
+      <p class="eyebrow">Session complete</p>
+      <p id="dict-score" style="font-family:var(--font-display);font-size:3rem;font-weight:750;line-height:1;">0%</p>
+      <div class="row row--wrap mt-2" style="justify-content:center;" id="dict-badges"></div>
+      <div class="row mt-3" style="justify-content:center;">
+        <a class="btn btn--primary" href="?scope={{ scope }}">Another round</a>
+        <a class="btn btn--ghost" href="{% url 'vocabulary:dashboard' %}">Dashboard</a>
+      </div>
+    </div>
+    <section class="card mt-3" id="dict-review-wrap" hidden>
+      <div class="card__head"><h2 class="card__title">Words to revisit</h2></div>
+      <div class="stack" id="dict-review" style="gap:8px;"></div>
+    </section>
+  </div>
+</div>
+
+<script id="dict-data" type="application/json">{{ questions_json|safe }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  "use strict";
+
+  var questions = JSON.parse(document.getElementById("dict-data").textContent);
+  var root = document.getElementById("dictation");
+  var els = {
+    game: document.getElementById("dict-game"),
+    result: document.getElementById("dict-result"),
+    position: document.getElementById("dict-position"),
+    total: document.getElementById("dict-total"),
+    correct: document.getElementById("dict-correct"),
+    progress: document.getElementById("dict-progress"),
+    play: document.getElementById("dict-play"),
+    hint: document.getElementById("dict-hint"),
+    form: document.getElementById("dict-form"),
+    answer: document.getElementById("dict-answer"),
+    feedback: document.getElementById("dict-feedback"),
+  };
+
+  if (!questions.length) {
+    els.game.innerHTML =
+      '<div class="card"><div class="empty"><span class="empty__icon">📭</span>' +
+      '<p class="empty__title">No words in this pool</p></div></div>';
+    return;
+  }
+
+  var index = 0;
+  var correctCount = 0;
+  var answers = [];
+  var missed = [];
+  var locked = false;
+  var rate = 0.9;
+
+  els.total.textContent = questions.length;
+
+  function current() {
+    return questions[index];
+  }
+
+  function speak() {
+    window.speakWord(current().english, rate);
+  }
+
+  function render() {
+    if (index >= questions.length) return finish();
+    locked = false;
+    rate = 0.9;
+    els.position.textContent = index + 1;
+    els.progress.style.width = (100 * index / questions.length) + "%";
+    els.answer.value = "";
+    els.answer.className = "spell-input";
+    els.answer.disabled = false;
+    els.feedback.hidden = true;
+    els.feedback.innerHTML = "";
+    els.hint.hidden = true;
+    els.hint.textContent = current().bengali;
+    els.answer.focus();
+    setTimeout(speak, 260);
+  }
+
+  function grade(value) {
+    if (locked) return;
+    locked = true;
+    var question = current();
+    var isCorrect = value.trim().toLowerCase() === question.english.toLowerCase();
+
+    els.answer.disabled = true;
+    els.answer.classList.add(isCorrect ? "spell-input--right" : "spell-input--wrong");
+    if (isCorrect) correctCount += 1;
+    else missed.push(question);
+
+    els.correct.textContent = correctCount;
+    answers.push({ id: question.id, correct: isCorrect });
+
+    var example = question.example
+      ? '<p class="example mt-2" style="text-align:left;">' + highlight(question.example, question.english) + "</p>"
+      : "";
+
+    els.feedback.hidden = false;
+    els.feedback.innerHTML =
+      '<div class="verdict verdict--' + (isCorrect ? "right" : "wrong") + '">' +
+      (isCorrect ? "✓ Spelled correctly" : "✗ It was “" + escapeHtml(question.english) + "”") +
+      "</div>" +
+      '<p class="small muted mt-1 bn">' + escapeHtml(question.bengali) + "</p>" +
+      example +
+      '<button type="button" class="btn btn--primary mt-2" id="dict-next">Continue</button>';
+
+    var next = document.getElementById("dict-next");
+    next.focus();
+    next.addEventListener("click", function () {
+      index += 1;
+      render();
+    });
+  }
+
+  function highlight(sentence, word) {
+    var safe = escapeHtml(sentence);
+    var pattern = new RegExp("(" + word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig");
+    return safe.replace(pattern, "<mark>$1</mark>");
+  }
+
+  els.form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    grade(els.answer.value);
+  });
+
+  document.getElementById("dict-skip").addEventListener("click", function () {
+    grade("");
+  });
+
+  els.play.addEventListener("click", speak);
+
+  document.getElementById("dict-slow").addEventListener("click", function () {
+    rate = rate > 0.6 ? 0.55 : 0.9;
+    speak();
+  });
+
+  document.getElementById("dict-meaning").addEventListener("click", function () {
+    els.hint.hidden = !els.hint.hidden;
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.ctrlKey && event.key === "Enter") {
+      event.preventDefault();
+      speak();
+    } else if (event.key === "Enter" && locked) {
+      var next = document.getElementById("dict-next");
+      if (next) {
+        event.preventDefault();
+        next.click();
+      }
+    }
+  });
+
+  function finish() {
+    els.game.hidden = true;
+    els.result.hidden = false;
+    document.getElementById("dict-score").textContent =
+      Math.round((100 * correctCount) / questions.length) + "%";
+
+    if (missed.length) {
+      document.getElementById("dict-review-wrap").hidden = false;
+      document.getElementById("dict-review").innerHTML = missed
+        .map(function (question) {
+          return (
+            '<div class="row row--between" style="padding-bottom:8px;border-bottom:1px solid var(--border);">' +
+            '<a class="strong" href="/words/' + question.id + '/">' + escapeHtml(question.english) + "</a>" +
+            '<span class="small bn subtle">' + escapeHtml(question.bengali) + "</span></div>"
+          );
+        })
+        .join("");
+    }
+
+    fetch(root.dataset.finishUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": getCookie("csrftoken") },
+      body: JSON.stringify({ answers: answers }),
+    })
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (data) {
+        if (!data) return;
+        var chips = ['<span class="badge badge--brand">+' + data.xp_earned + " XP</span>"];
+        if (data.goal_hit) chips.push('<span class="badge badge--success">🎯 Daily goal met</span>');
+        (data.badges || []).forEach(function (badge) {
+          chips.push('<span class="badge badge--success">' + badge.icon + " " + escapeHtml(badge.title) + "</span>");
+        });
+        document.getElementById("dict-badges").innerHTML = chips.join("");
+      })
+      .catch(function () {});
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (char) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+    });
+  }
+
+  function getCookie(name) {
+    var match = document.cookie.match("(^|;)\\s*" + name + "\\s*=\\s*([^;]+)");
+    return match ? decodeURIComponent(match.pop()) : "";
+  }
+
+  render();
+})();
+</script>
+{% endblock %}

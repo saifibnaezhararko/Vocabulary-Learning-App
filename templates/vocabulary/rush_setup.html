@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Word Rush — VocabPractice{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Speed drill</p>
+    <h1>⚡ Word Rush</h1>
+    <p class="page-head__lede">
+      Sixty seconds. Pick the right meaning as fast as you can. Consecutive correct answers
+      build a combo multiplier — and every answer still feeds your review schedule.
+    </p>
+  </div>
+  {% if best %}<span class="badge badge--warn">Personal best: {{ best }}</span>{% endif %}
+</div>
+
+<div class="grid grid--2">
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">Choose your word pool</h2></div>
+    <div class="stack" style="gap:9px;">
+      <a class="btn btn--primary btn--block" href="{% url 'vocabulary:rush_play' %}?scope=all">
+        Everything · {{ word_total }} words
+      </a>
+      {% if due_total %}
+        <a class="btn btn--ghost btn--block" href="{% url 'vocabulary:rush_play' %}?scope=due">
+          Due for review · {{ due_total }} words
+        </a>
+      {% endif %}
+      <a class="btn btn--ghost btn--block" href="{% url 'vocabulary:rush_play' %}?scope=weak">
+        My weak words
+      </a>
+      <a class="btn btn--ghost btn--block" href="{% url 'vocabulary:rush_play' %}?scope=bookmarked">
+        My bookmarks
+      </a>
+    </div>
+
+    <p class="flashcard__section-label mt-3 mb-1">By exam</p>
+    <div class="chips">
+      {% for value, label in categories %}
+        <a class="chip" href="{% url 'vocabulary:rush_play' %}?scope={{ value }}">{{ label }}</a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">How scoring works</h2></div>
+    <div class="stack" style="gap:12px;">
+      <div class="row" style="gap:12px;align-items:flex-start;">
+        <span style="font-size:1.4rem;">⏱️</span>
+        <div>
+          <p class="small strong">60 seconds flat</p>
+          <p class="tiny muted">The clock never pauses. A wrong answer costs you two seconds.</p>
+        </div>
+      </div>
+      <div class="row" style="gap:12px;align-items:flex-start;">
+        <span style="font-size:1.4rem;">🔥</span>
+        <div>
+          <p class="small strong">Combo multiplier</p>
+          <p class="tiny muted">Every 5 correct in a row adds ×1. Miss one and the combo resets.</p>
+        </div>
+      </div>
+      <div class="row" style="gap:12px;align-items:flex-start;">
+        <span style="font-size:1.4rem;">🧠</span>
+        <div>
+          <p class="small strong">It still counts as revision</p>
+          <p class="tiny muted">Answers feed the SM-2 scheduler, your streak and your XP.</p>
+        </div>
+      </div>
+      <div class="row" style="gap:12px;align-items:flex-start;">
+        <span style="font-size:1.4rem;">⌨️</span>
+        <div>
+          <p class="small strong">Keyboard first</p>
+          <p class="tiny muted">Press <kbd>1</kbd>–<kbd>4</kbd> to answer without leaving the home row.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

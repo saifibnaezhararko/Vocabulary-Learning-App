@@ -2,7 +2,11 @@
       hx-target="#bookmark-{{ word.id }}"
       hx-swap="innerHTML">
   {% csrf_token %}
-  <button type="submit" class="text-2xl" title="Bookmark">
-    {% if bookmarked %}⭐{% else %}☆{% endif %}
+  <button type="submit" class="btn btn--icon"
+          title="{% if bookmarked %}Remove bookmark{% else %}Bookmark this word{% endif %}"
+          aria-label="{% if bookmarked %}Remove {{ word.english }} from bookmarks{% else %}Bookmark {{ word.english }}{% endif %}"
+          aria-pressed="{% if bookmarked %}true{% else %}false{% endif %}"
+          style="{% if bookmarked %}color:var(--warn-solid);{% endif %}">
+    {% if bookmarked %}★{% else %}☆{% endif %}
   </button>
 </form>

@@ -1,57 +1,202 @@
-<!DOCTYPE html>
-<html lang="en" class="h-full">
+{% load static %}<!DOCTYPE html>
+<html lang="en" data-theme="{{ request.COOKIES.theme|default:'' }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#2563eb">
-  <link rel="manifest" href="/static/manifest.json">
+  <meta name="theme-color" content="#6d63f0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Learn GRE and IELTS vocabulary with spaced repetition, Bengali meanings, and adaptive quizzes.">
   <title>{% block title %}VocabPractice{% endblock %}</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = { darkMode: 'class' }
-  </script>
-  <script src="https://unpkg.com/htmx.org@2.0.3"></script>
-  {% load static %}
+
+  <link rel="manifest" href="{% static 'manifest.json' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Sora:wght@400..800&family=Noto+Sans+Bengali:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+
+  {# Set the theme before first paint so the page never flashes the wrong one. #}
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+        else document.documentElement.removeAttribute('data-theme');
+      } catch (e) {}
+    })();
+  </script>
+
+  <script src="https://unpkg.com/htmx.org@2.0.3" defer></script>
   {% block extra_head %}{% endblock %}
 </head>
-<body class="h-full bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100">
-  <nav class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-      <a href="{% url 'vocabulary:home' %}" class="text-xl font-bold text-blue-600">VocabPractice</a>
-      <div class="flex items-center gap-4">
-        {% if user.is_authenticated %}
-          <a href="{% url 'vocabulary:dashboard' %}" class="hover:text-blue-600">Dashboard</a>
-          <a href="{% url 'vocabulary:pack_list' %}" class="hover:text-blue-600">Word Packs</a>
-          <a href="{% url 'grammar:topic_list' %}" class="hover:text-blue-600">Grammar</a>
-          <form method="post" action="{% url 'accounts:logout' %}" class="inline">
-            {% csrf_token %}
-            <button type="submit" class="hover:text-blue-600">Logout</button>
-          </form>
-        {% else %}
-          <a href="{% url 'accounts:login' %}" class="hover:text-blue-600">Login</a>
-          <a href="{% url 'accounts:register' %}" class="bg-blue-600 text-white px-3 py-1 rounded-lg">Register</a>
-        {% endif %}
-        <button id="theme-toggle" type="button" aria-label="Toggle dark mode" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-700">🌓</button>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  {% if user.is_authenticated %}
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="{% url 'vocabulary:dashboard' %}">
+        <span class="brand__mark">V</span>
+        <span>VocabPractice</span>
+      </a>
+
+      <div class="nav-label">Learn</div>
+      {% url 'vocabulary:dashboard' as u_dash %}
+      <a class="nav-item {% if request.path == u_dash %}nav-item--active{% endif %}" href="{{ u_dash }}">
+        <span class="nav-item__icon" aria-hidden="true">◈</span> Dashboard
+      </a>
+      <a class="nav-item {% if '/review/' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:review_due' %}">
+        <span class="nav-item__icon" aria-hidden="true">⟳</span> Review
+        {% if due_count %}<span class="nav-item__badge">{{ due_count }}</span>{% endif %}
+      </a>
+      <a class="nav-item {% if '/packs' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:pack_list' %}">
+        <span class="nav-item__icon" aria-hidden="true">▤</span> Word Packs
+      </a>
+      <a class="nav-item {% if '/words' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:word_search' %}">
+        <span class="nav-item__icon" aria-hidden="true">⌕</span> Dictionary
+      </a>
+
+      <div class="nav-label">Practice</div>
+      <a class="nav-item {% if '/rush' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:rush_setup' %}">
+        <span class="nav-item__icon" aria-hidden="true">⚡</span> Word Rush
+      </a>
+      <a class="nav-item {% if '/dictation' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:dictation' %}">
+        <span class="nav-item__icon" aria-hidden="true">🎧</span> Dictation
+      </a>
+      <a class="nav-item {% if '/confusables' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:confusables' %}">
+        <span class="nav-item__icon" aria-hidden="true">⚠</span> Trap Words
+      </a>
+      <a class="nav-item {% if '/grammar' in request.path %}nav-item--active{% endif %}" href="{% url 'grammar:topic_list' %}">
+        <span class="nav-item__icon" aria-hidden="true">✎</span> Grammar
+      </a>
+
+      <div class="nav-label">Explore</div>
+      <a class="nav-item {% if '/debate' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:debate_home' %}">
+        <span class="nav-item__icon" aria-hidden="true">⚔</span> Debate Arena
+      </a>
+      <a class="nav-item {% if '/reader' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:reader' %}">
+        <span class="nav-item__icon" aria-hidden="true">📖</span> Ambient Reader
+      </a>
+      <a class="nav-item {% if '/constellation' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:constellation' %}">
+        <span class="nav-item__icon" aria-hidden="true">✦</span> Constellation
+      </a>
+      <a class="nav-item {% if '/roots' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:roots' %}">
+        <span class="nav-item__icon" aria-hidden="true">⚘</span> Word Roots
+      </a>
+
+      <div class="nav-label">You</div>
+      <a class="nav-item {% if '/forecast' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:forecast' %}">
+        <span class="nav-item__icon" aria-hidden="true">📈</span> Exam Forecast
+      </a>
+      <a class="nav-item {% if '/decks' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:deck_list' %}">
+        <span class="nav-item__icon" aria-hidden="true">🗂</span> My Decks
+      </a>
+      <a class="nav-item {% if '/bookmarks' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:bookmark_list' %}">
+        <span class="nav-item__icon" aria-hidden="true">★</span> Bookmarks
+      </a>
+      <a class="nav-item {% if '/stats' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:stats' %}">
+        <span class="nav-item__icon" aria-hidden="true">◐</span> Progress
+      </a>
+      <a class="nav-item {% if '/accounts/profile' in request.path %}nav-item--active{% endif %}" href="{% url 'accounts:profile' %}">
+        <span class="nav-item__icon" aria-hidden="true">●</span> Profile
+      </a>
+
+      <div class="nav-label">Your voice</div>
+      <a class="nav-item {% if '/feedback/ideas' in request.path %}nav-item--active{% endif %}" href="{% url 'feedback:feature_list' %}">
+        <span class="nav-item__icon" aria-hidden="true">💡</span> Idea board
+      </a>
+      <a class="nav-item {% if request.path == '/feedback/' %}nav-item--active{% endif %}" href="{% url 'feedback:feedback_home' %}">
+        <span class="nav-item__icon" aria-hidden="true">💬</span> Send feedback
+      </a>
+
+      <div class="sidebar__foot">
+        <a class="row" href="{% url 'accounts:profile' %}" style="padding: 6px 10px; gap: 10px; text-decoration: none; color: inherit;">
+          <span aria-hidden="true" style="font-size:1.35rem;line-height:1;">{{ user.profile.avatar_emoji|default:'🧑' }}</span>
+          <span style="min-width:0;">
+            <span class="small strong" style="display:block;overflow:hidden;text-overflow:ellipsis;">{{ user.profile.name|default:user.username }}</span>
+            {% if nav_streak %}<span class="tiny subtle">🔥 {{ nav_streak }} day streak</span>{% else %}<span class="tiny subtle">View profile</span>{% endif %}
+          </span>
+        </a>
+        <form method="post" action="{% url 'accounts:logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="nav-item" style="width:100%;border:0;background:none;cursor:pointer;">
+            <span class="nav-item__icon" aria-hidden="true">⇥</span> Log out
+          </button>
+        </form>
       </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <button type="button" class="search-trigger" data-palette-open>
+          <span aria-hidden="true">⌕</span>
+          <span class="search-trigger__text">Search words, packs…</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <div class="topbar__spacer"></div>
+        {% if due_count %}
+          <a class="badge badge--brand" href="{% url 'vocabulary:review_due' %}">{{ due_count }} due</a>
+        {% endif %}
+        <button type="button" class="btn btn--icon theme-toggle" data-theme-toggle aria-label="Toggle colour theme" title="Toggle theme"><span class="theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true">☀</span><span class="theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true">☾</span></button>
+      </header>
+
+      <main class="content" id="main">
+        {% block content %}{% endblock %}
+      </main>
     </div>
+  </div>
+
+  <nav class="tabbar" aria-label="Primary">
+    <a class="tabbar__item {% if request.path == u_dash %}tabbar__item--active{% endif %}" href="{{ u_dash }}">
+      <span class="tabbar__icon" aria-hidden="true">◈</span> Home
+    </a>
+    <a class="tabbar__item {% if '/review/' in request.path %}tabbar__item--active{% endif %}" href="{% url 'vocabulary:review_due' %}">
+      <span class="tabbar__icon" aria-hidden="true">⟳</span> Review
+    </a>
+    <a class="tabbar__item {% if '/packs' in request.path %}tabbar__item--active{% endif %}" href="{% url 'vocabulary:pack_list' %}">
+      <span class="tabbar__icon" aria-hidden="true">▤</span> Packs
+    </a>
+    <a class="tabbar__item {% if '/rush' in request.path %}tabbar__item--active{% endif %}" href="{% url 'vocabulary:rush_setup' %}">
+      <span class="tabbar__icon" aria-hidden="true">⚡</span> Rush
+    </a>
+    <a class="tabbar__item {% if '/stats' in request.path %}tabbar__item--active{% endif %}" href="{% url 'vocabulary:stats' %}">
+      <span class="tabbar__icon" aria-hidden="true">◐</span> Progress
+    </a>
   </nav>
 
-  <main class="max-w-6xl mx-auto px-4 py-8">
-    {% if messages %}
-      {% for message in messages %}
-        <div class="mb-4 p-3 rounded-lg bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-100">{{ message }}</div>
-      {% endfor %}
-    {% endif %}
-    {% block content %}{% endblock %}
-  </main>
+  {# ---- Command palette ---- #}
+  <div class="palette-backdrop" id="palette" hidden>
+    <div class="palette" role="dialog" aria-modal="true" aria-label="Search">
+      <div class="palette__search">
+        <span aria-hidden="true" class="subtle">⌕</span>
+        <input type="search" class="palette__input" id="palette-input"
+               placeholder="Search 1,400+ words, packs and pages…" autocomplete="off" spellcheck="false">
+        <span class="htmx-indicator spinner"></span>
+      </div>
+      <div class="palette__results" id="palette-results"></div>
+      <div class="palette__foot">
+        <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+        <span><kbd>↵</kbd> open</span>
+        <span><kbd>esc</kbd> close</span>
+      </div>
+    </div>
+  </div>
 
-  <script src="{% static 'js/theme.js' %}"></script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/static/js/sw.js').catch(console.error);
-    }
-  </script>
+  {% else %}
+    {% block anon_content %}{% endblock %}
+  {% endif %}
+
+  {% if messages %}
+    <div class="toast-stack">
+      {% for message in messages %}
+        <div class="toast">
+          <span aria-hidden="true">{% if message.tags == 'error' %}⚠{% elif message.tags == 'success' %}✓{% else %}ⓘ{% endif %}</span>
+          <span>{{ message }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <script src="{% static 'js/app.js' %}" defer></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

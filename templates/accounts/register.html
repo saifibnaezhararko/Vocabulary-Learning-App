@@ -1,13 +1,43 @@
 {% extends "base.html" %}
-{% block title %}Register{% endblock %}
-{% block content %}
-<div class="max-w-md mx-auto bg-white dark:bg-gray-800 p-8 rounded-xl shadow">
-  <h1 class="text-2xl font-bold mb-6">Create Account</h1>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg mt-4">Register</button>
-  </form>
-  <p class="mt-4 text-sm">Already have an account? <a href="{% url 'accounts:login' %}" class="text-blue-600">Login</a></p>
+{% block title %}Sign up — VocabPractice{% endblock %}
+
+{% block anon_content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <a class="brand" href="{% url 'vocabulary:home' %}" style="padding:0 0 18px;">
+      <span class="brand__mark">V</span><span>VocabPractice</span>
+    </a>
+    <h1 style="font-size:1.5rem;">Create your account</h1>
+    <p class="small muted mt-1 mb-3">Free forever. No card, no daily limit.</p>
+
+    {% if form.non_field_errors %}
+      <div class="form-error mb-2">{{ form.non_field_errors|join:" " }}</div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="field">
+          <label class="label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          <input class="input"
+                 type="{% if 'password' in field.name %}password{% else %}text{% endif %}"
+                 name="{{ field.name }}"
+                 id="{{ field.id_for_label }}"
+                 autocomplete="{% if field.name == 'username' %}username{% else %}new-password{% endif %}"
+                 {% if forloop.first %}autofocus{% endif %} required>
+          {% if field.errors %}
+            <div class="form-error">{{ field.errors|join:" " }}</div>
+          {% elif field.help_text %}
+            <p class="help">{{ field.help_text|safe }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+      <button class="btn btn--primary btn--block mt-2" type="submit">Create account</button>
+    </form>
+
+    <p class="small muted center mt-3">
+      Already have an account? <a href="{% url 'accounts:login' %}">Log in</a>
+    </p>
+  </div>
 </div>
 {% endblock %}

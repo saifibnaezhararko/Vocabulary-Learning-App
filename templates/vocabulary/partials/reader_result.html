@@ -1,0 +1,46 @@
+{% if result.swap_count %}
+  <div class="card mb-3">
+    <div class="row row--wrap">
+      <span class="badge badge--brand">{{ result.swap_count }} words swapped</span>
+      <span class="badge">{{ result.word_count }} words read</span>
+      <span class="badge badge--outline">{{ rate|floatformat:2 }} rate</span>
+    </div>
+    <p class="small muted mt-2">
+      Try to work out each highlighted word from the sentence around it <em>before</em> you click it.
+      The guess is what builds the memory — checking first wastes the exposure.
+    </p>
+  </div>
+
+  <div class="card">
+    <div class="reading"><p>{{ result.html|safe }}</p></div>
+  </div>
+
+  <section class="card mt-3">
+    <div class="card__head"><h2 class="card__title">Key — what was replaced</h2></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Original</th><th>Swapped in</th><th>Meaning</th></tr></thead>
+        <tbody>
+          {% for swap in result.swaps %}
+            <tr>
+              <td class="subtle">{{ swap.original }}</td>
+              <td><a class="strong" href="{% url 'vocabulary:word_detail' swap.id %}">{{ swap.english }}</a></td>
+              <td class="bn">{{ swap.bengali }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% else %}
+  <div class="card">
+    <div class="empty">
+      <span class="empty__icon">🔍</span>
+      <p class="empty__title">No swaps found</p>
+      <p class="small">
+        None of the words in that passage matched a synonym in the word bank.
+        Try a longer or more discursive piece — argumentative writing swaps best.
+      </p>
+    </div>
+  </div>
+{% endif %}

@@ -1,0 +1,31 @@
+{% if generated.hook %}
+  <div class="card card--sunken" style="padding:13px 15px;border-left:3px solid var(--violet-500);">
+    <p class="flashcard__section-label mb-1">Memory hook</p>
+    <p class="small">{{ generated.hook }}</p>
+  </div>
+{% endif %}
+
+<div class="stack mt-2" style="gap:8px;">
+  {% for sentence in generated.sentences %}
+    <p class="example">{{ sentence }}</p>
+  {% endfor %}
+</div>
+
+<div class="row row--between mt-2">
+  <span class="tiny subtle">
+    {% if generated.source == 'claude' %}
+      ✨ Written for your interests{% if interests %}: {{ interests|truncatechars:48 }}{% endif %}
+    {% else %}
+      Offline templates — set ANTHROPIC_API_KEY for sentences written for your field.
+    {% endif %}
+  </span>
+  <form hx-post="{% url 'vocabulary:generate_examples' word.id %}"
+        hx-target="#generated-examples"
+        hx-swap="innerHTML"
+        hx-indicator="#gen-spinner">
+    {% csrf_token %}
+    <input type="hidden" name="interests" value="{{ interests }}">
+    <input type="hidden" name="refresh" value="1">
+    <button class="btn btn--quiet btn--sm" type="submit">↻ Regenerate</button>
+  </form>
+</div>

@@ -1,0 +1,23 @@
+<div id="flashcard-{{ word.id }}" class="card" style="text-align:center;">
+  {% if srs %}
+    <p style="font-size:1.8rem;">
+      {% if srs.status == 'mastered' %}🏆{% elif srs.status == 'learning' %}📌{% else %}✓{% endif %}
+    </p>
+    <p class="strong">{{ word.english }} scheduled</p>
+    <p class="small muted mt-1">
+      Next review in <strong>{{ srs.interval_days }} day{{ srs.interval_days|pluralize }}</strong>
+      · {{ srs.get_status_display }}
+    </p>
+    <div class="row row--wrap mt-2" style="justify-content:center;">
+      <span class="badge">Accuracy {{ srs.accuracy }}%</span>
+      <span class="badge">Ease {{ srs.ease_factor|floatformat:2 }}</span>
+      {% if streak %}<span class="badge badge--warn">🔥 {{ streak }} day streak</span>{% endif %}
+    </div>
+  {% else %}
+    <p class="small muted">Rating not recognised.</p>
+  {% endif %}
+  <div class="row mt-2" style="justify-content:center;">
+    <a class="btn btn--ghost btn--sm" href="{% url 'vocabulary:word_detail' word.id %}">Word details</a>
+    <a class="btn btn--quiet btn--sm" href="{% url 'vocabulary:review_due' %}">Back to review</a>
+  </div>
+</div>

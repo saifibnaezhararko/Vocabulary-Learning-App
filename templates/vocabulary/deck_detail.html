@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ deck.title }} — VocabPractice{% endblock %}
+
+{% block content %}
+<a class="small muted" href="{% url 'vocabulary:deck_list' %}">← All decks</a>
+
+<div class="page-head mt-1">
+  <div>
+    <p class="eyebrow">Custom deck</p>
+    <h1>{{ deck.title }}</h1>
+    {% if deck.description %}<p class="page-head__lede">{{ deck.description }}</p>{% endif %}
+    <div class="row row--wrap mt-1">
+      <span class="badge">{{ deck.card_count }} card{{ deck.card_count|pluralize }}</span>
+      {% if due %}<span class="badge badge--warn">{{ due }} due now</span>{% endif %}
+    </div>
+  </div>
+  {% if deck.card_count %}
+    <a class="btn btn--primary" href="{% url 'vocabulary:deck_study' deck.id %}">Study deck</a>
+  {% endif %}
+</div>
+
+<div class="grid grid--2">
+  <div class="stack" style="align-content:start;">
+    {% for card in cards %}
+      <article class="card">
+        <div class="row row--between" style="align-items:flex-start;">
+          <div style="min-width:0;">
+            <p class="strong">{{ card.front }}</p>
+            <p class="small muted mt-1">{{ card.back }}</p>
+            {% if card.hint %}<p class="tiny subtle mt-1">Hint: {{ card.hint }}</p>{% endif %}
+          </div>
+          <form method="post" action="{% url 'vocabulary:card_delete' card.id %}"
+                onsubmit="return confirm('Delete this card permanently?');">
+            {% csrf_token %}
+            <button class="btn btn--icon" type="submit" aria-label="Delete card" title="Delete card">✕</button>
+          </form>
+        </div>
+        <div class="row row--wrap mt-1">
+          <span class="tiny subtle">Interval {{ card.interval_days }}d</span>
+          <span class="tiny subtle">Ease {{ card.ease_factor|floatformat:2 }}</span>
+          <span class="tiny subtle">Due {{ card.next_review_at|date:'j M' }}</span>
+        </div>
+      </article>
+    {% empty %}
+      <div class="card">
+        <div class="empty">
+          <span class="empty__icon">📇</span>
+          <p class="empty__title">No cards yet</p>
+          <p class="small">Add your first card using the form.</p>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <section class="card" style="align-self:start;">
+    <div class="card__head"><h2 class="card__title">Add a card</h2></div>
+    <form method="post" action="{% url 'vocabulary:card_create' deck.id %}">
+      {% csrf_token %}
+      <div class="field">
+        <label class="label" for="front">Front <span class="subtle">— the prompt</span></label>
+        <input class="input" id="front" name="front" maxlength="200" required
+               placeholder="e.g. take something for granted">
+      </div>
+      <div class="field">
+        <label class="label" for="back">Back <span class="subtle">— the answer</span></label>
+        <textarea class="textarea" id="back" name="back" maxlength="600" required
+                  placeholder="e.g. কোনো কিছুকে স্বাভাবিক ধরে নেওয়া / to assume something will always be there"></textarea>
+      </div>
+      <div class="field">
+        <label class="label" for="hint">Hint <span class="subtle">(optional)</span></label>
+        <input class="input" id="hint" name="hint" maxlength="200" placeholder="A nudge for when you're stuck">
+      </div>
+      <button class="btn btn--primary" type="submit">Add card</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+<div class="bubble bubble--you">{{ message }}</div>
+
+<div class="bubble bubble--them">{{ result.reply }}</div>
+
+<div class="card card--sunken" style="padding:13px 15px;">
+  <div class="row row--between mb-2">
+    <span class="flashcard__section-label">Word check</span>
+    <span class="badge badge--{% if result.score >= 60 %}success{% else %}warn{% endif %}">Turn score {{ result.score }}</span>
+  </div>
+  <div class="stack" style="gap:7px;">
+    {% for entry in result.word_results %}
+      <div class="row" style="gap:9px;">
+        <span>{% if entry.correct %}✅{% elif entry.used %}⚠️{% else %}⬜{% endif %}</span>
+        <div style="min-width:0;">
+          <span class="small strong">{{ entry.word }}</span>
+          <span class="tiny muted"> — {{ entry.note }}</span>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  {% if result.feedback %}
+    <p class="example mt-2">{{ result.feedback }}</p>
+  {% endif %}
+  {% if result.source == 'offline' %}
+    <p class="tiny subtle mt-1">Scripted opponent — set ANTHROPIC_API_KEY for real judging.</p>
+  {% endif %}
+</div>

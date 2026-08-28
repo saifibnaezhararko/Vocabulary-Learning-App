@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ req.title }} — Idea board{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'feedback:feature_list' %}">← Idea board</a></p>
+    <h1>{{ req.title }}</h1>
+    <p class="page-head__lede">
+      Requested by
+      {% if req.user_id == user.id %}you{% else %}{{ req.user.profile.name|default:req.user.username }}{% endif %}
+      on {{ req.created_at|date:'j M Y' }}.
+    </p>
+  </div>
+  <div id="vote-{{ req.id }}">
+    {% include "feedback/partials/vote_button.html" %}
+  </div>
+</div>
+
+<div class="grid grid--2">
+  <section class="card">
+    <div class="card__head">
+      <h2 class="card__title">The request</h2>
+      {% include "feedback/partials/status_badge.html" %}
+    </div>
+    <p style="white-space:pre-line;">{{ req.description }}</p>
+
+    {% if req.admin_note %}
+      <div class="card card--sunken mt-3">
+        <p class="tiny subtle mb-1">Note from the team</p>
+        <p class="small" style="white-space:pre-line;">{{ req.admin_note }}</p>
+      </div>
+    {% endif %}
+
+    {% if req.user_id == user.id and req.status == 'open' %}
+      <form method="post" action="{% url 'feedback:feature_delete' req.id %}" class="mt-3">
+        {% csrf_token %}
+        <button class="btn btn--ghost btn--sm" type="submit">Withdraw this request</button>
+      </form>
+    {% endif %}
+  </section>
+
+  <div class="stack">
+    <section class="card">
+      <div class="card__head"><h2 class="card__title">Details</h2></div>
+      <div class="row row--between mb-2">
+        <span class="small muted">Area</span>
+        <span class="badge badge--outline">{{ req.get_area_display }}</span>
+      </div>
+      <div class="row row--between mb-2">
+        <span class="small muted">Status</span>
+        {% include "feedback/partials/status_badge.html" %}
+      </div>
+      <div class="row row--between">
+        <span class="small muted">Votes</span>
+        <span class="strong">{{ req.vote_count }}</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card__head"><h2 class="card__title">Backed by</h2></div>
+      {% if voters %}
+        <div class="chips">
+          {% for vote in voters %}
+            <span class="chip">{{ vote.user.profile.avatar_emoji|default:'👤' }} {{ vote.user.profile.name|default:vote.user.username }}</span>
+          {% endfor %}
+        </div>
+        {% if extra_voters %}
+          <p class="tiny subtle mt-2">and {{ extra_voters }} more</p>
+        {% endif %}
+      {% else %}
+        <p class="small muted">No votes yet — be the first.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+<form hx-post="{% url 'feedback:feature_vote' req.id %}"
+      hx-target="#vote-{{ req.id }}"
+      hx-swap="innerHTML">
+  {% csrf_token %}
+  <button type="submit"
+          class="vote {% if req.has_voted %}vote--on{% endif %}"
+          aria-pressed="{% if req.has_voted %}true{% else %}false{% endif %}"
+          aria-label="{% if req.has_voted %}Remove your vote from{% else %}Vote for{% endif %} {{ req.title }}">
+    <span class="vote__arrow" aria-hidden="true">▲</span>
+    <span class="vote__count">{{ req.vote_count }}</span>
+  </button>
+</form>

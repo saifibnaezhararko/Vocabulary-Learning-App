@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}Exam Forecast — VocabPractice{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Predictive</p>
+    <h1>📈 Exam forecast</h1>
+    <p class="page-head__lede">
+      Every other page shows what you have done. This one projects forward: given your current
+      memory state, how many words will you still know on exam day — and what daily rate closes
+      the gap?
+    </p>
+  </div>
+</div>
+
+{# ---- Readiness ---- #}
+{% if readiness.has_exam %}
+  <section class="panel-hero mb-3">
+    <div class="row row--between row--wrap" style="align-items:flex-start;gap:18px;">
+      <div>
+        <p class="panel-hero__label">{{ profile.exam_name|default:"Your exam" }} · {{ profile.exam_date|date:'j F Y' }}</p>
+        <p style="font-family:var(--font-display);font-size:2.6rem;font-weight:750;line-height:1.05;margin-top:4px;">
+          {{ readiness.days_left }} day{{ readiness.days_left|pluralize }}
+        </p>
+        <p class="small" style="opacity:.9;">
+          {% if readiness.verdict == 'ready' %}
+            Projection says you will hold your target vocabulary on the day. Keep the streak alive.
+          {% elif readiness.verdict == 'on_track' %}
+            Your recent pace of {{ readiness.pace }} reviews a day covers the gap. Stay on it.
+          {% elif readiness.verdict == 'behind' %}
+            At {{ readiness.pace }} reviews a day you will fall short. You need about
+            {{ readiness.required_daily }} a day.
+          {% elif readiness.verdict == 'idle' %}
+            You have not reviewed recently. You need about {{ readiness.required_daily }} reviews a day from here.
+          {% else %}
+            That date has passed — set a new one below.
+          {% endif %}
+        </p>
+      </div>
+      <div class="row row--wrap" style="gap:10px;">
+        <div style="text-align:center;">
+          <p style="font-family:var(--font-display);font-size:1.7rem;font-weight:700;line-height:1;">{{ readiness.projected_known|default:0 }}</p>
+          <p class="tiny" style="opacity:.8;">projected known</p>
+        </div>
+        <div style="text-align:center;">
+          <p style="font-family:var(--font-display);font-size:1.7rem;font-weight:700;line-height:1;">{{ readiness.required_daily|default:0 }}</p>
+          <p class="tiny" style="opacity:.8;">reviews/day needed</p>
+        </div>
+        <div style="text-align:center;">
+          <p style="font-family:var(--font-display);font-size:1.7rem;font-weight:700;line-height:1;">{{ readiness.pace }}</p>
+          <p class="tiny" style="opacity:.8;">your recent pace</p>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+<div class="grid grid--2 mb-3">
+  {# ---- Forgetting curve ---- #}
+  <section class="card">
+    <div class="card__head">
+      <h2 class="card__title">If you stopped reviewing today</h2>
+      <span class="tiny subtle">next 90 days</span>
+    </div>
+    {% if curve %}
+      <p class="small muted mb-2">
+        Memory decays as <span class="mono">R = e^(−t/S)</span>, where stability <span class="mono">S</span>
+        grows with each successful review. A word on a 30-day interval survives far longer than one
+        still sitting at a day — which a flat progress bar cannot show you.
+      </p>
+      <div class="bars" style="height:130px;">
+        {% for point in curve %}
+          <div class="bars__bar"
+               style="height:{{ point.percent }}%;"
+               title="Day {{ point.day }} — {{ point.known }} words still known ({{ point.percent }}%)"></div>
+        {% endfor %}
+      </div>
+      {% with final=curve|last %}
+        <div class="row row--between mt-1">
+          <span class="tiny subtle">Today: {{ curve.0.known }} words ({{ curve.0.percent }}%)</span>
+          <span class="tiny subtle">Day {{ final.day }}: {{ final.known }} words ({{ final.percent }}%)</span>
+        </div>
+      {% endwith %}
+    {% else %}
+      <div class="empty" style="padding:28px 12px;">
+        <span class="empty__icon">📈</span>
+        <p class="empty__title">No data yet</p>
+        <p class="small">Review some words and the forecast appears here.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  {# ---- Exam date form ---- #}
+  <section class="card" style="align-self:start;">
+    <div class="card__head"><h2 class="card__title">Set your exam date</h2></div>
+    <form method="post" action="{% url 'vocabulary:set_exam_date' %}">
+      {% csrf_token %}
+      <div class="field">
+        <label class="label" for="exam_name">Which exam?</label>
+        <select class="select" id="exam_name" name="exam_name">
+          <option value="IELTS" {% if profile.exam_name == 'IELTS' %}selected{% endif %}>IELTS</option>
+          <option value="GRE" {% if profile.exam_name == 'GRE' %}selected{% endif %}>GRE</option>
+          <option value="SAT" {% if profile.exam_name == 'SAT' %}selected{% endif %}>SAT</option>
+          <option value="Admission test" {% if profile.exam_name == 'Admission test' %}selected{% endif %}>University admission</option>
+          <option value="Other" {% if profile.exam_name == 'Other' %}selected{% endif %}>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="label" for="exam_date">Date</label>
+        <input class="input" type="date" id="exam_date" name="exam_date"
+               value="{{ profile.exam_date|date:'Y-m-d' }}">
+        <p class="help">Leave blank to clear the countdown.</p>
+      </div>
+      <button class="btn btn--primary" type="submit">Save</button>
+    </form>
+
+    <hr class="divider">
+
+    <form method="post" action="{% url 'vocabulary:set_interests' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{% url 'vocabulary:forecast' %}">
+      <div class="field">
+        <label class="label" for="interests">Your interests or field</label>
+        <input class="input" id="interests" name="interests" maxlength="300"
+               value="{{ profile.interests }}"
+               placeholder="e.g. cardiology, football tactics, macroeconomics">
+        <p class="help">
+          Used to write example sentences set in your own world — the brain hooks new words
+          onto things it already cares about.
+        </p>
+      </div>
+      <button class="btn btn--ghost btn--sm" type="submit">Save interests</button>
+    </form>
+  </section>
+</div>
+
+{# ---- At-risk words ---- #}
+<section class="card">
+  <div class="card__head">
+    <h2 class="card__title">Slipping away — likely forgotten within two weeks</h2>
+    {% if at_risk %}
+      <a class="btn btn--primary btn--sm" href="{% url 'vocabulary:rush_play' %}?scope=due">⚡ Drill now</a>
+    {% endif %}
+  </div>
+  {% if at_risk %}
+    <p class="small muted mb-2">
+      Projected recall on these is already below 80%. Reviewing one now costs seconds;
+      relearning it from scratch later costs far more.
+    </p>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Word</th><th>Meaning</th><th>Recall in 14 days</th><th>Interval</th></tr></thead>
+        <tbody>
+          {% for item in at_risk %}
+            <tr>
+              <td><a class="strong" href="{% url 'vocabulary:word_detail' item.srs.word.id %}">{{ item.srs.word.english }}</a></td>
+              <td class="bn">{{ item.srs.word.bengali_meaning|truncatechars:38 }}</td>
+              <td>
+                <span class="badge badge--{% if item.retention < 40 %}danger{% else %}warn{% endif %}">{{ item.retention }}%</span>
+              </td>
+              <td class="tiny subtle">{{ item.srs.interval_days }}d</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty" style="padding:28px 12px;">
+      <span class="empty__icon">🛡️</span>
+      <p class="empty__title">Nothing is slipping</p>
+      <p class="small">Every tracked word is projected above 80% recall two weeks out.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}{{ profile.name }} — VocabPractice{% endblock %}
+
+{% block extra_head %}
+<style>
+  .profile-head {
+    display: flex; gap: 20px; align-items: center; flex-wrap: wrap;
+    padding: 22px; border-radius: var(--r-lg);
+    background: var(--surface); border: 1px solid var(--border);
+  }
+  .profile-avatar {
+    display: grid; place-items: center;
+    width: 84px; height: 84px; flex: 0 0 84px;
+    font-size: 2.6rem; line-height: 1;
+    border-radius: 50%;
+    background: var(--brand-wash); border: 1px solid var(--border);
+  }
+  .profile-head__body { flex: 1 1 260px; min-width: 0; }
+  .profile-bio { max-width: 60ch; }
+  .meta-list { display: grid; gap: 10px; }
+  .meta-list__row { display: flex; gap: 14px; justify-content: space-between; align-items: baseline; }
+  .meta-list__row + .meta-list__row { border-top: 1px solid var(--border); padding-top: 10px; }
+  .meta-list__value { text-align: right; max-width: 60%; overflow-wrap: anywhere; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Your account</p>
+    <h1>Profile</h1>
+    <p class="page-head__lede">Who you are on VocabPractice, and what the app has learned about your study habits.</p>
+  </div>
+  <a class="btn btn--primary" href="{% url 'accounts:profile_edit' %}">Edit profile</a>
+</div>
+
+<section class="profile-head mb-3">
+  <div class="profile-avatar" aria-hidden="true">{{ profile.avatar_emoji }}</div>
+  <div class="profile-head__body">
+    <h2 style="margin:0;">{{ profile.name }}</h2>
+    <p class="small muted">@{{ user.username }}{% if user.get_full_name %} · {{ user.get_full_name }}{% endif %}</p>
+    {% if profile.bio %}
+      <p class="mt-2 profile-bio">{{ profile.bio }}</p>
+    {% else %}
+      <p class="mt-2 small subtle">No bio yet — <a href="{% url 'accounts:profile_edit' %}">add one</a>.</p>
+    {% endif %}
+    <div class="chips mt-2">
+      <span class="chip">Level {{ level.level }}</span>
+      <span class="chip">{{ profile.xp }} XP</span>
+      {% if streak %}<span class="chip">🔥 {{ streak }} day streak</span>{% endif %}
+      {% if profile.exam_name %}<span class="chip">🎓 {{ profile.exam_name }}</span>{% endif %}
+    </div>
+  </div>
+</section>
+
+<div class="grid grid--4 mb-3">
+  <div class="stat stat--mastered">
+    <p class="stat__label">Mastered</p>
+    <p class="stat__value">{{ stats.mastered }}</p>
+    <p class="stat__meta">of {{ stats.total_words }} words</p>
+  </div>
+  <div class="stat stat--learning">
+    <p class="stat__label">Learning</p>
+    <p class="stat__value">{{ stats.learning }}</p>
+    <p class="stat__meta">{{ stats.review }} doing well</p>
+  </div>
+  <div class="stat stat--review">
+    <p class="stat__label">Reviews</p>
+    <p class="stat__value">{{ stats.reviews }}</p>
+    <p class="stat__meta">{{ stats.accuracy }}% accuracy</p>
+  </div>
+  <div class="stat stat--streak">
+    <p class="stat__label">Streak</p>
+    <p class="stat__value">{{ streak }}</p>
+    <p class="stat__meta">days in a row</p>
+  </div>
+</div>
+
+<div class="grid grid--2 mb-3">
+  <section class="panel-hero">
+    <p class="panel-hero__label">Level {{ level.level }}</p>
+    <p style="font-family:var(--font-display);font-size:2.4rem;font-weight:750;line-height:1.05;margin-top:4px;">
+      {{ profile.xp }} XP
+    </p>
+    <div class="progress mt-2" style="background:rgba(255,255,255,.25);">
+      <div class="progress__bar" style="width:{{ level.percent }}%;background:#fff;"></div>
+    </div>
+    <p class="small mt-1" style="opacity:.88;">
+      {{ level.into }} / {{ level.needed }} XP toward level {{ level.level|add:1 }}
+    </p>
+  </section>
+
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">Goal today</h2></div>
+    <div class="row row--between mb-2">
+      <div>
+        <p style="font-family:var(--font-display);font-size:1.9rem;font-weight:700;line-height:1;">
+          {{ goal.done }} <span class="muted" style="font-size:1rem;">/ {{ goal.goal }}</span>
+        </p>
+        <p class="small muted">{% if goal.met %}Complete for today ✓{% else %}{{ goal.remaining }} to go{% endif %}</p>
+      </div>
+      <span class="badge badge--{% if goal.met %}success{% else %}brand{% endif %}">{{ goal.percent }}%</span>
+    </div>
+    <div class="progress mb-3">
+      <div class="progress__bar {% if goal.met %}progress__bar--success{% endif %}" style="width:{{ goal.percent }}%;"></div>
+    </div>
+    <a class="btn btn--ghost btn--sm" href="{% url 'vocabulary:achievements' %}">Trophy case →</a>
+  </section>
+</div>
+
+<div class="grid grid--2">
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">Account</h2></div>
+    <div class="meta-list">
+      <div class="meta-list__row">
+        <span class="small muted">Username</span>
+        <span class="meta-list__value strong">{{ user.username }}</span>
+      </div>
+      <div class="meta-list__row">
+        <span class="small muted">Email</span>
+        <span class="meta-list__value">{{ user.email|default:"—" }}</span>
+      </div>
+      <div class="meta-list__row">
+        <span class="small muted">Native language</span>
+        <span class="meta-list__value">{{ profile.native_language|default:"—" }}</span>
+      </div>
+      <div class="meta-list__row">
+        <span class="small muted">Interests</span>
+        <span class="meta-list__value">{{ profile.interests|default:"—" }}</span>
+      </div>
+      <div class="meta-list__row">
+        <span class="small muted">Target exam</span>
+        <span class="meta-list__value">
+          {% if profile.exam_date %}{{ profile.exam_name|default:"Exam" }} · {{ profile.exam_date|date:'j M Y' }}{% else %}—{% endif %}
+        </span>
+      </div>
+      <div class="meta-list__row">
+        <span class="small muted">Member since</span>
+        <span class="meta-list__value">{{ user.date_joined|date:'j M Y' }} ({{ days_here }} days)</span>
+      </div>
+    </div>
+    <div class="row mt-3" style="gap:8px;flex-wrap:wrap;">
+      <a class="btn btn--ghost btn--sm" href="{% url 'accounts:password_change' %}">Change password</a>
+      <a class="btn btn--ghost btn--sm" href="{% url 'vocabulary:export_words' %}">Export my words</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">Your contributions</h2></div>
+    <div class="meta-list">
+      <div class="meta-list__row">
+        <span class="small muted">Bookmarked words</span>
+        <span class="meta-list__value strong">{{ bookmarks }}</span>
+      </div>
+      <div class="meta-list__row">
+        <span class="small muted">Custom decks</span>
+        <span class="meta-list__value strong">{{ decks }}</span>
+      </div>
+      <div class="meta-list__row">
+        <span class="small muted">Memory hooks written</span>
+        <span class="meta-list__value strong">{{ mnemonics }}</span>
+      </div>
+      <div class="meta-list__row">
+        <span class="small muted">Feature requests</span>
+        <span class="meta-list__value strong">{{ requests }}</span>
+      </div>
+      <div class="meta-list__row">
+        <span class="small muted">Feedback sent</span>
+        <span class="meta-list__value strong">{{ feedback_count }}</span>
+      </div>
+    </div>
+    <div class="row mt-3" style="gap:8px;flex-wrap:wrap;">
+      <a class="btn btn--ghost btn--sm" href="{% url 'feedback:feature_list' %}">Idea board</a>
+      <a class="btn btn--ghost btn--sm" href="{% url 'feedback:feedback_home' %}">Send feedback</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

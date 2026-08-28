@@ -30,6 +30,14 @@ class SRSStatus(models.TextChoices):
     MASTERED = "mastered", "Mastered"
 
 
+class LearnStage(models.TextChoices):
+    """Quizlet-style Learn Mode ladder: recognise it, then produce it."""
+
+    RECOGNISE = "recognise", "Multiple choice"
+    PRODUCE = "produce", "Type the answer"
+    DONE = "done", "Learned"
+
+
 class WordPack(models.Model):
     title = models.CharField(max_length=120)
     slug = models.SlugField(unique=True)
@@ -118,9 +126,13 @@ class UserWordSRS(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="word_srs")
     word = models.ForeignKey(Word, on_delete=models.CASCADE, related_name="srs_records")
     status = models.CharField(max_length=20, choices=SRSStatus.choices, default=SRSStatus.NEW)
+    learn_stage = models.CharField(
+        max_length=20, choices=LearnStage.choices, default=LearnStage.RECOGNISE
+    )
     ease_factor = models.FloatField(default=2.5)
     interval_index = models.PositiveSmallIntegerField(default=0)
     interval_days = models.PositiveSmallIntegerField(default=1)
+    lapses = models.PositiveIntegerField(default=0)
     repetitions = models.PositiveIntegerField(default=0)
     correct_streak = models.PositiveIntegerField(default=0)
     incorrect_streak = models.PositiveIntegerField(default=0)
@@ -146,6 +158,242 @@ class UserWordSRS(models.Model):
         if self.total_reviews == 0:
             return 0
         return round(100 * self.total_correct / self.total_reviews, 1)
+
+
+class Mnemonic(models.Model):
+    """A Memrise-style 'mem' — a memory hook someone invented for a word.
+
+    Kept public by default so a good hook helps everyone, with an upvote
+    count so the best ones float to the top of the word page.
+    """
+
+    word = models.ForeignKey(Word, on_delete=models.CASCADE, related_name="mnemonics")
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="mnemonics"
+    )
+    text = models.TextField(max_length=400)
+    is_public = models.BooleanField(default=True)
+    votes = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-votes", "-created_at"]
+        indexes = [models.Index(fields=["word", "-votes"])]
+
+    def __str__(self):
+        return f"{self.word.english}: {self.text[:40]}"
+
+
+class MnemonicVote(models.Model):
+    """One upvote per person per mem, so the counter can't be farmed."""
+
+    mnemonic = models.ForeignKey(Mnemonic, on_delete=models.CASCADE, related_name="vote_records")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = [("mnemonic", "user")]
+
+
+class CustomDeck(models.Model):
+    """An Anki-style personal deck of self-authored cards."""
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="decks"
+    )
+    title = models.CharField(max_length=120)
+    description = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.owner} — {self.title}"
+
+    @property
+    def card_count(self):
+        return self.cards.count()
+
+
+class CustomCard(models.Model):
+    deck = models.ForeignKey(CustomDeck, on_delete=models.CASCADE, related_name="cards")
+    front = models.CharField(max_length=200)
+    back = models.TextField(max_length=600)
+    hint = models.CharField(max_length=200, blank=True)
+    # Cards carry their own lightweight SRS state, mirroring UserWordSRS.
+    ease_factor = models.FloatField(default=2.5)
+    interval_days = models.PositiveSmallIntegerField(default=1)
+    repetitions = models.PositiveIntegerField(default=0)
+    lapses = models.PositiveIntegerField(default=0)
+    next_review_at = models.DateTimeField(default=timezone.now)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["id"]
+
+    def __str__(self):
+        return self.front
+
+
+class Achievement(models.Model):
+    """A Duolingo-style badge. Rows are seeded, never user-created."""
+
+    code = models.SlugField(unique=True)
+    title = models.CharField(max_length=80)
+    description = models.CharField(max_length=200)
+    icon = models.CharField(max_length=8, default="🏅")
+    tier = models.CharField(max_length=20, default="bronze")
+    # Which counter to test, and the value that unlocks the badge.
+    metric = models.CharField(max_length=30)
+    threshold = models.PositiveIntegerField()
+    order = models.PositiveSmallIntegerField(default=1)
+
+    class Meta:
+        ordering = ["order", "threshold"]
+
+    def __str__(self):
+        return self.title
+
+
+class UserAchievement(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="achievements"
+    )
+    achievement = models.ForeignKey(Achievement, on_delete=models.CASCADE)
+    earned_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = [("user", "achievement")]
+        ordering = ["-earned_at"]
+
+
+class UserProfile(models.Model):
+    """XP, level, goal state and public identity — the layer over the SRS."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profile"
+    )
+    # Identity lives here rather than on User so a blank display name can fall
+    # back to the username without touching auth.
+    display_name = models.CharField(max_length=50, blank=True)
+    avatar_emoji = models.CharField(max_length=8, default="🦉")
+    bio = models.CharField(max_length=400, blank=True)
+    native_language = models.CharField(max_length=40, blank=True)
+    xp = models.PositiveIntegerField(default=0)
+    daily_goal = models.PositiveSmallIntegerField(default=20)
+    streak_freezes = models.PositiveSmallIntegerField(default=2)
+    last_goal_met_on = models.DateField(null=True, blank=True)
+    total_rush_best = models.PositiveIntegerField(default=0)
+    # Free text — feeds the personalised example generator.
+    interests = models.CharField(
+        max_length=300,
+        blank=True,
+        help_text="Comma-separated interests or profession, e.g. 'cardiology, football, macroeconomics'",
+    )
+    exam_date = models.DateField(
+        null=True, blank=True, help_text="Target exam date, for the readiness forecast"
+    )
+    exam_name = models.CharField(max_length=40, blank=True)
+
+    def __str__(self):
+        return f"{self.user} — {self.xp} XP"
+
+    @property
+    def name(self) -> str:
+        return self.display_name or self.user.get_username()
+
+    # Levels widen as you climb: 100 XP for L2, then progressively more.
+    @property
+    def level(self) -> int:
+        level, needed = 1, 100
+        remaining = self.xp
+        while remaining >= needed:
+            remaining -= needed
+            level += 1
+            needed = int(needed * 1.35)
+        return level
+
+    @property
+    def level_progress(self) -> dict:
+        level, needed = 1, 100
+        remaining = self.xp
+        while remaining >= needed:
+            remaining -= needed
+            level += 1
+            needed = int(needed * 1.35)
+        return {
+            "level": level,
+            "into": remaining,
+            "needed": needed,
+            "percent": round(100 * remaining / needed) if needed else 0,
+        }
+
+
+class GeneratedExample(models.Model):
+    """Cache of Claude-written, interest-tailored example sentences.
+
+    Keyed by (word, interests) so two learners with the same stated interests
+    share the cached generation instead of each paying for a call.
+    """
+
+    word = models.ForeignKey(Word, on_delete=models.CASCADE, related_name="generated_examples")
+    interests_key = models.CharField(max_length=120, db_index=True)
+    sentences = models.JSONField(default=list)
+    hook = models.TextField(blank=True)
+    source = models.CharField(max_length=20, default="claude")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = [("word", "interests_key")]
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.word.english} for {self.interests_key}"
+
+
+class DebateSession(models.Model):
+    """One run of the AI debate arena."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="debates"
+    )
+    topic = models.CharField(max_length=250)
+    stance = models.CharField(max_length=250)
+    target_words = models.ManyToManyField(Word, related_name="debates")
+    transcript = models.JSONField(default=list)
+    turns = models.PositiveSmallIntegerField(default=0)
+    words_landed = models.PositiveSmallIntegerField(default=0)
+    best_score = models.PositiveSmallIntegerField(default=0)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.user} — {self.topic[:40]}"
+
+
+class ReadingSession(models.Model):
+    """A passage run through the ambient vocabulary replacer."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="readings"
+    )
+    title = models.CharField(max_length=200, blank=True)
+    source_text = models.TextField()
+    swap_rate = models.FloatField(default=0.05)
+    swapped_words = models.ManyToManyField(Word, related_name="reading_sessions", blank=True)
+    word_count = models.PositiveIntegerField(default=0)
+    swap_count = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.title or f"Reading {self.pk}"
 
 
 class StudyDay(models.Model):

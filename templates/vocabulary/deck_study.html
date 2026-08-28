@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Study {{ deck.title }} — VocabPractice{% endblock %}
+
+{% block content %}
+<div class="quiz-shell" id="study">
+  <a class="small muted" href="{% url 'vocabulary:deck_detail' deck.id %}">← {{ deck.title }}</a>
+
+  <div id="study-game" class="mt-2">
+    <div class="row row--between mb-1">
+      <span class="small muted"><span id="study-position">1</span> of {{ total }}</span>
+      <span class="tiny subtle">Grade yourself honestly — the schedule depends on it</span>
+    </div>
+    <div class="progress mb-3"><div class="progress__bar" id="study-progress" style="width:0%;"></div></div>
+
+    <div class="flashcard" id="study-card" role="button" tabindex="0">
+      <span class="flashcard__hint">Tap to reveal · <kbd>space</kbd></span>
+      <h2 class="flashcard__word" id="study-front" style="font-size:clamp(1.5rem,4vw,2.2rem);">—</h2>
+      <p class="small subtle" id="study-hint"></p>
+      <div id="study-back" hidden>
+        <hr class="divider">
+        <p id="study-answer" style="font-size:1.1rem;"></p>
+      </div>
+    </div>
+
+    <form class="rating mt-2" id="study-rating" hidden>
+      <button class="rating__btn" type="button" data-rating="again">Again <kbd>1</kbd></button>
+      <button class="rating__btn" type="button" data-rating="hard">Hard <kbd>2</kbd></button>
+      <button class="rating__btn" type="button" data-rating="good">Good <kbd>3</kbd></button>
+      <button class="rating__btn" type="button" data-rating="easy">Easy <kbd>4</kbd></button>
+    </form>
+  </div>
+
+  <div id="study-result" hidden>
+    <div class="card mt-2" style="text-align:center;">
+      <p class="empty__icon">✓</p>
+      <p class="empty__title">Deck finished</p>
+      <p class="small muted">Every card in this session has been rescheduled.</p>
+      <div class="row mt-2" style="justify-content:center;">
+        <a class="btn btn--primary" href="{% url 'vocabulary:deck_detail' deck.id %}">Back to deck</a>
+        <a class="btn btn--ghost" href="{% url 'vocabulary:dashboard' %}">Dashboard</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="study-data" type="application/json">{{ cards_json|safe }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  "use strict";
+
+  var cards = JSON.parse(document.getElementById("study-data").textContent);
+  var els = {
+    game: document.getElementById("study-game"),
+    result: document.getElementById("study-result"),
+    card: document.getElementById("study-card"),
+    front: document.getElementById("study-front"),
+    hint: document.getElementById("study-hint"),
+    back: document.getElementById("study-back"),
+    answer: document.getElementById("study-answer"),
+    rating: document.getElementById("study-rating"),
+    position: document.getElementById("study-position"),
+    progress: document.getElementById("study-progress"),
+  };
+
+  if (!cards.length) {
+    els.game.innerHTML =
+      '<div class="card"><div class="empty"><span class="empty__icon">📇</span>' +
+      '<p class="empty__title">This deck has no cards</p></div></div>';
+    return;
+  }
+
+  var index = 0;
+  var revealed = false;
+
+  function render() {
+    if (index >= cards.length) {
+      els.game.hidden = true;
+      els.result.hidden = false;
+      return;
+    }
+    revealed = false;
+    var card = cards[index];
+    els.position.textContent = index + 1;
+    els.progress.style.width = (100 * index / cards.length) + "%";
+    els.front.textContent = card.front;
+    els.hint.textContent = card.hint || "";
+    els.answer.textContent = card.back;
+    els.back.hidden = true;
+    els.rating.hidden = true;
+  }
+
+  function reveal() {
+    if (revealed) return;
+    revealed = true;
+    els.back.hidden = false;
+    els.rating.hidden = false;
+  }
+
+  els.card.addEventListener("click", reveal);
+
+  els.rating.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-rating]");
+    if (!button || !revealed) return;
+
+    var card = cards[index];
+    var body = new FormData();
+    body.append("rating", button.dataset.rating);
+    body.append("csrfmiddlewaretoken", getCookie("csrftoken"));
+
+    fetch("/cards/" + card.id + "/rate/", { method: "POST", body: body }).catch(function () {});
+
+    index += 1;
+    render();
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
+    var palette = document.getElementById("palette");
+    if (palette && !palette.hidden) return;
+
+    if (event.key === " ") {
+      event.preventDefault();
+      reveal();
+      return;
+    }
+    var ratings = { "1": "again", "2": "hard", "3": "good", "4": "easy" };
+    var rating = ratings[event.key];
+    if (rating && revealed) {
+      event.preventDefault();
+      els.rating.querySelector('[data-rating="' + rating + '"]').click();
+    }
+  });
+
+  function getCookie(name) {
+    var match = document.cookie.match("(^|;)\\s*" + name + "\\s*=\\s*([^;]+)");
+    return match ? decodeURIComponent(match.pop()) : "";
+  }
+
+  render();
+})();
+</script>
+{% endblock %}

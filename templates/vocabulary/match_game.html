@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block title %}Match — VocabPractice{% endblock %}
+
+{% block extra_head %}
+<style>
+  .match-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .match-tile {
+    display: grid;
+    place-items: center;
+    min-height: 84px;
+    padding: 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: transform .12s, box-shadow .14s, background .14s, border-color .14s, opacity .3s;
+  }
+  .match-tile:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .match-tile--picked { border-color: var(--brand-500); background: var(--brand-50); color: var(--brand-700); }
+  .match-tile--hit { border-color: var(--success-solid); background: var(--success-bg); color: var(--success-fg); }
+  .match-tile--miss { border-color: var(--danger-solid); background: var(--danger-bg); color: var(--danger-fg); }
+  .match-tile--gone { opacity: 0; pointer-events: none; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .match-tile--picked { background: rgba(99,102,241,.16); color: var(--brand-300); }
+  }
+  :root[data-theme="dark"] .match-tile--picked { background: rgba(99,102,241,.16); color: var(--brand-300); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="quiz-shell" id="match" data-finish-url="{% url 'vocabulary:session_finish' %}">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Timed game</p>
+      <h1>🧩 Match</h1>
+      <p class="page-head__lede">
+        Pair each word with its Bengali meaning as fast as you can. Wrong pairs add a
+        three-second penalty, so accuracy still beats frantic tapping.
+      </p>
+    </div>
+    <div class="rush-hud__cell" style="text-align:right;">
+      <span class="rush-hud__label">Elapsed</span>
+      <span class="rush-hud__value" id="match-clock">0.0s</span>
+    </div>
+  </div>
+
+  <div class="card" id="match-board">
+    <div class="match-grid" id="match-grid"></div>
+  </div>
+
+  <div id="match-result" hidden>
+    <div class="card mt-3" style="text-align:center;">
+      <p class="eyebrow">Cleared</p>
+      <p id="match-time" style="font-family:var(--font-display);font-size:3rem;font-weight:750;line-height:1;">0.0s</p>
+      <p class="muted"><span id="match-misses">0</span> mismatches</p>
+      <div class="row row--wrap mt-2" style="justify-content:center;" id="match-badges"></div>
+      <div class="row mt-3" style="justify-content:center;">
+        <a class="btn btn--primary" href="?scope={{ scope }}">Play again</a>
+        <a class="btn btn--ghost" href="{% url 'vocabulary:dashboard' %}">Dashboard</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="match-data" type="application/json">{{ pairs_json|safe }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  "use strict";
+
+  var pairs = JSON.parse(document.getElementById("match-data").textContent);
+  var root = document.getElementById("match");
+  var grid = document.getElementById("match-grid");
+  var clock = document.getElementById("match-clock");
+
+  if (pairs.length < 2) {
+    grid.innerHTML = '<p class="muted">Not enough words in this pool to play.</p>';
+    return;
+  }
+
+  var tiles = [];
+  pairs.forEach(function (pair) {
+    tiles.push({ id: pair.id, text: pair.english, kind: "en" });
+    tiles.push({ id: pair.id, text: pair.bengali, kind: "bn" });
+  });
+  shuffle(tiles);
+
+  var picked = null;
+  var cleared = 0;
+  var misses = 0;
+  var wrongIds = {};
+  var startedAt = Date.now();
+  var busy = false;
+
+  var ticker = setInterval(function () {
+    clock.textContent = ((Date.now() - startedAt) / 1000).toFixed(1) + "s";
+  }, 100);
+
+  tiles.forEach(function (tile) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "match-tile" + (tile.kind === "bn" ? " bn" : "");
+    button.textContent = tile.text;
+    button.dataset.id = tile.id;
+    button.addEventListener("click", function () {
+      pick(button, tile);
+    });
+    tile.node = button;
+    grid.appendChild(button);
+  });
+
+  function pick(button, tile) {
+    if (busy || button.classList.contains("match-tile--gone")) return;
+
+    if (!picked) {
+      picked = { button: button, tile: tile };
+      button.classList.add("match-tile--picked");
+      return;
+    }
+
+    if (picked.button === button) {
+      button.classList.remove("match-tile--picked");
+      picked = null;
+      return;
+    }
+
+    var isPair = picked.tile.id === tile.id && picked.tile.kind !== tile.kind;
+    busy = true;
+
+    if (isPair) {
+      [picked.button, button].forEach(function (node) {
+        node.classList.remove("match-tile--picked");
+        node.classList.add("match-tile--hit");
+        setTimeout(function () {
+          node.classList.add("match-tile--gone");
+        }, 260);
+      });
+      cleared += 1;
+      picked = null;
+      busy = false;
+      if (cleared === pairs.length) finish();
+    } else {
+      misses += 1;
+      wrongIds[picked.tile.id] = true;
+      wrongIds[tile.id] = true;
+      startedAt -= 3000; // three-second penalty
+      var a = picked.button;
+      a.classList.remove("match-tile--picked");
+      a.classList.add("match-tile--miss");
+      button.classList.add("match-tile--miss");
+      setTimeout(function () {
+        a.classList.remove("match-tile--miss");
+        button.classList.remove("match-tile--miss");
+        picked = null;
+        busy = false;
+      }, 420);
+    }
+  }
+
+  function finish() {
+    clearInterval(ticker);
+    var seconds = ((Date.now() - startedAt) / 1000).toFixed(1);
+    document.getElementById("match-board").hidden = true;
+    document.getElementById("match-result").hidden = false;
+    document.getElementById("match-time").textContent = seconds + "s";
+    document.getElementById("match-misses").textContent = misses;
+
+    var answers = pairs.map(function (pair) {
+      return { id: pair.id, correct: !wrongIds[pair.id] };
+    });
+
+    fetch(root.dataset.finishUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": getCookie("csrftoken") },
+      body: JSON.stringify({ answers: answers }),
+    })
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (data) {
+        if (!data) return;
+        var chips = ['<span class="badge badge--brand">+' + data.xp_earned + " XP</span>"];
+        if (data.goal_hit) chips.push('<span class="badge badge--success">🎯 Daily goal met</span>');
+        (data.badges || []).forEach(function (badge) {
+          chips.push('<span class="badge badge--success">' + badge.icon + " " + badge.title + "</span>");
+        });
+        document.getElementById("match-badges").innerHTML = chips.join("");
+      })
+      .catch(function () {});
+  }
+
+  function shuffle(list) {
+    for (var i = list.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var swap = list[i];
+      list[i] = list[j];
+      list[j] = swap;
+    }
+  }
+
+  function getCookie(name) {
+    var match = document.cookie.match("(^|;)\\s*" + name + "\\s*=\\s*([^;]+)");
+    return match ? decodeURIComponent(match.pop()) : "";
+  }
+})();
+</script>
+{% endblock %}

@@ -1,22 +1,69 @@
-<div class="p-6 bg-white dark:bg-gray-800 rounded-xl shadow-lg">
-  <h2 class="text-2xl font-bold mb-2">Quiz Complete!</h2>
-  <p class="text-lg mb-1">Score: <strong>{{ session.score_percent }}%</strong> ({{ session.correct_answers }}/{{ session.total_questions }})</p>
-  <p class="mb-4">
-    {% if session.passed %}
-      <span class="text-green-600 font-semibold">✓ Passed! (Need {{ session.pack.unlock_threshold }}%)</span>
-    {% else %}
-      <span class="text-red-600 font-semibold">✗ Not passed yet. Keep practicing!</span>
-    {% endif %}
-  </p>
+<div class="card" style="text-align:center;">
+  <p class="eyebrow">{{ session.pack.title }}</p>
 
-  {% if unlock_result.unlocked_next_pack %}
-    <div class="p-4 bg-green-50 dark:bg-green-900 rounded-lg mb-4">
-      🎉 Next pack unlocked!
-      {% if unlock_result.next_pack_slug %}
-        <a href="{% url 'vocabulary:pack_detail' unlock_result.next_pack_slug %}" class="text-blue-600 block mt-2">Go to next pack →</a>
-      {% endif %}
+  <div class="ring" style="margin:12px auto;">
+    <svg width="140" height="140" viewBox="0 0 140 140" aria-hidden="true">
+      <defs>
+        <linearGradient id="ringGradient" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#6d63f0"/>
+          <stop offset="100%" stop-color="#c840e8"/>
+        </linearGradient>
+      </defs>
+      <circle class="ring__track" cx="70" cy="70" r="60" fill="none" stroke-width="12"/>
+      <circle class="ring__fill" cx="70" cy="70" r="60" fill="none" stroke-width="12"
+              stroke-dasharray="377"
+              style="stroke-dashoffset: calc(377px - 377px * {{ session.score_percent }} / 100);"/>
+    </svg>
+    <div class="ring__label">
+      <span class="ring__value">{{ session.score_percent }}%</span>
+      <span class="ring__unit">{{ session.correct_answers }}/{{ session.total_questions }}</span>
     </div>
+  </div>
+
+  {% if session.passed %}
+    <h2>Passed 🎉</h2>
+    {# A pass is the one moment in the app worth celebrating outright. #}
+    <script>window.vpConfetti && window.vpConfetti();</script>
+    <p class="muted mt-1">
+      You cleared the {{ session.pack.unlock_threshold }}% threshold.
+      {% if unlock_result.unlocked_next_pack %}The next pack is now unlocked.{% endif %}
+    </p>
+  {% else %}
+    <h2>Not quite</h2>
+    <p class="muted mt-1">
+      You need {{ session.pack.unlock_threshold }}% to unlock the next pack.
+      Your best on this pack is {{ unlock_result.best_score }}%.
+    </p>
   {% endif %}
 
-  <a href="{% url 'vocabulary:pack_detail' session.pack.slug %}" class="text-blue-600">Back to pack</a>
+  {% if unanswered %}
+    <p class="small subtle mt-1">{{ unanswered }} question{{ unanswered|pluralize }} left unanswered.</p>
+  {% endif %}
+
+  <div class="row row--wrap mt-3" style="justify-content:center;">
+    {% if unlock_result.unlocked_next_pack and unlock_result.next_pack_slug %}
+      <a class="btn btn--primary" href="{% url 'vocabulary:pack_detail' unlock_result.next_pack_slug %}">Next pack →</a>
+    {% else %}
+      <a class="btn btn--primary" href="{% url 'quizzes:start' session.pack.slug %}?type={{ session.quiz_type }}">Try again</a>
+    {% endif %}
+    <a class="btn btn--ghost" href="{% url 'vocabulary:pack_detail' session.pack.slug %}">Review the words</a>
+    <a class="btn btn--quiet" href="{% url 'vocabulary:dashboard' %}">Dashboard</a>
+  </div>
 </div>
+
+{% if missed %}
+  <section class="card mt-3">
+    <div class="card__head"><h2 class="card__title">Worth another look</h2></div>
+    <div class="stack" style="gap:9px;">
+      {% for question in missed %}
+        <div class="row row--between" style="padding-bottom:8px;border-bottom:1px solid var(--border);">
+          <div style="min-width:0;">
+            <a class="strong" href="{% url 'vocabulary:word_detail' question.word.id %}">{{ question.word.english }}</a>
+            <div class="tiny subtle bn">{{ question.word.bengali_meaning|truncatechars:48 }}</div>
+          </div>
+          <button type="button" class="btn btn--icon" data-speak="{{ question.word.english }}" aria-label="Pronounce">🔊</button>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}

@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% block title %}Confusable Pairs — VocabPractice{% endblock %}
+
+{% block extra_head %}
+<style>
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    align-items: stretch;
+    padding: 15px 17px;
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .pair__side { display: grid; gap: 4px; align-content: start; }
+  .pair__word { font-family: var(--font-display); font-weight: 650; font-size: 1.02rem; }
+  .pair__vs {
+    display: grid;
+    place-items: center;
+    padding: 0 6px;
+    border-left: 1px dashed var(--border-strong);
+    border-right: 1px dashed var(--border-strong);
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--text-subtle);
+  }
+  @media (max-width: 620px) {
+    .pair { grid-template-columns: 1fr; }
+    .pair__vs { border: 0; border-top: 1px dashed var(--border-strong); padding: 6px 0 0; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Trap words</p>
+    <h1>⚠️ Confusable pairs</h1>
+    <p class="page-head__lede">
+      <em>Ingenious</em> or <em>ingenuous</em>? <em>Prescribe</em> or <em>proscribe</em>?
+      Ordinary flashcards actively hide this problem, because you never see the two words
+      together. These pairs are found automatically — near-identical spellings whose meanings
+      are not synonyms — and drilled head to head.
+    </p>
+  </div>
+  <span class="badge badge--brand">{{ pairs|length }} pairs found</span>
+</div>
+
+{# ---- Drill ---- #}
+<section class="card mb-3" id="drill" data-finish-url="{% url 'vocabulary:session_finish' %}">
+  <div class="card__head">
+    <h2 class="card__title">Head-to-head drill</h2>
+    <span class="badge" id="drill-progress">1 / 0</span>
+  </div>
+
+  <div id="drill-game">
+    <p class="tiny subtle mb-1">Which word means this?</p>
+    <p class="quiz-prompt" id="drill-prompt">—</p>
+    <p class="small bn muted mt-1" id="drill-bengali"></p>
+    <div class="grid grid--2 mt-3" style="gap:10px;" id="drill-options"></div>
+    <div id="drill-feedback" class="mt-3" hidden></div>
+  </div>
+
+  <div id="drill-result" hidden style="text-align:center;">
+    <p style="font-family:var(--font-display);font-size:2.4rem;font-weight:750;line-height:1;" id="drill-score">0%</p>
+    <p class="muted">on the trap words</p>
+    <div class="row row--wrap mt-2" style="justify-content:center;" id="drill-badges"></div>
+    <button class="btn btn--primary mt-2" type="button" onclick="location.reload()">Another round</button>
+  </div>
+</section>
+
+{# ---- Reference list ---- #}
+<h2 class="mb-2">The full list</h2>
+<div class="stack">
+  {% for pair in pairs %}
+    <article class="pair">
+      <div class="pair__side">
+        <a class="pair__word" href="{% url 'vocabulary:word_detail' pair.left.id %}">{{ pair.left.english }}</a>
+        <p class="small muted">{{ pair.left.english_meaning|default:pair.left.bengali_meaning|truncatechars:90 }}</p>
+        <p class="small bn" style="color:var(--brand-600);">{{ pair.left.bengali_meaning }}</p>
+      </div>
+      <div class="pair__vs">VS</div>
+      <div class="pair__side">
+        <a class="pair__word" href="{% url 'vocabulary:word_detail' pair.right.id %}">{{ pair.right.english }}</a>
+        <p class="small muted">{{ pair.right.english_meaning|default:pair.right.bengali_meaning|truncatechars:90 }}</p>
+        <p class="small bn" style="color:var(--brand-600);">{{ pair.right.bengali_meaning }}</p>
+      </div>
+    </article>
+  {% empty %}
+    <div class="empty">
+      <span class="empty__icon">✨</span>
+      <p class="empty__title">No confusable pairs found</p>
+      <p class="small">Import the exam word bank to populate this page.</p>
+    </div>
+  {% endfor %}
+</div>
+
+<script id="drill-data" type="application/json">{{ quiz_json|safe }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  "use strict";
+
+  var items = JSON.parse(document.getElementById("drill-data").textContent);
+  var root = document.getElementById("drill");
+  var els = {
+    game: document.getElementById("drill-game"),
+    result: document.getElementById("drill-result"),
+    progress: document.getElementById("drill-progress"),
+    prompt: document.getElementById("drill-prompt"),
+    bengali: document.getElementById("drill-bengali"),
+    options: document.getElementById("drill-options"),
+    feedback: document.getElementById("drill-feedback"),
+  };
+
+  if (!items.length) {
+    els.game.innerHTML = '<p class="small muted">Not enough words to build a drill yet.</p>';
+    return;
+  }
+
+  var index = 0, correctCount = 0, locked = false;
+  var answers = [];
+
+  function render() {
+    if (index >= items.length) return finish();
+    locked = false;
+    var item = items[index];
+    els.progress.textContent = (index + 1) + " / " + items.length;
+    els.prompt.textContent = item.prompt;
+    els.bengali.textContent = item.bengali;
+    els.feedback.hidden = true;
+    els.feedback.innerHTML = "";
+    els.options.innerHTML = "";
+
+    item.options.forEach(function (option, position) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "option";
+      button.innerHTML =
+        '<span class="option__key">' + (position + 1) + "</span>" +
+        "<span>" + escapeHtml(option) + "</span>";
+      button.addEventListener("click", function () { grade(option, button); });
+      els.options.appendChild(button);
+    });
+  }
+
+  function grade(chosen, button) {
+    if (locked) return;
+    locked = true;
+    var item = items[index];
+    var isCorrect = chosen === item.answer;
+
+    els.options.querySelectorAll(".option").forEach(function (node) {
+      node.disabled = true;
+      if (node.textContent.trim().slice(1).trim() === item.answer) node.classList.add("option--correct");
+      else if (node === button) node.classList.add("option--wrong");
+    });
+
+    if (isCorrect) correctCount += 1;
+    answers.push({ id: item.id, correct: isCorrect });
+
+    els.feedback.hidden = false;
+    els.feedback.innerHTML =
+      '<div class="verdict verdict--' + (isCorrect ? "right" : "wrong") + '">' +
+      (isCorrect ? "✓ Correct" : "✗ That was “" + escapeHtml(item.other) + "”") +
+      "</div>" +
+      '<p class="example mt-2"><strong>' + escapeHtml(item.other) + "</strong> means: " +
+      escapeHtml(item.other_meaning) + "</p>" +
+      '<button type="button" class="btn btn--primary mt-2" id="drill-next">Continue</button>';
+
+    document.getElementById("drill-next").addEventListener("click", function () {
+      index += 1;
+      render();
+    });
+  }
+
+  function finish() {
+    els.game.hidden = true;
+    els.result.hidden = false;
+    document.getElementById("drill-score").textContent =
+      Math.round((100 * correctCount) / items.length) + "%";
+
+    fetch(root.dataset.finishUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": getCookie("csrftoken") },
+      body: JSON.stringify({ answers: answers }),
+    })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data) return;
+        document.getElementById("drill-badges").innerHTML =
+          '<span class="badge badge--brand">+' + data.xp_earned + " XP</span>";
+      })
+      .catch(function () {});
+  }
+
+  document.addEventListener("keydown", function (event) {
+    if (locked || !els.result.hidden) return;
+    var position = parseInt(event.key, 10);
+    if (position >= 1 && position <= 2) {
+      var option = els.options.querySelectorAll(".option")[position - 1];
+      if (option) { event.preventDefault(); option.click(); }
+    }
+  });
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function getCookie(name) {
+    var match = document.cookie.match("(^|;)\\s*" + name + "\\s*=\\s*([^;]+)");
+    return match ? decodeURIComponent(match.pop()) : "";
+  }
+
+  render();
+})();
+</script>
+{% endblock %}

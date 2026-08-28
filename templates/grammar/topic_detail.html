@@ -1,29 +1,69 @@
 {% extends "base.html" %}
-{% block title %}{{ topic.title }}{% endblock %}
-{% block content %}
-<a href="{% url 'grammar:topic_list' %}" class="text-blue-600">← Back</a>
-<h1 class="text-3xl font-bold mt-2 mb-6">{{ topic.title }}</h1>
+{% block title %}{{ topic.title }} — VocabPractice{% endblock %}
 
-<section class="prose dark:prose-invert max-w-none mb-8 bg-white dark:bg-gray-800 p-6 rounded-xl shadow">
-  {{ lesson_html }}
+{% block content %}
+<a class="small muted" href="{% url 'grammar:topic_list' %}">← All topics</a>
+
+<div class="page-head mt-1">
+  <div>
+    <p class="eyebrow">Grammar</p>
+    <h1>{{ topic.title }}</h1>
+    {% if topic.exam_tags %}
+      <div class="chips mt-1">
+        {% for tag in topic.exam_tags %}<span class="chip">{{ tag }}</span>{% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<section class="card mb-3">
+  <div class="prose">{{ lesson_html }}</div>
 </section>
 
-<h2 class="text-xl font-bold mb-4">Practice Exercises</h2>
-<div class="space-y-4">
-  {% for ex in exercises %}
-    <div class="p-4 bg-white dark:bg-gray-800 rounded-xl shadow">
-      <p class="mb-3">{{ ex.prompt }}</p>
-      <ul class="space-y-1">
-        {% for opt in ex.options %}
-          <li class="text-sm">• {{ opt }}</li>
-        {% endfor %}
-      </ul>
-      <details class="mt-2 text-sm text-gray-500">
-        <summary class="cursor-pointer text-blue-600">Show answer</summary>
-        <p class="mt-1">Answer: {{ ex.correct_answer }}</p>
-        {% if ex.explanation %}<p>{{ ex.explanation }}</p>{% endif %}
-      </details>
-    </div>
-  {% endfor %}
-</div>
+{% if exercises %}
+  <h2 class="mb-2">Practice</h2>
+  <div class="stack">
+    {% for exercise in exercises %}
+      <section class="card" id="exercise-{{ exercise.id }}">
+        <div class="row row--between mb-2">
+          <p class="quiz-prompt" style="font-size:1.02rem;">{{ forloop.counter }}. {{ exercise.prompt }}</p>
+          <span class="badge badge--{% if exercise.difficulty == 'hard' %}danger{% elif exercise.difficulty == 'easy' %}success{% else %}warn{% endif %}">
+            {{ exercise.get_difficulty_display }}
+          </span>
+        </div>
+        <form hx-post="{% url 'grammar:check_exercise' exercise.id %}"
+              hx-target="#exercise-{{ exercise.id }}"
+              hx-swap="outerHTML">
+          {% csrf_token %}
+          {% if exercise.options %}
+            <div class="stack" style="gap:8px;">
+              {% for option in exercise.options %}
+                <button class="option" type="submit" name="answer" value="{{ option }}">
+                  <span class="option__key">{{ forloop.counter }}</span>
+                  <span>{{ option }}</span>
+                </button>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="field">
+              <label class="visually-hidden" for="answer-{{ exercise.id }}">Your answer</label>
+              <input class="input" id="answer-{{ exercise.id }}" name="answer" autocomplete="off"
+                     placeholder="Type your answer…">
+            </div>
+            <button class="btn btn--primary btn--sm" type="submit">Check</button>
+          {% endif %}
+        </form>
+      </section>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<nav class="row row--between mt-4">
+  {% if prev_topic %}
+    <a class="btn btn--ghost btn--sm" href="{% url 'grammar:topic_detail' prev_topic.0 %}">← {{ prev_topic.1 }}</a>
+  {% else %}<span></span>{% endif %}
+  {% if next_topic %}
+    <a class="btn btn--ghost btn--sm" href="{% url 'grammar:topic_detail' next_topic.0 %}">{{ next_topic.1 }} →</a>
+  {% endif %}
+</nav>
 {% endblock %}

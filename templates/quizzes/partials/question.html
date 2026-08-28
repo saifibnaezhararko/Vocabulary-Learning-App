@@ -1,24 +1,36 @@
-<form hx-post="{% url 'quizzes:submit_answer' question.id %}"
-      hx-target="#question-wrap-{{ question.id }}"
-      hx-swap="innerHTML"
-      class="space-y-4">
-  {% csrf_token %}
-  <p class="text-lg font-medium">{{ question.prompt }}</p>
+<div class="row row--between mb-1">
+  <span class="small muted">Question {{ position }} of {{ total }}</span>
+  <span class="badge badge--brand">{{ question.get_question_type_display }}</span>
+</div>
+<div class="progress mb-3"><div class="progress__bar" style="width:{{ percent }}%;"></div></div>
 
-  {% if question.options %}
-    <div class="space-y-2">
-      {% for opt in question.options %}
-        <label class="flex items-center gap-2 p-3 rounded-lg border dark:border-gray-600 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700">
-          <input type="radio" name="answer" value="{{ opt }}" required class="accent-blue-600">
-          <span>{{ opt }}</span>
-        </label>
-      {% endfor %}
-    </div>
-  {% else %}
-    <input type="text" name="answer" required
-           class="w-full p-3 rounded-lg border dark:border-gray-600 dark:bg-gray-700"
-           placeholder="Type your answer">
-  {% endif %}
+<div class="card">
+  <div class="row row--between mb-2">
+    <p class="quiz-prompt">{{ question.prompt }}</p>
+    <button type="button" class="btn btn--icon" data-speak="{{ question.word.english }}"
+            aria-label="Pronounce the word">🔊</button>
+  </div>
 
-  <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg">Check Answer</button>
-</form>
+  <form hx-post="{% url 'quizzes:submit_answer' question.id %}"
+        hx-target="#quiz-body"
+        hx-swap="innerHTML">
+    {% csrf_token %}
+    {% if question.options %}
+      <div class="stack" style="gap:9px;">
+        {% for option in question.options %}
+          <button class="option" type="submit" name="answer" value="{{ option }}">
+            <span class="option__key">{{ forloop.counter }}</span>
+            <span class="bn">{{ option }}</span>
+          </button>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="field">
+        <label class="label" for="answer">Your answer</label>
+        <input class="input" id="answer" name="answer" autocomplete="off" autofocus
+               placeholder="Type the missing word…">
+      </div>
+      <button class="btn btn--primary" type="submit">Check answer</button>
+    {% endif %}
+  </form>
+</div>

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Send feedback — VocabPractice{% endblock %}
+
+{% block extra_head %}
+<style>
+  .fb-entry { padding: 14px 16px; border-radius: var(--r-md); background: var(--surface-sunken); }
+  .fb-entry + .fb-entry { margin-top: 10px; }
+  .fb-entry__msg { white-space: pre-line; margin-top: 6px; }
+  .fb-reply {
+    margin-top: 10px; padding: 10px 12px;
+    border-left: 3px solid var(--brand-500); border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    background: var(--brand-wash);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Talk to us</p>
+    <h1>💬 Send feedback</h1>
+    <p class="page-head__lede">
+      Tell us what is broken, wrong or confusing. Feedback is private — only you and the team read it.
+    </p>
+  </div>
+  <a class="btn btn--ghost" href="{% url 'feedback:feature_list' %}">Idea board →</a>
+</div>
+
+<div class="grid grid--2">
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">What's on your mind?</h2></div>
+
+    <form method="post" action="{% url 'feedback:feedback_create' %}">
+      {% csrf_token %}
+      <input type="hidden" name="page_url" value="{{ request.META.HTTP_REFERER|default:'' }}">
+
+      <div class="field">
+        <label class="label" for="kind">Type</label>
+        <select class="select" id="kind" name="kind">
+          {% for value, label in kinds %}
+            <option value="{{ value }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <span class="label">How is the app treating you?</span>
+        <div class="stars">
+          {% for n in "54321" %}
+            <input type="radio" name="rating" id="star-{{ n }}" value="{{ n }}">
+            <label for="star-{{ n }}" title="{{ n }} out of 5">★</label>
+          {% endfor %}
+        </div>
+        <p class="help">Optional.</p>
+      </div>
+
+      <div class="field">
+        <label class="label" for="message">Your message</label>
+        <textarea class="textarea" id="message" name="message" maxlength="2000" required
+                  style="min-height:150px;"
+                  placeholder="What happened, and what did you expect instead?"></textarea>
+        <p class="help">
+          Wishing for a whole new feature? Post it on the
+          <a href="{% url 'feedback:feature_list' %}">idea board</a> instead so others can vote for it.
+        </p>
+      </div>
+
+      <button class="btn btn--primary" type="submit">Send feedback</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card__head">
+      <h2 class="card__title">Your feedback</h2>
+      {% if entries %}<span class="badge badge--outline">{{ entries|length }}</span>{% endif %}
+    </div>
+
+    {% for entry in entries %}
+      <div class="fb-entry">
+        <div class="row" style="gap:8px;flex-wrap:wrap;">
+          <span class="badge badge--{% if entry.is_resolved %}success{% else %}brand{% endif %}">
+            {% if entry.is_resolved %}Resolved{% else %}{{ entry.get_kind_display }}{% endif %}
+          </span>
+          {% if entry.rating %}<span class="tiny subtle">{{ entry.rating }}/5 ★</span>{% endif %}
+          <div class="spacer"></div>
+          <span class="tiny subtle">{{ entry.created_at|date:'j M Y' }}</span>
+        </div>
+        <p class="small fb-entry__msg">{{ entry.message }}</p>
+        {% if entry.reply %}
+          <div class="fb-reply">
+            <p class="tiny strong">Team reply · {{ entry.replied_at|date:'j M Y' }}</p>
+            <p class="small" style="white-space:pre-line;">{{ entry.reply }}</p>
+          </div>
+        {% endif %}
+      </div>
+    {% empty %}
+      <div class="empty">
+        <p class="empty__icon" aria-hidden="true">📭</p>
+        <p class="empty__title">Nothing sent yet</p>
+        <p class="small muted">Anything you send shows up here, along with our reply.</p>
+      </div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

@@ -11,4 +11,5 @@ urlpatterns = [
     path("accounts/", include("apps.accounts.urls")),
     path("quizzes/", include("apps.quizzes.urls")),
     path("grammar/", include("apps.grammar.urls")),
+    path("feedback/", include("apps.feedback.urls")),
 ]

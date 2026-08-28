@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Edit profile — VocabPractice{% endblock %}
+
+{% block extra_head %}
+<style>
+  .avatar-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+  .avatar-picker input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .avatar-picker label {
+    display: grid; place-items: center;
+    width: 46px; height: 46px; font-size: 1.5rem; cursor: pointer;
+    border-radius: 50%; background: var(--surface-sunken);
+    border: 2px solid transparent; transition: border-color .15s, transform .15s;
+  }
+  .avatar-picker label:hover { transform: translateY(-2px); }
+  .avatar-picker input:checked + label { border-color: var(--brand-500); background: var(--brand-wash); }
+  .avatar-picker input:focus-visible + label { outline: 2px solid var(--brand-500); outline-offset: 2px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Your account</p>
+    <h1>Edit profile</h1>
+    <p class="page-head__lede">Your display name and avatar show up beside anything you post on the idea board.</p>
+  </div>
+  <a class="btn btn--ghost" href="{% url 'accounts:profile' %}">Cancel</a>
+</div>
+
+<form method="post" action="{% url 'accounts:profile_edit' %}">
+  {% csrf_token %}
+
+  <div class="grid grid--2">
+    <section class="card">
+      <div class="card__head"><h2 class="card__title">Identity</h2></div>
+
+      <div class="field">
+        <span class="label">Avatar</span>
+        <div class="avatar-picker">
+          {% for emoji in avatars %}
+            <input type="radio" name="avatar_emoji" id="avatar-{{ forloop.counter }}" value="{{ emoji }}"
+                   {% if profile.avatar_emoji == emoji %}checked{% endif %}>
+            <label for="avatar-{{ forloop.counter }}" title="Use {{ emoji }}">{{ emoji }}</label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label" for="display_name">Display name</label>
+        <input class="input" type="text" id="display_name" name="display_name" maxlength="50"
+               value="{{ profile.display_name }}" placeholder="{{ user.username }}">
+        <p class="help">Leave blank to keep using your username.</p>
+      </div>
+
+      <div class="field">
+        <label class="label" for="bio">Bio</label>
+        <textarea class="textarea" id="bio" name="bio" maxlength="400"
+                  placeholder="A line about why you're building your vocabulary.">{{ profile.bio }}</textarea>
+      </div>
+
+      <div class="field">
+        <label class="label" for="native_language">Native language</label>
+        <input class="input" type="text" id="native_language" name="native_language" maxlength="40"
+               value="{{ profile.native_language }}" placeholder="Bengali">
+      </div>
+    </section>
+
+    <div class="stack">
+      <section class="card">
+        <div class="card__head"><h2 class="card__title">Contact</h2></div>
+
+        <div class="field">
+          <label class="label" for="first_name">First name</label>
+          <input class="input" type="text" id="first_name" name="first_name" maxlength="150"
+                 value="{{ user.first_name }}">
+        </div>
+
+        <div class="field">
+          <label class="label" for="last_name">Last name</label>
+          <input class="input" type="text" id="last_name" name="last_name" maxlength="150"
+                 value="{{ user.last_name }}">
+        </div>
+
+        <div class="field">
+          <label class="label" for="email">Email</label>
+          <input class="input" type="email" id="email" name="email" maxlength="254" value="{{ user.email }}">
+          <p class="help">Only used to reach you about your account.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card__head"><h2 class="card__title">Study settings</h2></div>
+
+        <div class="field">
+          <label class="label" for="daily_goal">Daily goal</label>
+          <select class="select" id="daily_goal" name="daily_goal">
+            <option value="10" {% if profile.daily_goal == 10 %}selected{% endif %}>Casual — 10 a day</option>
+            <option value="20" {% if profile.daily_goal == 20 %}selected{% endif %}>Regular — 20 a day</option>
+            <option value="30" {% if profile.daily_goal == 30 %}selected{% endif %}>Serious — 30 a day</option>
+            <option value="50" {% if profile.daily_goal == 50 %}selected{% endif %}>Intense — 50 a day</option>
+            <option value="100" {% if profile.daily_goal == 100 %}selected{% endif %}>Exam sprint — 100 a day</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="label" for="interests">Interests</label>
+          <input class="input" type="text" id="interests" name="interests" maxlength="300"
+                 value="{{ profile.interests }}" placeholder="cardiology, football, macroeconomics">
+          <p class="help">Comma-separated. Generated example sentences are written around these.</p>
+        </div>
+
+        <div class="field">
+          <label class="label" for="exam_name">Target exam</label>
+          <input class="input" type="text" id="exam_name" name="exam_name" maxlength="40"
+                 value="{{ profile.exam_name }}" placeholder="GRE, IELTS, HSC…">
+        </div>
+
+        <div class="field">
+          <label class="label" for="exam_date">Exam date</label>
+          <input class="input" type="date" id="exam_date" name="exam_date"
+                 value="{{ profile.exam_date|date:'Y-m-d' }}">
+          <p class="help">Drives the readiness forecast. Clear it if you have no date set.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="row mt-3" style="gap:10px;">
+    <button class="btn btn--primary" type="submit">Save profile</button>
+    <a class="btn btn--ghost" href="{% url 'accounts:password_change' %}">Change password</a>
+  </div>
+</form>
+{% endblock %}

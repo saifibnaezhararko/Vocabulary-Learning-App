@@ -1,38 +1,74 @@
 {% extends "base.html" %}
 {% block title %}Word Packs — VocabPractice{% endblock %}
-{% block content %}
-<h1 class="text-3xl font-bold mb-6">Word Packs</h1>
 
-<div class="flex flex-wrap gap-2 mb-6">
-  <a href="{% url 'vocabulary:pack_list' %}" class="px-3 py-1 rounded-full {% if not selected_category %}bg-blue-600 text-white{% else %}bg-gray-200 dark:bg-gray-700{% endif %}">All</a>
-  {% for value, label in categories %}
-    <a href="?category={{ value }}" class="px-3 py-1 rounded-full {% if selected_category == value %}bg-blue-600 text-white{% else %}bg-gray-200 dark:bg-gray-700{% endif %}">{{ label }}</a>
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Library</p>
+    <h1>Word Packs</h1>
+    <p class="page-head__lede">
+      Packs unlock in order — score {{ 60 }}% or better on a pack's quiz to open the next one.
+      Showing {{ total_packs }} pack{{ total_packs|pluralize }}.
+    </p>
+  </div>
+  <a class="btn btn--ghost" href="{% url 'vocabulary:word_search' %}">Search all words</a>
+</div>
+
+<div class="chips mb-3">
+  <a class="chip {% if not selected_category %}chip--active{% endif %}" href="{% url 'vocabulary:pack_list' %}">All</a>
+  {% for value, label, count in categories %}
+    {% if count %}
+      <a class="chip {% if selected_category == value %}chip--active{% endif %}" href="?category={{ value }}">
+        {{ label }} <span class="chip__count">{{ count }}</span>
+      </a>
+    {% endif %}
   {% endfor %}
 </div>
 
-<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+<div class="grid grid--cards">
   {% for item in packs %}
-    <div class="p-5 bg-white dark:bg-gray-800 rounded-xl shadow {% if not item.unlocked %}opacity-60{% endif %}">
-      <div class="flex justify-between items-start mb-2">
-        <h2 class="font-bold">{{ item.pack.title }}</h2>
-        {% if item.unlocked %}
-          <span class="text-green-600 text-sm">🔓 Unlocked</span>
-        {% else %}
-          <span class="text-gray-500 text-sm">🔒 Locked</span>
+    {% if item.unlocked %}
+      <a class="pack-card" href="{% url 'vocabulary:pack_detail' item.pack.slug %}">
+        <div class="row row--between">
+          <span class="badge badge--brand">{{ item.pack.get_category_display }}</span>
+          {% if item.progress and item.progress.is_passed %}
+            <span class="badge badge--success">✓ Passed</span>
+          {% endif %}
+        </div>
+        <h2 class="pack-card__title">{{ item.pack.title }}</h2>
+        <p class="pack-card__desc">{{ item.pack.description }}</p>
+        <div class="row row--between mt-1">
+          <span class="tiny subtle">{{ item.pack.word_count }} words</span>
+          {% if item.progress and item.progress.attempts %}
+            <span class="tiny subtle">Best {{ item.progress.best_score }}%</span>
+          {% endif %}
+        </div>
+        {% if item.progress and item.progress.attempts %}
+          <div class="progress">
+            <div class="progress__bar {% if item.progress.is_passed %}progress__bar--success{% endif %}"
+                 style="width:{{ item.progress.best_score }}%;"></div>
+          </div>
         {% endif %}
+      </a>
+    {% else %}
+      <div class="pack-card pack-card--locked">
+        <div class="row row--between">
+          <span class="badge">{{ item.pack.get_category_display }}</span>
+          <span class="badge">🔒 Locked</span>
+        </div>
+        <h2 class="pack-card__title">{{ item.pack.title }}</h2>
+        <p class="pack-card__desc">{{ item.pack.description }}</p>
+        <p class="tiny subtle mt-1">
+          Score {{ item.pack.unlock_threshold }}% on the previous pack to unlock these {{ item.pack.word_count }} words.
+        </p>
       </div>
-      <p class="text-sm text-gray-500 mb-2">{{ item.pack.get_category_display }} · {{ item.pack.word_count }} words</p>
-      {% if item.progress %}
-        <p class="text-sm mb-3">Best score: {{ item.progress.best_score }}%</p>
-      {% endif %}
-      {% if item.unlocked %}
-        <a href="{% url 'vocabulary:pack_detail' item.pack.slug %}" class="text-blue-600 font-medium">Open Pack →</a>
-      {% else %}
-        <p class="text-sm text-gray-500">Score 60%+ on previous pack to unlock</p>
-      {% endif %}
-    </div>
+    {% endif %}
   {% empty %}
-    <p>No packs yet. Run <code>python manage.py seed_words</code> to add sample data.</p>
+    <div class="empty" style="grid-column:1/-1;">
+      <span class="empty__icon">📦</span>
+      <p class="empty__title">No packs yet</p>
+      <p class="small">Run <code>python manage.py import_exam_words</code> to load the GRE and IELTS banks.</p>
+    </div>
   {% endfor %}
 </div>
 {% endblock %}

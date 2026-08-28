@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Ambient Reader — VocabPractice{% endblock %}
+
+{% block extra_head %}
+<style>
+  .ambient-word {
+    border: 0;
+    border-bottom: 2px dotted var(--brand-500);
+    background: color-mix(in srgb, var(--brand-500) 10%, transparent);
+    border-radius: 4px 4px 0 0;
+    padding: 0 3px;
+    font: inherit;
+    font-weight: 600;
+    color: var(--brand-600);
+    cursor: pointer;
+    transition: background .14s;
+  }
+  .ambient-word:hover { background: color-mix(in srgb, var(--brand-500) 22%, transparent); }
+  .ambient-word[data-revealed="1"] {
+    border-bottom-color: var(--success-solid);
+    background: var(--success-bg);
+    color: var(--success-fg);
+  }
+  .reading {
+    font-size: 1.06rem;
+    line-height: 1.95;
+    max-width: 68ch;
+  }
+  .reading p { margin-bottom: 15px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Passive learning</p>
+    <h1>📖 Ambient Reader</h1>
+    <p class="page-head__lede">
+      Paste anything you were going to read anyway. The reader swaps a small share of its
+      ordinary words for the exam word that means the same thing — so you have to recover the
+      meaning from context, the way vocabulary is actually acquired outside a classroom.
+    </p>
+  </div>
+</div>
+
+<div class="grid grid--2">
+  <section class="card" style="align-self:start;">
+    <div class="card__head"><h2 class="card__title">Your text</h2></div>
+    <form hx-post="{% url 'vocabulary:reader_transform' %}"
+          hx-target="#reader-output"
+          hx-swap="innerHTML"
+          hx-indicator="#reader-spinner">
+      {% csrf_token %}
+      <div class="field">
+        <label class="label" for="title">Title <span class="subtle">(optional)</span></label>
+        <input class="input" id="title" name="title" maxlength="200" placeholder="e.g. Economist article on inflation">
+      </div>
+      <div class="field">
+        <label class="label" for="text">Paste an article, essay or chapter</label>
+        <textarea class="textarea" id="text" name="text" required
+                  style="min-height:260px;"
+                  placeholder="Paste a few paragraphs of English text here…"></textarea>
+        <p class="help">Up to about 20,000 characters.</p>
+      </div>
+      <div class="field">
+        <label class="label" for="rate">Replacement rate: <span id="rate-label">5%</span></label>
+        <input type="range" id="rate" name="rate" min="0.01" max="0.2" step="0.01" value="0.05"
+               style="width:100%;accent-color:var(--brand-600);"
+               oninput="document.getElementById('rate-label').textContent = Math.round(this.value*100) + '%'">
+        <p class="help">5% is the sweet spot — enough to learn from, not enough to break the reading.</p>
+      </div>
+      <div class="row">
+        <button class="btn btn--primary" type="submit">Transform text</button>
+        <span id="reader-spinner" class="htmx-indicator spinner"></span>
+      </div>
+    </form>
+  </section>
+
+  <section id="reader-output">
+    <div class="card">
+      <div class="empty">
+        <span class="empty__icon">📖</span>
+        <p class="empty__title">Your transformed text appears here</p>
+        <p class="small">Highlighted words are the swaps — click one to see what it replaced.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+{% if recent %}
+  <section class="card mt-3">
+    <div class="card__head"><h2 class="card__title">Recent readings</h2></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Title</th><th>Words</th><th>Swaps</th><th>Rate</th><th>When</th></tr></thead>
+        <tbody>
+          {% for session in recent %}
+            <tr>
+              <td>{{ session.title|default:"Untitled passage" }}</td>
+              <td>{{ session.word_count }}</td>
+              <td>{{ session.swap_count }}</td>
+              <td>{{ session.swap_rate|floatformat:2 }}</td>
+              <td class="tiny subtle">{{ session.created_at|date:'j M, g:i a' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  /* Click a swapped word to reveal what it replaced. */
+  document.addEventListener('click', function (event) {
+    var node = event.target.closest('.ambient-word');
+    if (!node) return;
+    var revealed = node.dataset.revealed === '1';
+    node.dataset.revealed = revealed ? '0' : '1';
+    node.title = revealed
+      ? 'Click to reveal'
+      : node.dataset.english + ' = ' + node.dataset.original + ' — ' + node.dataset.bengali;
+    if (!revealed) window.speakWord(node.dataset.english);
+  });
+</script>
+{% endblock %}

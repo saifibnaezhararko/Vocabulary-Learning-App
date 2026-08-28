@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Trophy Case — VocabPractice{% endblock %}
+
+{% block extra_head %}
+<style>
+  .trophy {
+    display: grid;
+    gap: 8px;
+    padding: 18px;
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    text-align: center;
+    transition: transform .16s, box-shadow .16s;
+  }
+  .trophy:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .trophy--locked { opacity: .55; }
+  .trophy__icon { font-size: 2.2rem; line-height: 1; }
+  .trophy--locked .trophy__icon { filter: grayscale(1); }
+  .trophy__title { font-family: var(--font-display); font-weight: 650; font-size: .95rem; }
+  .trophy[data-tier="silver"] { border-top: 3px solid #94a3b8; }
+  .trophy[data-tier="gold"] { border-top: 3px solid #eab308; }
+  .trophy[data-tier="platinum"] { border-top: 3px solid #22d3ee; }
+  .trophy[data-tier="bronze"] { border-top: 3px solid #d97706; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Level {{ level.level }}</p>
+    <h1>🏅 Trophy case</h1>
+    <p class="page-head__lede">
+      {{ profile.xp }} XP earned. Badges unlock automatically as your review counts,
+      streak and mastery climb.
+    </p>
+  </div>
+</div>
+
+<div class="grid grid--2 mb-3">
+  <section class="panel-hero">
+    <p class="panel-hero__label">Level {{ level.level }}</p>
+    <p style="font-family:var(--font-display);font-size:2.4rem;font-weight:750;line-height:1.05;margin-top:4px;">
+      {{ profile.xp }} XP
+    </p>
+    <div class="progress mt-2" style="background:rgba(255,255,255,.25);">
+      <div class="progress__bar" style="width:{{ level.percent }}%;background:#fff;"></div>
+    </div>
+    <p class="small mt-1" style="opacity:.88;">
+      {{ level.into }} / {{ level.needed }} XP toward level {{ level.level|add:1 }}
+    </p>
+  </section>
+
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">Daily goal</h2></div>
+    <div class="row row--between mb-2">
+      <div>
+        <p style="font-family:var(--font-display);font-size:1.9rem;font-weight:700;line-height:1;">
+          {{ goal.done }} <span class="muted" style="font-size:1rem;">/ {{ goal.goal }}</span>
+        </p>
+        <p class="small muted">{% if goal.met %}Complete for today ✓{% else %}{{ goal.remaining }} to go{% endif %}</p>
+      </div>
+      <span class="badge badge--{% if goal.met %}success{% else %}brand{% endif %}">{{ goal.percent }}%</span>
+    </div>
+    <div class="progress mb-3">
+      <div class="progress__bar {% if goal.met %}progress__bar--success{% endif %}" style="width:{{ goal.percent }}%;"></div>
+    </div>
+
+    <form method="post" action="{% url 'vocabulary:set_daily_goal' %}">
+      {% csrf_token %}
+      <div class="field">
+        <label class="label" for="daily_goal">Reviews per day</label>
+        <select class="select" id="daily_goal" name="daily_goal">
+          <option value="10" {% if profile.daily_goal == 10 %}selected{% endif %}>Casual — 10 a day</option>
+          <option value="20" {% if profile.daily_goal == 20 %}selected{% endif %}>Regular — 20 a day</option>
+          <option value="30" {% if profile.daily_goal == 30 %}selected{% endif %}>Serious — 30 a day</option>
+          <option value="50" {% if profile.daily_goal == 50 %}selected{% endif %}>Intense — 50 a day</option>
+          <option value="100" {% if profile.daily_goal == 100 %}selected{% endif %}>Exam sprint — 100 a day</option>
+        </select>
+      </div>
+      <button class="btn btn--primary btn--sm" type="submit">Save goal</button>
+    </form>
+  </section>
+</div>
+
+<h2 class="mb-2">Badges</h2>
+<div class="grid grid--4">
+  {% for entry in board %}
+    <article class="trophy {% if not entry.earned %}trophy--locked{% endif %}" data-tier="{{ entry.achievement.tier }}">
+      <span class="trophy__icon">{{ entry.achievement.icon }}</span>
+      <p class="trophy__title">{{ entry.achievement.title }}</p>
+      <p class="tiny muted">{{ entry.achievement.description }}</p>
+      {% if entry.earned %}
+        <span class="badge badge--success">Earned {{ entry.earned_at|date:'j M Y' }}</span>
+      {% else %}
+        <div class="progress"><div class="progress__bar" style="width:{{ entry.percent }}%;"></div></div>
+        <span class="tiny subtle">{{ entry.value }} / {{ entry.achievement.threshold }}</span>
+      {% endif %}
+    </article>
+  {% endfor %}
+</div>
+{% endblock %}

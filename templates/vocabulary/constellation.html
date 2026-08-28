@@ -1,0 +1,347 @@
+{% extends "base.html" %}
+{% block title %}Word Constellation — VocabPractice{% endblock %}
+
+{% block extra_head %}
+<style>
+  .constellation-wrap {
+    position: relative;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--border);
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(99,102,241,.10), transparent 55%),
+      radial-gradient(ellipse at 75% 75%, rgba(139,92,246,.10), transparent 55%),
+      var(--surface);
+    overflow: hidden;
+    cursor: grab;
+  }
+  .constellation-wrap:active { cursor: grabbing; }
+  #constellation { display: block; width: 100%; height: 620px; touch-action: none; }
+  .constellation-hud {
+    position: absolute;
+    top: 12px; left: 12px;
+    display: grid;
+    gap: 5px;
+    padding: 11px 14px;
+    border-radius: var(--r-md);
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    max-width: 260px;
+    pointer-events: none;
+  }
+  .constellation-controls {
+    position: absolute;
+    bottom: 12px; right: 12px;
+    display: flex;
+    gap: 6px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Etymology</p>
+    <h1>✦ Word Constellation</h1>
+    <p class="page-head__lede">
+      The word bank drawn as a living graph. Each bright core is a Latin or Greek root;
+      the words orbiting it are its family. Drag to pan, scroll to zoom, click a root to
+      pull its family into focus — patterns are far easier to see than to memorise.
+    </p>
+  </div>
+  <a class="btn btn--ghost btn--sm" href="{% url 'vocabulary:roots' %}">List view</a>
+</div>
+
+<div class="constellation-wrap">
+  <canvas id="constellation"></canvas>
+  <div class="constellation-hud">
+    <p class="small strong" id="hud-title">Hover a node</p>
+    <p class="tiny muted" id="hud-meaning">Roots glow brighter the more words they carry.</p>
+  </div>
+  <div class="constellation-controls">
+    <button type="button" class="btn btn--icon" id="zoom-in" aria-label="Zoom in">+</button>
+    <button type="button" class="btn btn--icon" id="zoom-out" aria-label="Zoom out">−</button>
+    <button type="button" class="btn btn--icon" id="zoom-reset" aria-label="Reset view">⌂</button>
+  </div>
+</div>
+
+<p class="small subtle mt-2">
+  Click any word node to open its page. On a phone, drag with one finger and pinch to zoom.
+</p>
+
+<script id="graph-data" type="application/json">{{ graph_json|safe }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  "use strict";
+
+  var data = JSON.parse(document.getElementById("graph-data").textContent);
+  var canvas = document.getElementById("constellation");
+  if (!canvas || !data.nodes.length) return;
+
+  var ctx = canvas.getContext("2d");
+  var wrap = canvas.parentElement;
+  var dpr = window.devicePixelRatio || 1;
+  var width = 0, height = 0;
+
+  function resize() {
+    width = wrap.clientWidth;
+    height = canvas.clientHeight;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener("resize", function () { resize(); });
+
+  /* ---------------------------------------------------------- graph setup */
+
+  var byId = {};
+  data.nodes.forEach(function (node, index) {
+    // Seed roots on a ring and words just outside it, so the simulation
+    // starts from something readable rather than a single hot blob.
+    var angle = (index / data.nodes.length) * Math.PI * 2;
+    var radius = node.type === "root" ? 150 : 300;
+    node.x = width / 2 + Math.cos(angle) * radius * (0.6 + Math.random() * 0.7);
+    node.y = height / 2 + Math.sin(angle) * radius * (0.6 + Math.random() * 0.7);
+    node.vx = 0;
+    node.vy = 0;
+    byId[node.id] = node;
+  });
+
+  var links = data.links
+    .map(function (link) {
+      return { source: byId[link.source], target: byId[link.target] };
+    })
+    .filter(function (link) { return link.source && link.target; });
+
+  var view = { x: 0, y: 0, scale: 1 };
+  var hovered = null;
+  var focused = null;
+  var alpha = 1;
+
+  /* ------------------------------------------------------------ simulation */
+
+  function step() {
+    if (alpha < 0.005) return;
+    alpha *= 0.988;
+
+    // Repulsion — O(n²), fine at this node count (a few hundred).
+    for (var i = 0; i < data.nodes.length; i++) {
+      var a = data.nodes[i];
+      for (var j = i + 1; j < data.nodes.length; j++) {
+        var b = data.nodes[j];
+        var dx = b.x - a.x, dy = b.y - a.y;
+        var distSq = dx * dx + dy * dy || 1;
+        if (distSq > 90000) continue;
+        var dist = Math.sqrt(distSq);
+        var force = (900 * alpha) / distSq;
+        var fx = (dx / dist) * force, fy = (dy / dist) * force;
+        a.vx -= fx; a.vy -= fy;
+        b.vx += fx; b.vy += fy;
+      }
+    }
+
+    // Spring along each root→word link.
+    links.forEach(function (link) {
+      var dx = link.target.x - link.source.x;
+      var dy = link.target.y - link.source.y;
+      var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+      var force = (dist - 78) * 0.012 * alpha;
+      var fx = (dx / dist) * force, fy = (dy / dist) * force;
+      link.source.vx += fx; link.source.vy += fy;
+      link.target.vx -= fx; link.target.vy -= fy;
+    });
+
+    // Gentle pull to centre, plus damping.
+    data.nodes.forEach(function (node) {
+      node.vx += (width / 2 - node.x) * 0.0016 * alpha;
+      node.vy += (height / 2 - node.y) * 0.0016 * alpha;
+      node.vx *= 0.86;
+      node.vy *= 0.86;
+      node.x += node.vx;
+      node.y += node.vy;
+    });
+  }
+
+  /* ---------------------------------------------------------------- render */
+
+  function theme() {
+    var dark = document.documentElement.dataset.theme === "dark" ||
+      (!document.documentElement.dataset.theme &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches);
+    return dark
+      ? { link: "rgba(148,163,214,.20)", word: "#a5b4fc", text: "#e6e9f5", dim: "rgba(230,233,245,.35)" }
+      : { link: "rgba(99,102,241,.18)", word: "#6366f1", text: "#25293a", dim: "rgba(37,41,58,.35)" };
+  }
+
+  function isLit(node) {
+    if (!focused) return true;
+    if (node === focused) return true;
+    return links.some(function (link) {
+      return (link.source === focused && link.target === node) ||
+             (link.target === focused && link.source === node);
+    });
+  }
+
+  function draw() {
+    var palette = theme();
+    ctx.clearRect(0, 0, width, height);
+    ctx.save();
+    ctx.translate(view.x, view.y);
+    ctx.scale(view.scale, view.scale);
+
+    ctx.lineWidth = 1;
+    links.forEach(function (link) {
+      var lit = !focused || link.source === focused || link.target === focused;
+      ctx.strokeStyle = lit ? palette.link : "rgba(128,128,128,.05)";
+      ctx.beginPath();
+      ctx.moveTo(link.source.x, link.source.y);
+      ctx.lineTo(link.target.x, link.target.y);
+      ctx.stroke();
+    });
+
+    data.nodes.forEach(function (node) {
+      var lit = isLit(node);
+      var isRoot = node.type === "root";
+      var radius = node.size * (isRoot ? 1 : 1.1);
+
+      if (isRoot && lit) {
+        var glow = ctx.createRadialGradient(node.x, node.y, 0, node.x, node.y, radius * 3.2);
+        glow.addColorStop(0, "rgba(139,92,246,.42)");
+        glow.addColorStop(1, "rgba(139,92,246,0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, radius * 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = !lit
+        ? "rgba(128,128,128,.16)"
+        : isRoot ? "#8b5cf6" : palette.word;
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (node === hovered) {
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      // Label roots always; label words only when zoomed in or focused.
+      if (isRoot || view.scale > 1.15 || node === hovered || focused) {
+        ctx.fillStyle = lit ? (isRoot ? palette.text : palette.dim) : "rgba(128,128,128,.2)";
+        ctx.font = (isRoot ? "600 12px " : "500 10px ") +
+          "Inter, system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(node.label, node.x, node.y - radius - 5);
+      }
+    });
+
+    ctx.restore();
+  }
+
+  function frame() {
+    step();
+    draw();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* ------------------------------------------------------------ interaction */
+
+  function toGraph(clientX, clientY) {
+    var rect = canvas.getBoundingClientRect();
+    return {
+      x: (clientX - rect.left - view.x) / view.scale,
+      y: (clientY - rect.top - view.y) / view.scale,
+    };
+  }
+
+  function nodeAt(point) {
+    for (var i = data.nodes.length - 1; i >= 0; i--) {
+      var node = data.nodes[i];
+      var dx = point.x - node.x, dy = point.y - node.y;
+      if (dx * dx + dy * dy <= Math.pow(node.size + 6, 2)) return node;
+    }
+    return null;
+  }
+
+  var dragging = false;
+  var moved = false;
+  var last = { x: 0, y: 0 };
+
+  canvas.addEventListener("pointerdown", function (event) {
+    dragging = true;
+    moved = false;
+    last = { x: event.clientX, y: event.clientY };
+    canvas.setPointerCapture(event.pointerId);
+  });
+
+  canvas.addEventListener("pointermove", function (event) {
+    if (dragging) {
+      var dx = event.clientX - last.x, dy = event.clientY - last.y;
+      if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+      view.x += dx;
+      view.y += dy;
+      last = { x: event.clientX, y: event.clientY };
+      return;
+    }
+    hovered = nodeAt(toGraph(event.clientX, event.clientY));
+    canvas.style.cursor = hovered ? "pointer" : "grab";
+    if (hovered) {
+      document.getElementById("hud-title").textContent = hovered.label;
+      document.getElementById("hud-meaning").textContent =
+        hovered.type === "root"
+          ? hovered.meaning + " · " + hovered.gloss
+          : hovered.meaning;
+    }
+  });
+
+  canvas.addEventListener("pointerup", function (event) {
+    dragging = false;
+    if (moved) return;
+    var node = nodeAt(toGraph(event.clientX, event.clientY));
+    if (!node) { focused = null; return; }
+    if (node.type === "word" && node.url) {
+      window.location.href = node.url;
+    } else {
+      focused = focused === node ? null : node;
+      alpha = Math.max(alpha, 0.35); // let the layout breathe again
+    }
+  });
+
+  canvas.addEventListener("wheel", function (event) {
+    event.preventDefault();
+    var factor = event.deltaY < 0 ? 1.1 : 0.9;
+    zoomAt(event.clientX, event.clientY, factor);
+  }, { passive: false });
+
+  function zoomAt(clientX, clientY, factor) {
+    var rect = canvas.getBoundingClientRect();
+    var px = clientX - rect.left, py = clientY - rect.top;
+    var next = Math.max(0.3, Math.min(view.scale * factor, 4));
+    view.x = px - (px - view.x) * (next / view.scale);
+    view.y = py - (py - view.y) * (next / view.scale);
+    view.scale = next;
+  }
+
+  document.getElementById("zoom-in").addEventListener("click", function () {
+    zoomAt(canvas.getBoundingClientRect().left + width / 2,
+           canvas.getBoundingClientRect().top + height / 2, 1.25);
+  });
+  document.getElementById("zoom-out").addEventListener("click", function () {
+    zoomAt(canvas.getBoundingClientRect().left + width / 2,
+           canvas.getBoundingClientRect().top + height / 2, 0.8);
+  });
+  document.getElementById("zoom-reset").addEventListener("click", function () {
+    view = { x: 0, y: 0, scale: 1 };
+    focused = null;
+    alpha = 1;
+  });
+})();
+</script>
+{% endblock %}

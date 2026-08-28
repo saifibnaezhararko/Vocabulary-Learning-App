@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Debate — VocabPractice{% endblock %}
+
+{% block extra_head %}
+<style>
+  .bubble {
+    max-width: 82%;
+    padding: 12px 16px;
+    border-radius: var(--r-lg);
+    font-size: .93rem;
+    line-height: 1.65;
+  }
+  .bubble--you {
+    margin-left: auto;
+    background: linear-gradient(135deg, var(--brand-500), var(--violet-600));
+    color: #fff;
+    border-bottom-right-radius: 5px;
+  }
+  .bubble--them {
+    background: var(--surface-sunken);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 5px;
+  }
+  .word-target {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--border-strong);
+    border-radius: var(--r-md);
+    background: var(--surface);
+  }
+  .word-target[data-state="hit"] { border-left-color: var(--success-solid); background: var(--success-bg); }
+  .word-target[data-state="miss"] { border-left-color: var(--danger-solid); }
+</style>
+{% endblock %}
+
+{% block content %}
+<a class="small muted" href="{% url 'vocabulary:debate_home' %}">← Debate arena</a>
+
+<div class="page-head mt-1">
+  <div>
+    <p class="eyebrow">The motion</p>
+    <h1 style="font-size:clamp(1.3rem,3vw,1.8rem);">{{ session.topic }}</h1>
+    <p class="page-head__lede">
+      Your opponent argues: <strong>“{{ session.stance }}”</strong>.
+      Argue the other side — and land all three words correctly.
+    </p>
+  </div>
+</div>
+
+<div class="grid word-detail-grid">
+  <div>
+    <div class="card" style="min-height:280px;">
+      <div class="stack" id="debate-log" style="gap:12px;">
+        <div class="bubble bubble--them">
+          I'll be blunt: <strong>{{ session.stance }}</strong> Make your case — and I want
+          reasoning, not slogans.
+        </div>
+      </div>
+    </div>
+
+    <form class="card mt-2"
+          hx-post="{% url 'vocabulary:debate_reply' session.id %}"
+          hx-target="#debate-log"
+          hx-swap="beforeend"
+          hx-indicator="#debate-spinner"
+          hx-on::after-request="if(event.detail.successful) this.reset()">
+      {% csrf_token %}
+      <div class="field" style="margin-bottom:10px;">
+        <label class="label" for="message">Your argument</label>
+        <textarea class="textarea" id="message" name="message" required maxlength="2000"
+                  style="min-height:110px;"
+                  placeholder="Make your case, working in all three target words…"></textarea>
+      </div>
+      <div class="row">
+        <button class="btn btn--primary" type="submit">Send argument</button>
+        <span id="debate-spinner" class="htmx-indicator spinner"></span>
+        <span class="spacer"></span>
+        <span class="tiny subtle">{{ session.turns }} turn{{ session.turns|pluralize }} so far</span>
+      </div>
+    </form>
+  </div>
+
+  <aside class="stack" style="align-content:start;">
+    <section class="card">
+      <div class="card__head"><h2 class="card__title">Land these three</h2></div>
+      <div class="stack" style="gap:9px;">
+        {% for word in words %}
+          <div class="word-target" id="target-{{ word.english|slugify }}">
+            <div style="min-width:0;flex:1;">
+              <p class="small strong">{{ word.english }}</p>
+              <p class="tiny muted">{{ word.english_meaning|truncatechars:64 }}</p>
+              <p class="tiny bn subtle">{{ word.bengali_meaning }}</p>
+            </div>
+            <button type="button" class="btn btn--icon" data-speak="{{ word.english }}" aria-label="Pronounce">🔊</button>
+          </div>
+        {% endfor %}
+      </div>
+      <p class="tiny subtle mt-2">
+        {% if ai_live %}
+          Your opponent judges whether each word <em>fits</em>, not just whether it appears.
+        {% else %}
+          Offline mode checks spelling only.
+        {% endif %}
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="card__head"><h2 class="card__title">How to score</h2></div>
+      <ul class="small muted" style="margin-left:18px;">
+        <li>Use each target word in a sentence where it genuinely belongs.</li>
+        <li>Answer the opponent's actual point — padding scores badly.</li>
+        <li>Correctly landed words are graded straight into your review schedule.</li>
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endblock %}

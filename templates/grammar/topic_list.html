@@ -1,15 +1,41 @@
 {% extends "base.html" %}
-{% block title %}Grammar Topics{% endblock %}
+{% block title %}Grammar — VocabPractice{% endblock %}
+
 {% block content %}
-<h1 class="text-3xl font-bold mb-6">Grammar Module</h1>
-<div class="grid md:grid-cols-2 gap-4">
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Grammar</p>
+    <h1>✎ Lessons &amp; practice</h1>
+    <p class="page-head__lede">
+      Short lessons with inline exercises. Grammar accuracy is a quarter of the IELTS Writing
+      and Speaking score, so it is worth the same drilling as vocabulary.
+    </p>
+  </div>
+  {% if test_count %}
+    <a class="btn btn--ghost" href="{% url 'grammar:mock_test_list' %}">Mock tests ({{ test_count }})</a>
+  {% endif %}
+</div>
+
+<div class="grid grid--cards">
   {% for topic in topics %}
-    <a href="{% url 'grammar:topic_detail' topic.slug %}" class="block p-5 bg-white dark:bg-gray-800 rounded-xl shadow hover:ring-2 ring-blue-500">
-      <h2 class="font-bold text-lg">{{ topic.title }}</h2>
+    <a class="pack-card" href="{% url 'grammar:topic_detail' topic.slug %}">
+      <div class="row row--between">
+        <span class="badge badge--brand">Topic {{ forloop.counter }}</span>
+        <span class="tiny subtle">{{ topic.exercise_count }} exercise{{ topic.exercise_count|pluralize }}</span>
+      </div>
+      <h2 class="pack-card__title">{{ topic.title }}</h2>
+      {% if topic.exam_tags %}
+        <div class="chips">
+          {% for tag in topic.exam_tags %}<span class="chip">{{ tag }}</span>{% endfor %}
+        </div>
+      {% endif %}
     </a>
   {% empty %}
-    <p>No grammar topics yet. Run seed_words command.</p>
+    <div class="empty" style="grid-column:1/-1;">
+      <span class="empty__icon">✎</span>
+      <p class="empty__title">No grammar topics yet</p>
+      <p class="small">Run <code>python manage.py seed_words</code> to load the starter lessons.</p>
+    </div>
   {% endfor %}
 </div>
-<a href="{% url 'grammar:mock_test_list' %}" class="inline-block mt-8 text-blue-600">Mock Tests →</a>
 {% endblock %}

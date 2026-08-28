@@ -1,0 +1,15 @@
+<section class="card" id="exercise-{{ exercise.id }}">
+  <p class="quiz-prompt mb-2" style="font-size:1.02rem;">{{ exercise.prompt }}</p>
+
+  <div class="verdict verdict--{% if is_correct %}right{% else %}wrong{% endif %}">
+    {% if is_correct %}
+      ✓ Correct — “{{ exercise.correct_answer }}”
+    {% else %}
+      ✗ You chose “{{ answer|default:'nothing' }}” — the answer is “{{ exercise.correct_answer }}”
+    {% endif %}
+  </div>
+
+  {% if exercise.explanation %}
+    <p class="example mt-2">{{ exercise.explanation }}</p>
+  {% endif %}
+</section>

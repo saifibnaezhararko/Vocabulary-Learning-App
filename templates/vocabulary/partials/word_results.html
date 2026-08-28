@@ -1,0 +1,74 @@
+<div class="row row--between mb-2">
+  <p class="small muted">
+    {{ result_count }} word{{ result_count|pluralize }} found{% if query %} for “{{ query }}”{% endif %}
+  </p>
+  {% if page_obj.paginator.num_pages > 1 %}
+    <p class="tiny subtle">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</p>
+  {% endif %}
+</div>
+
+<div class="grid grid--2">
+  {% for word in page_obj %}
+    <article class="word-card" data-status="{{ word.srs_status }}">
+      <div class="word-card__top">
+        <div style="min-width:0;">
+          <a class="word-card__word" href="{% url 'vocabulary:word_detail' word.id %}">{{ word.english }}</a>
+          <p class="word-card__bn bn">{{ word.bengali_meaning }}</p>
+        </div>
+        <div class="row" style="gap:4px;flex-shrink:0;">
+          <button type="button" class="btn btn--icon" data-speak="{{ word.english }}" aria-label="Pronounce {{ word.english }}">🔊</button>
+          <span id="bookmark-{{ word.id }}">
+            {% include "vocabulary/partials/bookmark_button.html" with word=word bookmarked=word.is_bookmarked %}
+          </span>
+        </div>
+      </div>
+      {% if word.english_meaning %}
+        <p class="word-card__en">{{ word.english_meaning|truncatechars:100 }}</p>
+      {% endif %}
+      <div class="word-card__foot">
+        <span class="badge">{{ word.get_part_of_speech_display }}</span>
+        <span class="badge badge--outline">{{ word.pack.get_category_display }}</span>
+        {% if word.srs_status != 'new' %}
+          <span class="badge badge--{% if word.srs_status == 'mastered' %}success{% elif word.srs_status == 'learning' %}warn{% else %}info{% endif %}">
+            {{ word.srs_status|title }}
+          </span>
+        {% endif %}
+      </div>
+    </article>
+  {% empty %}
+    <div class="empty" style="grid-column:1/-1;">
+      <span class="empty__icon">🔍</span>
+      <p class="empty__title">Nothing matched</p>
+      <p class="small">Try a shorter search, or clear the filters.</p>
+    </div>
+  {% endfor %}
+</div>
+
+{% if page_obj.paginator.num_pages > 1 %}
+  <nav class="pagination mt-3" aria-label="Search results pages">
+    {% if page_obj.has_previous %}
+      <a class="pagination__link"
+         href="?q={{ query|urlencode }}&category={{ selected.category }}&pos={{ selected.pos }}&status={{ selected.status }}&page={{ page_obj.previous_page_number }}"
+         hx-get="?q={{ query|urlencode }}&category={{ selected.category }}&pos={{ selected.pos }}&status={{ selected.status }}&page={{ page_obj.previous_page_number }}"
+         hx-target="#results">← Prev</a>
+    {% endif %}
+
+    {% for num in page_obj.paginator.page_range %}
+      {% if num == page_obj.number %}
+        <span class="pagination__link pagination__link--active">{{ num }}</span>
+      {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+        <a class="pagination__link"
+           href="?q={{ query|urlencode }}&category={{ selected.category }}&pos={{ selected.pos }}&status={{ selected.status }}&page={{ num }}"
+           hx-get="?q={{ query|urlencode }}&category={{ selected.category }}&pos={{ selected.pos }}&status={{ selected.status }}&page={{ num }}"
+           hx-target="#results">{{ num }}</a>
+      {% endif %}
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+      <a class="pagination__link"
+         href="?q={{ query|urlencode }}&category={{ selected.category }}&pos={{ selected.pos }}&status={{ selected.status }}&page={{ page_obj.next_page_number }}"
+         hx-get="?q={{ query|urlencode }}&category={{ selected.category }}&pos={{ selected.pos }}&status={{ selected.status }}&page={{ page_obj.next_page_number }}"
+         hx-target="#results">Next →</a>
+    {% endif %}
+  </nav>
+{% endif %}

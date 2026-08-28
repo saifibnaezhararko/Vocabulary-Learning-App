@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}My Decks — VocabPractice{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Your own cards</p>
+    <h1>🗂️ Custom decks</h1>
+    <p class="page-head__lede">
+      Build your own flashcards for anything the word bank does not cover — phrasal verbs,
+      collocations, formulae. They run on the same SM-2 scheduler as everything else.
+    </p>
+  </div>
+</div>
+
+<div class="grid grid--2">
+  <div class="grid grid--cards" style="align-content:start;">
+    {% for deck in decks %}
+      <a class="pack-card" href="{% url 'vocabulary:deck_detail' deck.id %}">
+        <div class="row row--between">
+          <span class="badge badge--brand">Deck</span>
+          {% if deck.n_due %}<span class="badge badge--warn">{{ deck.n_due }} due</span>{% endif %}
+        </div>
+        <h2 class="pack-card__title">{{ deck.title }}</h2>
+        {% if deck.description %}<p class="pack-card__desc">{{ deck.description }}</p>{% endif %}
+        <span class="tiny subtle">{{ deck.n_cards }} card{{ deck.n_cards|pluralize }}</span>
+      </a>
+    {% empty %}
+      <div class="empty">
+        <span class="empty__icon">🗂️</span>
+        <p class="empty__title">No decks yet</p>
+        <p class="small">Create one on the right to start writing your own cards.</p>
+      </div>
+    {% endfor %}
+  </div>
+
+  <section class="card" style="align-self:start;">
+    <div class="card__head"><h2 class="card__title">New deck</h2></div>
+    <form method="post" action="{% url 'vocabulary:deck_create' %}">
+      {% csrf_token %}
+      <div class="field">
+        <label class="label" for="title">Deck name</label>
+        <input class="input" id="title" name="title" maxlength="120" required
+               placeholder="e.g. IELTS Writing collocations">
+      </div>
+      <div class="field">
+        <label class="label" for="description">Description <span class="subtle">(optional)</span></label>
+        <textarea class="textarea" id="description" name="description" maxlength="500"
+                  placeholder="What goes in this deck?"></textarea>
+      </div>
+      <button class="btn btn--primary" type="submit">Create deck</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

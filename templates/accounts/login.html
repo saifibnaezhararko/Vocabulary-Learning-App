@@ -1,13 +1,39 @@
 {% extends "base.html" %}
-{% block title %}Login{% endblock %}
-{% block content %}
-<div class="max-w-md mx-auto bg-white dark:bg-gray-800 p-8 rounded-xl shadow">
-  <h1 class="text-2xl font-bold mb-6">Login</h1>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg mt-4">Login</button>
-  </form>
-  <p class="mt-4 text-sm">No account? <a href="{% url 'accounts:register' %}" class="text-blue-600">Register</a></p>
+{% block title %}Log in — VocabPractice{% endblock %}
+
+{% block anon_content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <a class="brand" href="{% url 'vocabulary:home' %}" style="padding:0 0 18px;">
+      <span class="brand__mark">V</span><span>VocabPractice</span>
+    </a>
+    <h1 style="font-size:1.5rem;">Welcome back</h1>
+    <p class="small muted mt-1 mb-3">Log in to pick up your review queue where you left it.</p>
+
+    {% if form.errors %}
+      <div class="form-error mb-2">
+        That username and password combination did not match. Please try again.
+      </div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="field">
+        <label class="label" for="{{ form.username.id_for_label }}">Username</label>
+        <input class="input" type="text" name="username" id="{{ form.username.id_for_label }}"
+               autocomplete="username" autofocus required>
+      </div>
+      <div class="field">
+        <label class="label" for="{{ form.password.id_for_label }}">Password</label>
+        <input class="input" type="password" name="password" id="{{ form.password.id_for_label }}"
+               autocomplete="current-password" required>
+      </div>
+      <button class="btn btn--primary btn--block mt-2" type="submit">Log in</button>
+    </form>
+
+    <p class="small muted center mt-3">
+      New here? <a href="{% url 'accounts:register' %}">Create a free account</a>
+    </p>
+  </div>
 </div>
 {% endblock %}

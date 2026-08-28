@@ -1,19 +1,52 @@
-<div class="space-y-3">
-  <p class="text-lg font-medium">{{ question.prompt }}</p>
+<div class="row row--between mb-1">
+  <span class="small muted">Question {{ position }} of {{ total }}</span>
+  <span class="badge badge--brand">{{ question.get_question_type_display }}</span>
+</div>
+<div class="progress mb-3"><div class="progress__bar" style="width:{{ percent }}%;"></div></div>
 
-  {% if question.is_correct %}
-    <div class="p-4 rounded-lg bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-100">
-      <p class="font-semibold">✓ Correct!</p>
+<div class="card">
+  <p class="quiz-prompt mb-2">{{ question.prompt }}</p>
+
+  {% if question.options %}
+    <div class="stack" style="gap:9px;">
+      {% for option in question.options %}
+        <button class="option {% if option == question.correct_answer %}option--correct{% elif option == question.user_answer %}option--wrong{% endif %}"
+                type="button" disabled>
+          <span class="option__key">
+            {% if option == question.correct_answer %}✓{% elif option == question.user_answer %}✗{% else %}{{ forloop.counter }}{% endif %}
+          </span>
+          <span class="bn">{{ option }}</span>
+        </button>
+      {% endfor %}
     </div>
   {% else %}
-    <div class="p-4 rounded-lg bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-100">
-      <p class="font-semibold">✗ Incorrect</p>
-      <p>Your answer: {{ question.user_answer|default:"—" }}</p>
-      <p>Correct answer: <strong>{{ question.correct_answer }}</strong></p>
+    <div class="verdict verdict--{% if question.is_correct %}right{% else %}wrong{% endif %}">
+      {% if question.is_correct %}
+        ✓ Correct — “{{ question.correct_answer }}”
+      {% else %}
+        ✗ You wrote “{{ question.user_answer|default:'nothing' }}” — the answer is “{{ question.correct_answer }}”
+      {% endif %}
     </div>
   {% endif %}
 
   {% if question.explanation %}
-    <p class="text-sm text-gray-600 dark:text-gray-300">{{ question.explanation }}</p>
+    <p class="example mt-2">{{ question.explanation }}</p>
   {% endif %}
+
+  <div class="row row--between mt-3">
+    <a class="small" href="{% url 'vocabulary:word_detail' question.word.id %}">More on “{{ question.word.english }}” →</a>
+    {% if is_last %}
+      <form hx-post="{% url 'quizzes:finish' session.id %}" hx-target="#quiz-body" hx-swap="innerHTML">
+        {% csrf_token %}
+        <button class="btn btn--primary" type="submit" data-quiz-next>See results</button>
+      </form>
+    {% else %}
+      <button class="btn btn--primary" type="button" data-quiz-next
+              hx-get="{% url 'quizzes:question' next_question.id %}"
+              hx-target="#quiz-body"
+              hx-swap="innerHTML">
+        Next question <kbd>↵</kbd>
+      </button>
+    {% endif %}
+  </div>
 </div>

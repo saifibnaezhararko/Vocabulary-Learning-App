@@ -1,0 +1,25 @@
+{% if mnemonics %}
+  <div class="stack" style="gap:10px;">
+    {% for mnemonic in mnemonics %}
+      <div class="card card--sunken" style="padding:13px 15px;">
+        <p class="small">{{ mnemonic.text }}</p>
+        <div class="row row--between mt-1">
+          <span class="tiny subtle">
+            by {{ mnemonic.author.username }}{% if mnemonic.author == user %} (you){% endif %} · {{ mnemonic.created_at|date:'j M Y' }}
+          </span>
+          <form hx-post="{% url 'vocabulary:vote_mnemonic' mnemonic.id %}"
+                hx-target="#mnemonics"
+                hx-swap="innerHTML">
+            {% csrf_token %}
+            <button type="submit" class="btn btn--quiet btn--sm"
+                    {% if mnemonic.has_voted %}disabled title="You already upvoted this"{% endif %}>
+              ▲ {{ mnemonic.votes }}
+            </button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="small subtle">No memory hooks yet — be the first to write one.</p>
+{% endif %}

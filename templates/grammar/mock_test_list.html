@@ -1,15 +1,38 @@
 {% extends "base.html" %}
-{% block title %}Mock Tests{% endblock %}
+{% block title %}Mock Tests — VocabPractice{% endblock %}
+
 {% block content %}
-<h1 class="text-3xl font-bold mb-6">Mock Tests</h1>
-<div class="space-y-4">
+<a class="small muted" href="{% url 'grammar:topic_list' %}">← Grammar</a>
+
+<div class="page-head mt-1">
+  <div>
+    <p class="eyebrow">Timed practice</p>
+    <h1>Mock tests</h1>
+    <p class="page-head__lede">
+      Full papers under exam conditions. Sitting a timed test is the only reliable way to
+      find out which rules survive pressure.
+    </p>
+  </div>
+</div>
+
+<div class="grid grid--cards">
   {% for test in tests %}
-    <a href="{% url 'grammar:mock_test_detail' test.slug %}" class="block p-5 bg-white dark:bg-gray-800 rounded-xl shadow">
-      <h2 class="font-bold">{{ test.title }}</h2>
-      <p class="text-sm text-gray-500">{{ test.exam_pattern|upper }} · {{ test.duration_minutes }} min</p>
+    <a class="pack-card" href="{% url 'grammar:mock_test_detail' test.slug %}">
+      <div class="row row--between">
+        <span class="badge badge--brand">{{ test.exam_pattern|upper }}</span>
+        {% if test.best_score is not None %}
+          <span class="badge badge--{% if test.best_score >= 60 %}success{% else %}warn{% endif %}">Best {{ test.best_score }}%</span>
+        {% endif %}
+      </div>
+      <h2 class="pack-card__title">{{ test.title }}</h2>
+      <span class="tiny subtle">{{ test.duration_minutes }} minutes · {{ test.question_count }} question{{ test.question_count|pluralize }}</span>
     </a>
   {% empty %}
-    <p>No mock tests available yet.</p>
+    <div class="empty" style="grid-column:1/-1;">
+      <span class="empty__icon">📝</span>
+      <p class="empty__title">No mock tests yet</p>
+      <p class="small">Seed the grammar module to add practice papers.</p>
+    </div>
   {% endfor %}
 </div>
 {% endblock %}

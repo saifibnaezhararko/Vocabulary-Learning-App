@@ -1,18 +1,84 @@
 {% extends "base.html" %}
-{% block title %}Review Due Words{% endblock %}
+{% block title %}Review — VocabPractice{% endblock %}
+
 {% block content %}
-<h1 class="text-3xl font-bold mb-6">Spaced Review</h1>
-<div class="grid md:grid-cols-2 gap-6">
-  {% for srs in due_words %}
-    <div class="p-4 bg-white dark:bg-gray-800 rounded-xl shadow">
-      <h3 class="font-bold">{{ srs.word.english }}</h3>
-      <p class="text-sm text-gray-500">Next review was due · Status: {{ srs.get_status_display }}</p>
-      <div class="mt-4" hx-get="{% url 'vocabulary:flashcard' srs.word.id %}" hx-trigger="load" hx-swap="innerHTML">
-        Loading flashcard...
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Spaced repetition</p>
+    <h1>Review session</h1>
+    <p class="page-head__lede">
+      {% if total %}
+        {{ total }} word{{ total|pluralize }} are due. Reveal each card, then grade yourself honestly —
+        the schedule only works if the grade is real.
+      {% else %}
+        Nothing is due right now.
+      {% endif %}
+    </p>
+  </div>
+  {% if total %}
+    <div class="row row--wrap">
+      <span class="badge badge--brand">{{ total }} due</span>
+      <a class="btn btn--ghost btn--sm" href="{% url 'vocabulary:rush_setup' %}?scope=due">⚡ Rush these</a>
+    </div>
+  {% endif %}
+</div>
+
+{% if due_words %}
+  <p class="small subtle mb-2">
+    Shortcuts: <kbd>space</kbd> flip · <kbd>1</kbd> again · <kbd>2</kbd> hard · <kbd>3</kbd> good · <kbd>4</kbd> easy
+  </p>
+  <div class="grid grid--2">
+    {% for srs in due_words %}
+      <section class="card">
+        <div class="row row--between mb-2">
+          <span class="badge badge--{% if srs.status == 'mastered' %}success{% elif srs.status == 'learning' %}warn{% else %}info{% endif %}">
+            {{ srs.get_status_display }}
+          </span>
+          <span class="tiny subtle">{{ srs.word.pack.get_category_display }} · {{ srs.accuracy }}% accurate</span>
+        </div>
+        <div hx-get="{% url 'vocabulary:flashcard' srs.word.id %}" hx-trigger="load" hx-swap="innerHTML">
+          <div class="flashcard"><span class="spinner"></span></div>
+        </div>
+      </section>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">
+    <div class="empty">
+      <span class="empty__icon">🎉</span>
+      <p class="empty__title">All caught up</p>
+      <p class="small">
+        No words are due for review. Learn new words from a pack, or run a speed drill to keep the streak alive.
+      </p>
+      <div class="row mt-1">
+        <a class="btn btn--primary" href="{% url 'vocabulary:pack_list' %}">Learn new words</a>
+        <a class="btn btn--ghost" href="{% url 'vocabulary:rush_setup' %}">⚡ Word Rush</a>
       </div>
     </div>
-  {% empty %}
-    <p>No words due for review. Check back tomorrow!</p>
-  {% endfor %}
-</div>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  /* Keyboard-drive the first unrated card on the page. */
+  document.addEventListener('keydown', function (event) {
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
+    var palette = document.getElementById('palette');
+    if (palette && !palette.hidden) return;
+
+    if (event.key === ' ') {
+      var face = document.querySelector('.flashcard:not(.flashcard--back)');
+      if (face) { event.preventDefault(); face.click(); }
+      return;
+    }
+
+    var ratings = { '1': 'again', '2': 'hard', '3': 'good', '4': 'easy' };
+    var rating = ratings[event.key];
+    if (!rating) return;
+
+    var button = document.querySelector('.rating__btn[value="' + rating + '"]');
+    if (button) { event.preventDefault(); button.click(); }
+  });
+</script>
 {% endblock %}

@@ -1,0 +1,5 @@
+{% if req.status == 'shipped' %}<span class="badge badge--success">✓ Shipped</span>
+{% elif req.status == 'in_progress' %}<span class="badge badge--warn">Building now</span>
+{% elif req.status == 'planned' %}<span class="badge badge--info">Planned</span>
+{% elif req.status == 'declined' %}<span class="badge badge--danger">Not planned</span>
+{% else %}<span class="badge badge--outline">Open</span>{% endif %}

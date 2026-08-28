@@ -1,35 +1,76 @@
 {% extends "base.html" %}
 {% block title %}{{ pack.title }} — VocabPractice{% endblock %}
+
 {% block content %}
-<div class="mb-6">
-  <a href="{% url 'vocabulary:pack_list' %}" class="text-blue-600">← Back to packs</a>
-  <h1 class="text-3xl font-bold mt-2">{{ pack.title }}</h1>
-  <p class="text-gray-500">{{ pack.description }}</p>
-</div>
+<a class="small muted" href="{% url 'vocabulary:pack_list' %}">← All packs</a>
 
-<div class="flex flex-wrap gap-3 mb-8">
-  <a href="{% url 'quizzes:start' pack.slug %}?type=active_recall" class="bg-blue-600 text-white px-4 py-2 rounded-lg">Active Recall Quiz</a>
-  <a href="{% url 'quizzes:start' pack.slug %}?type=contextual" class="bg-indigo-600 text-white px-4 py-2 rounded-lg">Contextual Quiz</a>
-  <a href="{% url 'quizzes:start' pack.slug %}?type=synonym" class="bg-purple-600 text-white px-4 py-2 rounded-lg">Synonym Quiz</a>
-  <a href="{% url 'quizzes:start' pack.slug %}?type=antonym" class="bg-pink-600 text-white px-4 py-2 rounded-lg">Antonym Quiz</a>
-</div>
-
-<div class="grid md:grid-cols-2 gap-4">
-  {% for word in words %}
-    <div class="p-4 bg-white dark:bg-gray-800 rounded-xl shadow flex justify-between items-start">
-      <div>
-        <h3 class="font-bold text-lg">{{ word.english }}</h3>
-        <p class="text-gray-500 text-sm">{{ word.bengali_meaning|truncatechars:50 }}</p>
-        <a href="{% url 'vocabulary:flashcard' word.id %}" class="text-blue-600 text-sm mt-2 inline-block">Flashcard →</a>
-      </div>
-      <div id="bookmark-{{ word.id }}">
-        {% if word.id in bookmarked_ids %}
-          {% include "vocabulary/partials/bookmark_button.html" with word=word bookmarked=True %}
-        {% else %}
-          {% include "vocabulary/partials/bookmark_button.html" with word=word bookmarked=False %}
-        {% endif %}
-      </div>
+<div class="page-head mt-1">
+  <div>
+    <p class="eyebrow">{{ pack.get_category_display }}</p>
+    <h1>{{ pack.title }}</h1>
+    <p class="page-head__lede">{{ pack.description }}</p>
+    <div class="row row--wrap mt-1">
+      <span class="badge">{{ words|length }} words</span>
+      <span class="badge">{{ studied }} studied</span>
+      {% if progress and progress.attempts %}
+        <span class="badge badge--{% if progress.is_passed %}success{% else %}warn{% endif %}">
+          Best {{ progress.best_score }}% · {{ progress.attempts }} attempt{{ progress.attempts|pluralize }}
+        </span>
+      {% endif %}
     </div>
+  </div>
+</div>
+
+<section class="card mb-3">
+  <div class="card__head"><h2 class="card__title">Test yourself</h2></div>
+  <div class="row row--wrap">
+    <a class="btn btn--primary" href="{% url 'quizzes:start' pack.slug %}?type=active_recall">Meaning quiz</a>
+    <a class="btn btn--ghost" href="{% url 'quizzes:start' pack.slug %}?type=contextual">Fill in the blank</a>
+    <a class="btn btn--ghost" href="{% url 'quizzes:start' pack.slug %}?type=synonym">Synonyms</a>
+    {% if has_antonyms %}
+      <a class="btn btn--ghost" href="{% url 'quizzes:start' pack.slug %}?type=antonym">Antonyms</a>
+    {% endif %}
+    <span class="spacer"></span>
+    <a class="btn btn--quiet btn--sm" href="{% url 'vocabulary:learn_mode' %}?scope={{ pack.category }}">🎓 Learn Mode</a>
+    <a class="btn btn--quiet btn--sm" href="{% url 'vocabulary:rush_setup' %}">⚡ Rush</a>
+  </div>
+  <p class="tiny subtle mt-2">
+    Score {{ pack.unlock_threshold }}% or better to unlock the next pack in this track.
+  </p>
+</section>
+
+<h2 class="mb-2">Words in this pack</h2>
+<div class="grid grid--2">
+  {% for word in words %}
+    <article class="word-card" data-status="{{ word.srs_status }}">
+      <div class="word-card__top">
+        <div style="min-width:0;">
+          <a class="word-card__word" href="{% url 'vocabulary:word_detail' word.id %}">{{ word.english }}</a>
+          <p class="word-card__bn bn">{{ word.bengali_meaning }}</p>
+        </div>
+        <div class="row" style="gap:4px;flex-shrink:0;">
+          <button type="button" class="btn btn--icon" data-speak="{{ word.english }}" aria-label="Pronounce {{ word.english }}">🔊</button>
+          <span id="bookmark-{{ word.id }}">
+            {% include "vocabulary/partials/bookmark_button.html" with word=word bookmarked=word.is_bookmarked %}
+          </span>
+        </div>
+      </div>
+      {% if word.english_meaning %}
+        <p class="word-card__en">{{ word.english_meaning|truncatechars:110 }}</p>
+      {% endif %}
+      <div class="word-card__foot">
+        <span class="badge">{{ word.get_part_of_speech_display }}</span>
+        {% if word.srs_status != 'new' %}
+          <span class="badge badge--{% if word.srs_status == 'mastered' %}success{% elif word.srs_status == 'learning' %}warn{% else %}info{% endif %}">
+            {{ word.srs_status|title }}
+          </span>
+        {% endif %}
+        <span class="spacer"></span>
+        <a class="small" href="{% url 'vocabulary:word_detail' word.id %}">Details →</a>
+      </div>
+    </article>
+  {% empty %}
+    <p class="muted">This pack has no words yet.</p>
   {% endfor %}
 </div>
 {% endblock %}

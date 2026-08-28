@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block title %}Progress — VocabPractice{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Analytics</p>
+    <h1>◐ Your progress</h1>
+    <p class="page-head__lede">
+      {{ stats.tracked }} of {{ stats.total_words }} words are in your rotation
+      ({{ stats.coverage_percent }}% coverage), with {{ stats.reviews }} reviews logged.
+    </p>
+  </div>
+  <a class="btn btn--ghost btn--sm" href="{% url 'vocabulary:achievements' %}">🏅 Trophy case</a>
+</div>
+
+<div class="grid grid--4 mb-3">
+  <div class="stat stat--mastered">
+    <p class="stat__label">Mastered</p>
+    <p class="stat__value">{{ stats.mastered }}</p>
+    <p class="stat__meta">{{ stats.mastery_percent }}% of the bank</p>
+  </div>
+  <div class="stat stat--review">
+    <p class="stat__label">Accuracy</p>
+    <p class="stat__value">{{ stats.accuracy }}%</p>
+    <p class="stat__meta">{{ stats.correct }} of {{ stats.reviews }} correct</p>
+  </div>
+  <div class="stat stat--streak">
+    <p class="stat__label">Current streak</p>
+    <p class="stat__value">{{ stats.current_streak }}</p>
+    <p class="stat__meta">Longest: {{ stats.longest_streak }} day{{ stats.longest_streak|pluralize }}</p>
+  </div>
+  <div class="stat stat--learning">
+    <p class="stat__label">Untouched</p>
+    <p class="stat__value">{{ stats.untouched }}</p>
+    <p class="stat__meta">Words not yet started</p>
+  </div>
+</div>
+
+<div class="grid grid--2 mb-3">
+  <section class="card">
+    <div class="card__head">
+      <h2 class="card__title">Reviews, last 30 days</h2>
+      {% if max_day %}<span class="tiny subtle">Peak: {{ max_day }}</span>{% endif %}
+    </div>
+    {% if max_day %}
+      <div class="bars" role="img" aria-label="Daily review counts for the last 30 days">
+        {% for day in days %}
+          <div class="bars__bar"
+               data-empty="{% if not day.reviews %}1{% else %}0{% endif %}"
+               style="height:{% widthratio day.reviews max_day 100 %}%;"
+               title="{{ day.date|date:'j M' }} — {{ day.reviews }} review{{ day.reviews|pluralize }}"></div>
+        {% endfor %}
+      </div>
+      <div class="row row--between mt-1">
+        <span class="tiny subtle">{{ days.0.date|date:'j M' }}</span>
+        <span class="tiny subtle">Today</span>
+      </div>
+    {% else %}
+      <div class="empty" style="padding:28px 12px;">
+        <span class="empty__icon">📊</span>
+        <p class="small">No reviews logged in the last 30 days.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">Knowledge mix</h2></div>
+    <div class="stack" style="gap:12px;">
+      {% with total=stats.tracked|default:1 %}
+        <div>
+          <div class="row row--between"><span class="small">Mastered</span><span class="small strong">{{ stats.mastered }}</span></div>
+          <div class="progress"><div class="progress__bar progress__bar--success" style="width:{% widthratio stats.mastered total 100 %}%;"></div></div>
+        </div>
+        <div>
+          <div class="row row--between"><span class="small">Doing well</span><span class="small strong">{{ stats.review }}</span></div>
+          <div class="progress"><div class="progress__bar" style="width:{% widthratio stats.review total 100 %}%;"></div></div>
+        </div>
+        <div>
+          <div class="row row--between"><span class="small">Needs practice</span><span class="small strong">{{ stats.learning }}</span></div>
+          <div class="progress"><div class="progress__bar progress__bar--warn" style="width:{% widthratio stats.learning total 100 %}%;"></div></div>
+        </div>
+        <div>
+          <div class="row row--between"><span class="small">Just started</span><span class="small strong">{{ stats.new }}</span></div>
+          <div class="progress"><div class="progress__bar" style="width:{% widthratio stats.new total 100 %}%;background:var(--border-strong);"></div></div>
+        </div>
+      {% endwith %}
+    </div>
+    <div class="heatmap mt-3" role="img" aria-label="Activity heatmap">
+      {% for week in heatmap %}
+        <div class="heatmap__week">
+          {% for day in week %}
+            <div class="heatmap__day" data-level="{{ day.level }}"
+                 title="{{ day.date|date:'j M Y' }} — {{ day.count }} review{{ day.count|pluralize }}"></div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+{# ---- Leeches ---- #}
+<section class="card mb-3">
+  <div class="card__head">
+    <h2 class="card__title">🩸 Leeches — words that keep escaping</h2>
+    {% if leeches %}
+      <div class="row">
+        <a class="btn btn--quiet btn--sm" href="{% url 'vocabulary:export_words' %}?scope=weak">⬇ Export</a>
+        <a class="btn btn--primary btn--sm" href="{% url 'vocabulary:rush_play' %}?scope=weak">⚡ Drill these</a>
+      </div>
+    {% endif %}
+  </div>
+  {% if leeches %}
+    <p class="small muted mb-2">
+      Reviewed at least three times and still under 60% accurate. These eat the most
+      study time for the least return — attack them deliberately rather than waiting for the schedule.
+    </p>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Word</th><th>Meaning</th><th>Accuracy</th><th>Reviews</th><th>Lapses</th></tr>
+        </thead>
+        <tbody>
+          {% for srs in leeches %}
+            <tr>
+              <td><a class="strong" href="{% url 'vocabulary:word_detail' srs.word.id %}">{{ srs.word.english }}</a></td>
+              <td class="bn">{{ srs.word.bengali_meaning|truncatechars:40 }}</td>
+              <td><span class="badge badge--danger">{{ srs.accuracy }}%</span></td>
+              <td>{{ srs.total_reviews }}</td>
+              <td>{{ srs.lapses }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty" style="padding:28px 12px;">
+      <span class="empty__icon">✨</span>
+      <p class="empty__title">No leeches</p>
+      <p class="small">Nothing is stuck below 60% accuracy. Keep it that way.</p>
+    </div>
+  {% endif %}
+</section>
+
+<div class="grid grid--2">
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">Pack progress</h2></div>
+    {% if packs %}
+      <div class="stack" style="gap:11px;">
+        {% for item in packs %}
+          <div>
+            <div class="row row--between">
+              <a class="small strong" href="{% url 'vocabulary:pack_detail' item.pack.slug %}">{{ item.pack.title }}</a>
+              <span class="small {% if item.progress.is_passed %}strong{% else %}muted{% endif %}">{{ item.progress.best_score }}%</span>
+            </div>
+            <div class="progress">
+              <div class="progress__bar {% if item.progress.is_passed %}progress__bar--success{% endif %}"
+                   style="width:{{ item.progress.best_score }}%;"></div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="small muted">Take a pack quiz to start tracking pack progress.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">Recent quizzes</h2></div>
+    {% if sessions %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Pack</th><th>Type</th><th>Score</th><th>When</th></tr></thead>
+          <tbody>
+            {% for session in sessions %}
+              <tr>
+                <td>{{ session.pack.title|truncatechars:24 }}</td>
+                <td class="tiny">{{ session.get_quiz_type_display }}</td>
+                <td>
+                  <span class="badge badge--{% if session.passed %}success{% else %}warn{% endif %}">{{ session.score_percent }}%</span>
+                </td>
+                <td class="tiny subtle">{{ session.completed_at|date:'j M' }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="small muted">No completed quizzes yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

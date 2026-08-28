@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Idea board — VocabPractice{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Feature requests</p>
+    <h1>💡 Idea board</h1>
+    <p class="page-head__lede">
+      Ask for the feature you want, and upvote the ones you would use. The most-voted open
+      requests are the ones that get built next.
+    </p>
+  </div>
+  <a class="btn btn--primary" href="#new-request">Request a feature</a>
+</div>
+
+<div class="row mb-3" style="gap:8px;flex-wrap:wrap;">
+  <div class="chips">
+    <a class="chip {% if not active_status and not mine %}chip--active{% endif %}"
+       href="{% url 'feedback:feature_list' %}?sort={{ sort }}">
+      All <span class="chip__count">{{ counts.all }}</span>
+    </a>
+    {% for value, label in statuses %}
+      <a class="chip {% if active_status == value %}chip--active{% endif %}"
+         href="{% url 'feedback:feature_list' %}?status={{ value }}&sort={{ sort }}">{{ label }}</a>
+    {% endfor %}
+    <a class="chip {% if mine %}chip--active{% endif %}"
+       href="{% url 'feedback:feature_list' %}?mine=1&sort={{ sort }}">
+      Mine <span class="chip__count">{{ counts.mine }}</span>
+    </a>
+  </div>
+  <div class="spacer"></div>
+  <div class="segmented" role="group" aria-label="Sort requests">
+    <a class="segmented__item {% if sort == 'top' %}segmented__item--active{% endif %}"
+       href="{% url 'feedback:feature_list' %}?sort=top{% if active_status %}&status={{ active_status }}{% endif %}{% if mine %}&mine=1{% endif %}">Most voted</a>
+    <a class="segmented__item {% if sort == 'new' %}segmented__item--active{% endif %}"
+       href="{% url 'feedback:feature_list' %}?sort=new{% if active_status %}&status={{ active_status }}{% endif %}{% if mine %}&mine=1{% endif %}">Newest</a>
+    <a class="segmented__item {% if sort == 'status' %}segmented__item--active{% endif %}"
+       href="{% url 'feedback:feature_list' %}?sort=status{% if active_status %}&status={{ active_status }}{% endif %}{% if mine %}&mine=1{% endif %}">By status</a>
+  </div>
+</div>
+
+<div class="stack mb-3">
+  {% for req in requests %}
+    <article class="idea {% if req.user_id == user.id %}idea--mine{% endif %}">
+      <div id="vote-{{ req.id }}">
+        {% include "feedback/partials/vote_button.html" %}
+      </div>
+      <div class="idea__body">
+        <h2 class="idea__title">
+          <a href="{% url 'feedback:feature_detail' req.id %}">{{ req.title }}</a>
+        </h2>
+        <p class="idea__desc">{{ req.description }}</p>
+        <div class="idea__meta">
+          {% include "feedback/partials/status_badge.html" %}
+          <span class="badge badge--outline">{{ req.get_area_display }}</span>
+          <span class="tiny subtle">
+            {% if req.user_id == user.id %}You{% else %}{{ req.user.profile.name|default:req.user.username }}{% endif %}
+            · {{ req.created_at|date:'j M Y' }}
+          </span>
+        </div>
+      </div>
+    </article>
+  {% empty %}
+    <div class="empty">
+      <p class="empty__icon" aria-hidden="true">💡</p>
+      <p class="empty__title">Nothing here yet</p>
+      <p class="small muted">
+        {% if mine %}You have not posted a request yet.{% elif active_status %}No requests with that status.{% else %}Be the first to ask for something.{% endif %}
+      </p>
+    </div>
+  {% endfor %}
+</div>
+
+<section class="card" id="new-request">
+  <div class="card__head"><h2 class="card__title">Request a feature</h2></div>
+  <p class="small muted mb-3">
+    One idea per request — a focused request collects votes far better than a wishlist.
+    Have a bug or a wrong meaning instead? <a href="{% url 'feedback:feedback_home' %}">Send feedback</a>.
+  </p>
+
+  <form method="post" action="{% url 'feedback:feature_create' %}">
+    {% csrf_token %}
+    <div class="grid grid--2">
+      <div class="field">
+        <label class="label" for="title">Title</label>
+        <input class="input" type="text" id="title" name="title" maxlength="120" required
+               placeholder="Let me review only my bookmarked words">
+      </div>
+      <div class="field">
+        <label class="label" for="area">Part of the app</label>
+        <select class="select" id="area" name="area">
+          {% for value, label in areas %}
+            <option value="{{ value }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label class="label" for="description">What should it do?</label>
+      <textarea class="textarea" id="description" name="description" maxlength="2000" required
+                placeholder="Describe the problem you hit and what would solve it."></textarea>
+      <p class="help">Say what you were trying to do — the problem is more useful to us than the solution.</p>
+    </div>
+    <button class="btn btn--primary" type="submit">Post request</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+<form hx-post="{% url 'vocabulary:save_bookmark_note' bookmark.word_id %}"
+      hx-target="this"
+      hx-swap="outerHTML">
+  {% csrf_token %}
+  <div class="field" style="margin-bottom:8px;">
+    <label class="label" for="note-{{ bookmark.word_id }}">Your note</label>
+    <textarea class="textarea" id="note-{{ bookmark.word_id }}" name="note"
+              style="min-height:70px;"
+              placeholder="Why is this word tricky for you?">{{ bookmark.note }}</textarea>
+  </div>
+  <div class="row">
+    <button class="btn btn--quiet btn--sm" type="submit">Save note</button>
+    {% if saved %}<span class="badge badge--success">Saved</span>{% endif %}
+  </div>
+</form>

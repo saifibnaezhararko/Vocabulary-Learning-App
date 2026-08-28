@@ -1,28 +1,106 @@
 {% extends "base.html" %}
-{% block title %}VocabPractice — Master English Vocabulary{% endblock %}
-{% block content %}
-<section class="text-center py-16">
-  <h1 class="text-4xl md:text-5xl font-bold mb-4">Master English with Science</h1>
-  <p class="text-lg text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto">
-    Active recall, spaced repetition, and contextual learning — inspired by vocabpractice.com.
-  </p>
-  <div class="flex gap-4 justify-center">
-    <a href="{% url 'accounts:register' %}" class="bg-blue-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-blue-700">Get Started</a>
-    <a href="{% url 'accounts:login' %}" class="border border-blue-600 text-blue-600 px-6 py-3 rounded-xl font-semibold hover:bg-blue-50 dark:hover:bg-gray-800">Login</a>
-  </div>
-</section>
-<section class="grid md:grid-cols-3 gap-6 mt-8">
-  <div class="p-6 bg-white dark:bg-gray-800 rounded-xl shadow">
-    <h3 class="font-bold text-lg mb-2">Active Recall</h3>
-    <p class="text-gray-600 dark:text-gray-300">Flashcards with TTS pronunciation and instant Bengali meanings.</p>
-  </div>
-  <div class="p-6 bg-white dark:bg-gray-800 rounded-xl shadow">
-    <h3 class="font-bold text-lg mb-2">Spaced Repetition</h3>
-    <p class="text-gray-600 dark:text-gray-300">Review words at 1, 3, 7, and 30-day intervals based on performance.</p>
-  </div>
-  <div class="p-6 bg-white dark:bg-gray-800 rounded-xl shadow">
-    <h3 class="font-bold text-lg mb-2">Contextual Quizzes</h3>
-    <p class="text-gray-600 dark:text-gray-300">Fill-in-the-blank and synonym/antonym tests with instant feedback.</p>
-  </div>
-</section>
+{% block title %}VocabPractice — GRE &amp; IELTS vocabulary that actually sticks{% endblock %}
+
+{% block anon_content %}
+<header class="topbar" style="position:static;">
+  <a class="brand" href="{% url 'vocabulary:home' %}" style="padding:0;">
+    <span class="brand__mark">V</span><span>VocabPractice</span>
+  </a>
+  <div class="topbar__spacer"></div>
+  <button type="button" class="btn btn--icon theme-toggle" data-theme-toggle aria-label="Toggle colour theme" title="Toggle theme"><span class="theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true">☀</span><span class="theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true">☾</span></button>
+  <a class="btn btn--ghost btn--sm" href="{% url 'accounts:login' %}">Log in</a>
+  <a class="btn btn--primary btn--sm" href="{% url 'accounts:register' %}">Get started</a>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <span class="badge badge--brand">{{ word_total }} words · {{ pack_total }} packs · Free</span>
+    <h1 class="hero__title">
+      Vocabulary that <span class="hero__gradient">actually sticks</span>
+    </h1>
+    <p class="hero__lede">
+      GRE and IELTS words with Bengali meanings, scheduled by the same spaced-repetition
+      algorithm Anki uses — so you review each word at the exact moment you are about to forget it.
+    </p>
+    <div class="row row--wrap" style="justify-content:center;">
+      <a class="btn btn--primary btn--lg" href="{% url 'accounts:register' %}">Start learning free</a>
+      <a class="btn btn--ghost btn--lg" href="{% url 'accounts:login' %}">I have an account</a>
+    </div>
+
+    {% if sample_words %}
+      <div class="marquee mt-3">
+        {% for word in sample_words %}
+          <span class="chip">{{ word.english }} <span class="bn subtle">{{ word.bengali_meaning|truncatechars:20 }}</span></span>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="content" style="padding-top:0;">
+    <div class="grid grid--3">
+      <article class="feature">
+        <div class="feature__icon">🧠</div>
+        <h3>SM-2 spaced repetition</h3>
+        <p class="small muted">
+          Every word carries its own ease factor. Easy words drift out to months;
+          the ones you keep missing stay in your face until they don't.
+        </p>
+      </article>
+      <article class="feature">
+        <div class="feature__icon">🇧🇩</div>
+        <h3>Bengali meanings</h3>
+        <p class="small muted">
+          Every one of the {{ word_total }} words carries a Bengali gloss, synonyms,
+          antonyms and a real example sentence — not a bare dictionary dump.
+        </p>
+      </article>
+      <article class="feature">
+        <div class="feature__icon">⚡</div>
+        <h3>Six practice modes</h3>
+        <p class="small muted">
+          Flashcards, Learn Mode, Word Rush, Dictation, Match and four quiz types —
+          because recall beats rereading, whatever the format.
+        </p>
+      </article>
+      <article class="feature">
+        <div class="feature__icon">⚘</div>
+        <h3>Root families</h3>
+        <p class="small muted">
+          Learn <em>bene-</em> once and you get benefit, benign and benevolent free.
+          Sixty Latin and Greek roots, grouped automatically.
+        </p>
+      </article>
+      <article class="feature">
+        <div class="feature__icon">🔥</div>
+        <h3>Streaks, XP and badges</h3>
+        <p class="small muted">
+          Daily goals, levels and a trophy case. The algorithm decides what you see;
+          the game decides whether you show up.
+        </p>
+      </article>
+      <article class="feature">
+        <div class="feature__icon">🗂️</div>
+        <h3>Your own decks</h3>
+        <p class="small muted">
+          Write your own cards and memory hooks, or export any list to CSV
+          and take it straight into Anki.
+        </p>
+      </article>
+    </div>
+
+    <section class="panel-hero mt-4" style="text-align:center;">
+      <h2 style="font-size:clamp(1.4rem,3.4vw,2rem);">Ready to build a real word bank?</h2>
+      <p class="mt-1" style="opacity:.9;max-width:52ch;margin-inline:auto;">
+        {{ word_total }} curated GRE and IELTS words, free, with no ads and no daily card limit.
+      </p>
+      <a class="btn btn--lg mt-2" href="{% url 'accounts:register' %}" style="background:#fff;color:var(--brand-700);">
+        Create your free account
+      </a>
+    </section>
+
+    <p class="center tiny subtle mt-4">
+      Word lists derived from the Academic Word List (Coxhead) and public GRE high-frequency lists.
+    </p>
+  </section>
+</main>
 {% endblock %}

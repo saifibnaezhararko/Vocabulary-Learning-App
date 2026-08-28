@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+{% block title %}Word Rush — VocabPractice{% endblock %}
+
+{% block content %}
+<div class="quiz-shell" id="rush" data-finish-url="{% url 'vocabulary:rush_finish' %}">
+
+  {# ---- Countdown ---- #}
+  <div id="rush-countdown" class="card" style="text-align:center;padding:56px 20px;">
+    <p class="eyebrow">Word Rush</p>
+    <p id="countdown-number" style="font-family:var(--font-display);font-size:5rem;font-weight:750;line-height:1;">3</p>
+    <p class="muted">Pick the correct Bengali meaning. Keys <kbd>1</kbd>–<kbd>4</kbd> work too.</p>
+  </div>
+
+  {# ---- Game ---- #}
+  <div id="rush-game" hidden>
+    <div class="rush-hud mb-3">
+      <div class="rush-hud__cell">
+        <span class="rush-hud__label">Time</span>
+        <span class="rush-hud__value" id="rush-time">60</span>
+      </div>
+      <div class="rush-hud__cell">
+        <span class="rush-hud__label">Score</span>
+        <span class="rush-hud__value" id="rush-score">0</span>
+      </div>
+      <div class="rush-hud__cell">
+        <span class="rush-hud__label">Streak</span>
+        <span class="rush-hud__value" id="rush-streak">0</span>
+      </div>
+      <div id="rush-combo-slot"></div>
+    </div>
+
+    <div class="progress mb-3"><div class="progress__bar" id="rush-progress" style="width:100%;"></div></div>
+
+    <div class="card">
+      <p class="tiny subtle mb-1">What does this mean?</p>
+      <h2 class="flashcard__word" id="rush-word" style="font-size:clamp(1.8rem,5vw,2.6rem);">—</h2>
+      <div class="stack mt-3" style="gap:9px;" id="rush-options"></div>
+    </div>
+  </div>
+
+  {# ---- Result ---- #}
+  <div id="rush-result" hidden>
+    <div class="card" style="text-align:center;">
+      <p class="eyebrow">Time!</p>
+      <p id="result-title" style="font-family:var(--font-display);font-size:3.2rem;font-weight:750;line-height:1;">0</p>
+      <p class="muted">points</p>
+      <div class="row row--wrap mt-2" style="justify-content:center;" id="result-badges"></div>
+      <div class="grid grid--3 mt-3">
+        <div class="stat stat--mastered">
+          <p class="stat__label">Correct</p>
+          <p class="stat__value" id="result-correct">0</p>
+        </div>
+        <div class="stat stat--learning">
+          <p class="stat__label">Missed</p>
+          <p class="stat__value" id="result-wrong">0</p>
+        </div>
+        <div class="stat stat--streak">
+          <p class="stat__label">Best combo</p>
+          <p class="stat__value" id="result-combo">0</p>
+        </div>
+      </div>
+      <div class="row mt-3" style="justify-content:center;">
+        <a class="btn btn--primary" href="{% url 'vocabulary:rush_play' %}?scope={{ scope }}">Play again</a>
+        <a class="btn btn--ghost" href="{% url 'vocabulary:rush_setup' %}">Change pool</a>
+        <a class="btn btn--quiet" href="{% url 'vocabulary:dashboard' %}">Dashboard</a>
+      </div>
+    </div>
+
+    <section class="card mt-3" id="result-review-wrap" hidden>
+      <div class="card__head"><h2 class="card__title">Words you missed</h2></div>
+      <div class="stack" id="result-review" style="gap:8px;"></div>
+    </section>
+  </div>
+</div>
+
+<script id="rush-data" type="application/json">{{ questions_json|safe }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  "use strict";
+
+  var questions = JSON.parse(document.getElementById("rush-data").textContent);
+  if (!questions.length) {
+    document.getElementById("rush-countdown").innerHTML =
+      '<p class="empty__icon">📭</p><p class="empty__title">No words in this pool</p>' +
+      '<p class="small muted">Pick a different pool to play.</p>';
+    return;
+  }
+
+  var ROUND_SECONDS = 60;
+  var WRONG_PENALTY = 2;
+
+  var root = document.getElementById("rush");
+  var els = {
+    countdown: document.getElementById("rush-countdown"),
+    countNumber: document.getElementById("countdown-number"),
+    game: document.getElementById("rush-game"),
+    result: document.getElementById("rush-result"),
+    time: document.getElementById("rush-time"),
+    score: document.getElementById("rush-score"),
+    streak: document.getElementById("rush-streak"),
+    comboSlot: document.getElementById("rush-combo-slot"),
+    progress: document.getElementById("rush-progress"),
+    word: document.getElementById("rush-word"),
+    options: document.getElementById("rush-options"),
+  };
+
+  var index = 0;
+  var score = 0;
+  var streak = 0;
+  var bestCombo = 0;
+  var correctCount = 0;
+  var wrongCount = 0;
+  var remaining = ROUND_SECONDS;
+  var askedAt = 0;
+  var locked = false;
+  var timer = null;
+  var answers = [];
+  var missed = [];
+
+  /* ---------------------------------------------------------- countdown */
+
+  var ticks = 3;
+  els.countNumber.textContent = ticks;
+  var countdownTimer = setInterval(function () {
+    ticks -= 1;
+    if (ticks > 0) {
+      els.countNumber.textContent = ticks;
+    } else {
+      clearInterval(countdownTimer);
+      els.countNumber.textContent = "Go!";
+      setTimeout(start, 380);
+    }
+  }, 700);
+
+  function start() {
+    els.countdown.hidden = true;
+    els.game.hidden = false;
+    ask();
+    timer = setInterval(tick, 1000);
+  }
+
+  function tick() {
+    remaining -= 1;
+    paintTime();
+    if (remaining <= 0) finish();
+  }
+
+  function paintTime() {
+    var shown = Math.max(remaining, 0);
+    els.time.textContent = shown;
+    els.time.classList.toggle("rush-timer--low", shown <= 10);
+    els.progress.style.width = (100 * shown / ROUND_SECONDS) + "%";
+  }
+
+  /* ------------------------------------------------------------ rounds */
+
+  function ask() {
+    if (index >= questions.length) {
+      finish();
+      return;
+    }
+    locked = false;
+    var question = questions[index];
+    askedAt = Date.now();
+    els.word.textContent = question.english;
+
+    els.options.innerHTML = "";
+    question.options.forEach(function (option, position) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "option";
+      button.innerHTML =
+        '<span class="option__key">' + (position + 1) + "</span>" +
+        '<span class="bn">' + escapeHtml(option) + "</span>";
+      button.addEventListener("click", function () {
+        answer(option, button);
+      });
+      els.options.appendChild(button);
+    });
+  }
+
+  function answer(chosen, button) {
+    if (locked) return;
+    locked = true;
+
+    var question = questions[index];
+    var isCorrect = chosen === question.bengali;
+    var buttons = els.options.querySelectorAll(".option");
+
+    buttons.forEach(function (node) {
+      node.disabled = true;
+      var text = node.querySelector(".bn").textContent;
+      if (text === question.bengali) node.classList.add("option--correct");
+      else if (node === button) node.classList.add("option--wrong");
+    });
+
+    answers.push({
+      id: question.id,
+      correct: isCorrect,
+      ms: Date.now() - askedAt,
+    });
+
+    if (isCorrect) {
+      streak += 1;
+      bestCombo = Math.max(bestCombo, streak);
+      correctCount += 1;
+      score += 10 * multiplier();
+    } else {
+      wrongCount += 1;
+      streak = 0;
+      remaining = Math.max(remaining - WRONG_PENALTY, 0);
+      missed.push(question);
+      paintTime();
+    }
+
+    paintHud();
+    index += 1;
+    setTimeout(function () {
+      if (remaining > 0) ask();
+      else finish();
+    }, isCorrect ? 260 : 620);
+  }
+
+  function multiplier() {
+    return 1 + Math.floor(streak / 5);
+  }
+
+  function paintHud() {
+    els.score.textContent = score;
+    els.streak.textContent = streak;
+    var factor = multiplier();
+    els.comboSlot.innerHTML =
+      factor > 1 ? '<span class="combo">🔥 ×' + factor + "</span>" : "";
+  }
+
+  /* ------------------------------------------------------------ finish */
+
+  function finish() {
+    if (timer) clearInterval(timer);
+    timer = null;
+    els.game.hidden = true;
+    els.result.hidden = false;
+
+    document.getElementById("result-title").textContent = score;
+    document.getElementById("result-correct").textContent = correctCount;
+    document.getElementById("result-wrong").textContent = wrongCount;
+    document.getElementById("result-combo").textContent = bestCombo;
+
+    if (missed.length) {
+      document.getElementById("result-review-wrap").hidden = false;
+      document.getElementById("result-review").innerHTML = missed
+        .map(function (question) {
+          return (
+            '<div class="row row--between" style="padding-bottom:8px;border-bottom:1px solid var(--border);">' +
+            '<a class="strong" href="/words/' + question.id + '/">' + escapeHtml(question.english) + "</a>" +
+            '<span class="small bn subtle">' + escapeHtml(question.bengali) + "</span></div>"
+          );
+        })
+        .join("");
+    }
+
+    fetch(root.dataset.finishUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": getCookie("csrftoken"),
+      },
+      body: JSON.stringify({ score: score, answers: answers }),
+    })
+      .then(function (response) {
+        return response.ok ? response.json() : null;
+      })
+      .then(function (data) {
+        if (!data) return;
+        var chips = [];
+        if (data.is_best) chips.push('<span class="badge badge--warn">🏆 New personal best</span>');
+        else chips.push('<span class="badge">Best: ' + data.best + "</span>");
+        chips.push('<span class="badge badge--brand">+' + data.xp_earned + " XP</span>");
+        if (data.goal_hit) chips.push('<span class="badge badge--success">🎯 Daily goal met</span>');
+        (data.badges || []).forEach(function (badge) {
+          chips.push('<span class="badge badge--success">' + badge.icon + " " + escapeHtml(badge.title) + "</span>");
+        });
+        document.getElementById("result-badges").innerHTML = chips.join("");
+      })
+      .catch(function () {});
+  }
+
+  /* ------------------------------------------------------------- utils */
+
+  document.addEventListener("keydown", function (event) {
+    if (els.game.hidden || locked) return;
+    var position = parseInt(event.key, 10);
+    if (position >= 1 && position <= 4) {
+      var button = els.options.querySelectorAll(".option")[position - 1];
+      if (button) {
+        event.preventDefault();
+        button.click();
+      }
+    }
+  });
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (char) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+    });
+  }
+
+  function getCookie(name) {
+    var match = document.cookie.match("(^|;)\\s*" + name + "\\s*=\\s*([^;]+)");
+    return match ? decodeURIComponent(match.pop()) : "";
+  }
+})();
+</script>
+{% endblock %}

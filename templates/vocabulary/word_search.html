@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Dictionary — VocabPractice{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Dictionary</p>
+    <h1>Search every word</h1>
+    <p class="page-head__lede">
+      Search in English or Bengali, then filter by exam, part of speech, or how well you know it.
+    </p>
+  </div>
+  <div class="row row--wrap">
+    <a class="btn btn--ghost btn--sm" href="{% url 'vocabulary:export_words' %}?scope=all">⬇ Export CSV</a>
+  </div>
+</div>
+
+<form class="card mb-3"
+      hx-get="{% url 'vocabulary:word_search' %}"
+      hx-target="#results"
+      hx-swap="innerHTML"
+      hx-trigger="submit, change from:select, keyup changed delay:280ms from:input[name='q']"
+      hx-push-url="true"
+      hx-indicator="#search-spinner">
+  <div class="field" style="margin-bottom:12px;">
+    <label class="label" for="q">Search</label>
+    <input class="input" type="search" id="q" name="q" value="{{ query }}"
+           placeholder="e.g. ephemeral, ক্ষণস্থায়ী, or a definition…" autocomplete="off">
+  </div>
+  <div class="grid grid--3" style="gap:12px;">
+    <div class="field" style="margin:0;">
+      <label class="label" for="category">Exam / level</label>
+      <select class="select" id="category" name="category">
+        <option value="">All</option>
+        {% for value, label in categories %}
+          <option value="{{ value }}" {% if selected.category == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field" style="margin:0;">
+      <label class="label" for="pos">Part of speech</label>
+      <select class="select" id="pos" name="pos">
+        <option value="">All</option>
+        {% for value, label in parts_of_speech %}
+          <option value="{{ value }}" {% if selected.pos == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field" style="margin:0;">
+      <label class="label" for="status">Your status</label>
+      <select class="select" id="status" name="status">
+        <option value="">Any</option>
+        <option value="untouched" {% if selected.status == 'untouched' %}selected{% endif %}>Not started</option>
+        <option value="bookmarked" {% if selected.status == 'bookmarked' %}selected{% endif %}>Bookmarked</option>
+        {% for value, label in statuses %}
+          <option value="{{ value }}" {% if selected.status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="row mt-2">
+    <button class="btn btn--primary btn--sm" type="submit">Search</button>
+    <a class="btn btn--quiet btn--sm" href="{% url 'vocabulary:word_search' %}">Reset</a>
+    <span id="search-spinner" class="htmx-indicator spinner"></span>
+  </div>
+</form>
+
+<div id="results">
+  {% include "vocabulary/partials/word_results.html" %}
+</div>
+{% endblock %}

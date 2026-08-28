@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Debate Arena — VocabPractice{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Active production</p>
+    <h1>⚔️ Debate Arena</h1>
+    <p class="page-head__lede">
+      Argue a position against an opponent who pushes back — but you must land three
+      assigned words correctly to score. Recognising a word is easy; deploying it inside
+      a live argument is what turns it into vocabulary you actually own.
+    </p>
+  </div>
+  {% if ai_live %}
+    <span class="badge badge--success">✨ Claude opponent live</span>
+  {% else %}
+    <span class="badge badge--warn">Offline mode</span>
+  {% endif %}
+</div>
+
+{% if not ai_live %}
+  <div class="card mb-3" style="border-left:3px solid var(--warn-solid);">
+    <p class="small">
+      <strong>Running without an API key.</strong> The arena still works: you get a scripted
+      opponent and your words are checked for presence. Set <code>ANTHROPIC_API_KEY</code> in
+      your <code>.env</code> to get a real opponent that judges whether each word was used
+      <em>correctly</em>, not merely typed.
+    </p>
+  </div>
+{% endif %}
+
+<h2 class="mb-2">Pick a motion</h2>
+<div class="grid grid--2">
+  {% for topic, stance in topics %}
+    <a class="card card--interactive" href="{% url 'vocabulary:debate_start' %}?topic={{ forloop.counter0 }}">
+      <div class="row row--between mb-1">
+        <span class="badge badge--brand">Motion {{ forloop.counter }}</span>
+        <span class="tiny subtle">3 target words</span>
+      </div>
+      <p class="strong">{{ topic }}</p>
+      <p class="small muted mt-1">Opponent's line: “{{ stance }}”</p>
+    </a>
+  {% endfor %}
+</div>
+
+<div class="row mt-3">
+  <a class="btn btn--primary" href="{% url 'vocabulary:debate_start' %}">🎲 Random motion</a>
+  <a class="btn btn--ghost" href="{% url 'vocabulary:debate_start' %}?scope=weak">Use my weak words</a>
+</div>
+
+{% if recent %}
+  <section class="card mt-4">
+    <div class="card__head"><h2 class="card__title">Your past debates</h2></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Motion</th><th>Turns</th><th>Words landed</th><th>Best score</th><th>When</th></tr></thead>
+        <tbody>
+          {% for session in recent %}
+            <tr>
+              <td>{{ session.topic|truncatechars:52 }}</td>
+              <td>{{ session.turns }}</td>
+              <td>{{ session.words_landed }}/3</td>
+              <td><span class="badge badge--{% if session.best_score >= 60 %}success{% else %}warn{% endif %}">{{ session.best_score }}</span></td>
+              <td class="tiny subtle">{{ session.created_at|date:'j M' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endif %}
+{% endblock %}
