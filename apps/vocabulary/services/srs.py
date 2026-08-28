@@ -141,6 +141,7 @@ def apply_rating(user, word, rating: str):
     """Grade a flashcard from the Again/Hard/Good/Easy buttons."""
     from apps.vocabulary.models import UserWordSRS
     from apps.vocabulary.services.activity import record_activity
+    from apps.vocabulary.models import XPSource
     from apps.vocabulary.services.gamification import (
         XP_CORRECT,
         XP_WRONG,
@@ -159,7 +160,7 @@ def apply_rating(user, word, rating: str):
 
     correct = quality >= 3
     record_activity(user, correct=correct)
-    award_xp(user, XP_CORRECT if correct else XP_WRONG)
+    award_xp(user, XP_CORRECT if correct else XP_WRONG, XPSource.REVIEW)
     check_daily_goal(user)
     sync_achievements(user)
     return srs

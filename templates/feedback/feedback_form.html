@@ -30,7 +30,7 @@
   <section class="card">
     <div class="card__head"><h2 class="card__title">What's on your mind?</h2></div>
 
-    <form method="post" action="{% url 'feedback:feedback_create' %}">
+    <form method="post" action="{% url 'feedback:feedback_create' %}" enctype="multipart/form-data">
       {% csrf_token %}
       <input type="hidden" name="page_url" value="{{ request.META.HTTP_REFERER|default:'' }}">
 
@@ -38,7 +38,7 @@
         <label class="label" for="kind">Type</label>
         <select class="select" id="kind" name="kind">
           {% for value, label in kinds %}
-            <option value="{{ value }}">{{ label }}</option>
+            <option value="{{ value }}" {% if draft.kind == value %}selected{% endif %}>{{ label }}</option>
           {% endfor %}
         </select>
       </div>
@@ -47,7 +47,8 @@
         <span class="label">How is the app treating you?</span>
         <div class="stars">
           {% for n in "54321" %}
-            <input type="radio" name="rating" id="star-{{ n }}" value="{{ n }}">
+            <input type="radio" name="rating" id="star-{{ n }}" value="{{ n }}"
+                   {% if draft.rating|stringformat:"s" == n %}checked{% endif %}>
             <label for="star-{{ n }}" title="{{ n }} out of 5">★</label>
           {% endfor %}
         </div>
@@ -58,11 +59,33 @@
         <label class="label" for="message">Your message</label>
         <textarea class="textarea" id="message" name="message" maxlength="2000" required
                   style="min-height:150px;"
-                  placeholder="What happened, and what did you expect instead?"></textarea>
+                  placeholder="What happened, and what did you expect instead?">{{ draft.message|default:'' }}</textarea>
         <p class="help">
           Wishing for a whole new feature? Post it on the
           <a href="{% url 'feedback:feature_list' %}">idea board</a> instead so others can vote for it.
         </p>
+      </div>
+
+      <div class="field">
+        <span class="label">Screenshot</span>
+        <div class="dropzone" data-shot-zone>
+          <div class="upload">
+            <a class="shot" style="display:none;max-width:150px;" data-shot-preview>
+              <img src="" alt="The screenshot you picked">
+            </a>
+            <div class="upload__body">
+              <input class="file" type="file" id="screenshot" name="screenshot"
+                     accept="image/png,image/jpeg,image/webp,image/gif"
+                     data-shot-input aria-describedby="shot-help">
+              <p class="help" id="shot-help">
+                Optional, up to 5 MB. Drag one in, or press Ctrl+V to paste one straight
+                from your clipboard. Only you and the team can open it.
+              </p>
+              <button class="btn btn--ghost btn--sm" type="button" style="display:none;justify-self:start;"
+                      data-shot-clear>Remove screenshot</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <button class="btn btn--primary" type="submit">Send feedback</button>
@@ -86,6 +109,12 @@
           <span class="tiny subtle">{{ entry.created_at|date:'j M Y' }}</span>
         </div>
         <p class="small fb-entry__msg">{{ entry.message }}</p>
+        {% if entry.screenshot %}
+          <a class="shot mt-2" href="{% url 'feedback:feedback_screenshot' entry.id %}"
+             target="_blank" rel="noopener" title="Open the screenshot you sent">
+            <img src="{% url 'feedback:feedback_screenshot' entry.id %}" alt="Screenshot you attached" loading="lazy">
+          </a>
+        {% endif %}
         {% if entry.reply %}
           <div class="fb-reply">
             <p class="tiny strong">Team reply · {{ entry.replied_at|date:'j M Y' }}</p>
@@ -102,4 +131,78 @@
     {% endfor %}
   </section>
 </div>
+
+<script>
+  // A screenshot is nearly always already on the clipboard, so accept a paste
+  // and a drop as well as the file picker. All three end up in the same input,
+  // which is what actually gets posted.
+  (function () {
+    var input = document.querySelector('[data-shot-input]');
+    var zone = document.querySelector('[data-shot-zone]');
+    var preview = document.querySelector('[data-shot-preview]');
+    var clear = document.querySelector('[data-shot-clear]');
+    if (!input || !zone || !preview) return;
+
+    var objectUrl = null;
+
+    function show(file) {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = URL.createObjectURL(file);
+      preview.querySelector('img').src = objectUrl;
+      preview.href = objectUrl;
+      preview.target = '_blank';
+      preview.rel = 'noopener';
+      preview.style.display = '';
+      if (clear) clear.style.display = '';
+    }
+
+    function adopt(file) {
+      if (!file || file.type.indexOf('image/') !== 0) return false;
+      // DataTransfer is how you write a File into a file input.
+      var bucket = new DataTransfer();
+      bucket.items.add(file);
+      input.files = bucket.files;
+      show(file);
+      return true;
+    }
+
+    input.addEventListener('change', function () {
+      var file = input.files && input.files[0];
+      if (file) show(file);
+    });
+
+    if (clear) {
+      clear.addEventListener('click', function () {
+        input.value = '';
+        preview.style.display = 'none';
+        clear.style.display = 'none';
+        if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
+      });
+    }
+
+    ['dragenter', 'dragover'].forEach(function (name) {
+      zone.addEventListener(name, function (event) {
+        event.preventDefault();
+        zone.classList.add('is-over');
+      });
+    });
+    ['dragleave', 'drop'].forEach(function (name) {
+      zone.addEventListener(name, function () { zone.classList.remove('is-over'); });
+    });
+    zone.addEventListener('drop', function (event) {
+      event.preventDefault();
+      adopt(event.dataTransfer.files && event.dataTransfer.files[0]);
+    });
+
+    document.addEventListener('paste', function (event) {
+      var items = (event.clipboardData || {}).items || [];
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].kind === 'file' && adopt(items[i].getAsFile())) {
+          event.preventDefault();
+          return;
+        }
+      }
+    });
+  })();
+</script>
 {% endblock %}

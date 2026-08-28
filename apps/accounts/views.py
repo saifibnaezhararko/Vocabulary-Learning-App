@@ -12,12 +12,15 @@ from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.views.generic import CreateView
 
+from apps.common.images import ImageUploadError, clean_image
 from apps.feedback.models import FeatureRequest, Feedback
 from apps.vocabulary.models import Bookmark, CustomDeck, Mnemonic
 from apps.vocabulary.services.activity import current_streak, overall_stats
 from apps.vocabulary.services.gamification import get_profile, goal_progress
 
 AVATARS = ["🦉", "📚", "🧠", "🚀", "🌱", "🐧", "🦊", "⭐", "🔥", "🎯", "🐳", "🍀"]
+# Square, and small: an avatar is never drawn larger than 84px.
+AVATAR_SIDE = 512
 
 
 class SignUpView(CreateView):
@@ -81,6 +84,25 @@ def profile_edit(request):
             {"profile": prof, "avatars": AVATARS},
         )
 
+    # Everything that can be rejected is checked first: past this point the
+    # form saves whole, and a bail-out can't strand a half-written profile
+    # pointing at an avatar file that was already deleted.
+    photo = request.FILES.get("avatar_image")
+    if photo:
+        try:
+            photo = clean_image(photo, max_side=AVATAR_SIDE, square=True)
+        except ImageUploadError as exc:
+            messages.error(request, str(exc))
+            return redirect("accounts:profile_edit")
+
+    exam_date = None
+    raw_date = (request.POST.get("exam_date") or "").strip()
+    if raw_date:
+        exam_date = parse_date(raw_date)
+        if not exam_date:
+            messages.error(request, "That exam date did not parse. Use the date picker.")
+            return redirect("accounts:profile_edit")
+
     user = request.user
     user.first_name = (request.POST.get("first_name") or "").strip()[:150]
     user.last_name = (request.POST.get("last_name") or "").strip()[:150]
@@ -89,6 +111,14 @@ def profile_edit(request):
 
     avatar = (request.POST.get("avatar_emoji") or "").strip()[:8]
     prof.avatar_emoji = avatar if avatar in AVATARS else prof.avatar_emoji
+
+    if photo:
+        prof.avatar_image.delete(save=False)  # drop the file being replaced
+        prof.avatar_image = photo
+    elif request.POST.get("remove_avatar_image"):
+        prof.avatar_image.delete(save=False)
+        prof.avatar_image = ""
+
     prof.display_name = (request.POST.get("display_name") or "").strip()[:50]
     prof.bio = (request.POST.get("bio") or "").strip()[:400]
     prof.native_language = (request.POST.get("native_language") or "").strip()[:40]
@@ -101,19 +131,12 @@ def profile_edit(request):
         goal = prof.daily_goal
     prof.daily_goal = max(5, min(goal, 200))
 
-    raw_date = (request.POST.get("exam_date") or "").strip()
-    if raw_date:
-        parsed = parse_date(raw_date)
-        if not parsed:
-            messages.error(request, "That exam date did not parse. Use the date picker.")
-            return redirect("accounts:profile_edit")
-        prof.exam_date = parsed
-    else:
-        prof.exam_date = None
+    prof.exam_date = exam_date
 
     prof.save(
         update_fields=[
             "avatar_emoji",
+            "avatar_image",
             "display_name",
             "bio",
             "native_language",

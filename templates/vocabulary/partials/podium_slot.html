@@ -1,0 +1,14 @@
+{% comment %}
+One podium column.
+  row — a leaderboard row carrying .place (1|2|3) and .medal
+{% endcomment %}
+<div class="podium__slot podium__slot--{{ row.place }}">
+  {% include "partials/avatar.html" with profile=row.profile %}
+  <div class="podium__step">
+    <span class="podium__medal">{{ row.medal }}</span>
+    <span class="podium__name">{{ row.name }}</span>
+    {% if row.is_me %}<span class="badge badge--brand">you</span>{% endif %}
+    <span class="podium__xp">{{ row.xp }} XP</span>
+    <span class="tiny subtle">Level {{ row.level }}</span>
+  </div>
+</div>

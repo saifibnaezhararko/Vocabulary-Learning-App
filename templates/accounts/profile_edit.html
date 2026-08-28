@@ -22,12 +22,12 @@
   <div>
     <p class="eyebrow">Your account</p>
     <h1>Edit profile</h1>
-    <p class="page-head__lede">Your display name and avatar show up beside anything you post on the idea board.</p>
+    <p class="page-head__lede">Your display name and photo show up beside anything you post on the idea board.</p>
   </div>
   <a class="btn btn--ghost" href="{% url 'accounts:profile' %}">Cancel</a>
 </div>
 
-<form method="post" action="{% url 'accounts:profile_edit' %}">
+<form method="post" action="{% url 'accounts:profile_edit' %}" enctype="multipart/form-data">
   {% csrf_token %}
 
   <div class="grid grid--2">
@@ -35,7 +35,35 @@
       <div class="card__head"><h2 class="card__title">Identity</h2></div>
 
       <div class="field">
-        <span class="label">Avatar</span>
+        <span class="label">Profile picture</span>
+        <div class="upload">
+          <span class="avatar avatar--lg" data-avatar-preview>
+            {% if profile.avatar_url %}
+              <img src="{{ profile.avatar_url }}" alt="Your current profile picture">
+            {% else %}
+              <span aria-hidden="true">{{ profile.avatar_emoji }}</span>
+            {% endif %}
+          </span>
+          <div class="upload__body">
+            <input class="file" type="file" id="avatar_image" name="avatar_image"
+                   accept="image/png,image/jpeg,image/webp,image/gif"
+                   data-avatar-input aria-describedby="avatar-help">
+            <p class="help" id="avatar-help">
+              PNG, JPEG or WebP, up to 5 MB. It's cropped to a square and resized for you.
+            </p>
+            {% if profile.avatar_image %}
+              <label class="row small" style="gap:8px;cursor:pointer;">
+                <input type="checkbox" name="remove_avatar_image" value="1">
+                Remove my picture and go back to the emoji
+              </label>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label">Emoji avatar</span>
+        <p class="help">Used whenever you have no picture set.</p>
         <div class="avatar-picker">
           {% for emoji in avatars %}
             <input type="radio" name="avatar_emoji" id="avatar-{{ forloop.counter }}" value="{{ emoji }}"
@@ -130,4 +158,29 @@
     <a class="btn btn--ghost" href="{% url 'accounts:password_change' %}">Change password</a>
   </div>
 </form>
+
+<script>
+  // Show the picked file straight away — the server crops to a square, and
+  // seeing that before saving beats discovering it afterwards.
+  (function () {
+    var input = document.querySelector('[data-avatar-input]');
+    var preview = document.querySelector('[data-avatar-preview]');
+    if (!input || !preview) return;
+
+    input.addEventListener('change', function () {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      var url = URL.createObjectURL(file);
+      preview.innerHTML = '';
+      var img = document.createElement('img');
+      img.alt = 'Your new profile picture';
+      img.src = url;
+      img.addEventListener('load', function () { URL.revokeObjectURL(url); });
+      preview.appendChild(img);
+
+      var remove = document.querySelector('[name="remove_avatar_image"]');
+      if (remove) remove.checked = false;
+    });
+  })();
+</script>
 {% endblock %}

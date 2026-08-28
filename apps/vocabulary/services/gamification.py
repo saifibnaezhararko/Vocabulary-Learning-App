@@ -16,6 +16,8 @@ from apps.vocabulary.models import (
     UserAchievement,
     UserProfile,
     UserWordSRS,
+    XPEvent,
+    XPSource,
 )
 
 # XP awarded per event. Deliberately small so levels stay meaningful.
@@ -46,11 +48,17 @@ def get_profile(user) -> UserProfile:
     return profile
 
 
-def award_xp(user, amount: int) -> UserProfile:
+def award_xp(user, amount: int, source: str = XPSource.OTHER) -> UserProfile:
+    """Add XP to the running total *and* record it in the ledger.
+
+    Every award must come through here — a direct ``profile.xp +=`` leaves the
+    total right but the periodic leaderboards blind to it.
+    """
     profile = get_profile(user)
     if amount:
         profile.xp += amount
         profile.save(update_fields=["xp"])
+        XPEvent.objects.create(user=user, amount=amount, source=source)
     return profile
 
 
@@ -80,8 +88,8 @@ def check_daily_goal(user) -> bool:
 
     if goal_progress(user)["met"]:
         profile.last_goal_met_on = today
-        profile.xp += XP_GOAL_MET
-        profile.save(update_fields=["last_goal_met_on", "xp"])
+        profile.save(update_fields=["last_goal_met_on"])
+        award_xp(user, XP_GOAL_MET, XPSource.GOAL)
         return True
     return False
 

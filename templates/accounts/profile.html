@@ -8,13 +8,6 @@
     padding: 22px; border-radius: var(--r-lg);
     background: var(--surface); border: 1px solid var(--border);
   }
-  .profile-avatar {
-    display: grid; place-items: center;
-    width: 84px; height: 84px; flex: 0 0 84px;
-    font-size: 2.6rem; line-height: 1;
-    border-radius: 50%;
-    background: var(--brand-wash); border: 1px solid var(--border);
-  }
   .profile-head__body { flex: 1 1 260px; min-width: 0; }
   .profile-bio { max-width: 60ch; }
   .meta-list { display: grid; gap: 10px; }
@@ -35,7 +28,7 @@
 </div>
 
 <section class="profile-head mb-3">
-  <div class="profile-avatar" aria-hidden="true">{{ profile.avatar_emoji }}</div>
+  {% include "partials/avatar.html" with profile=profile size="lg" %}
   <div class="profile-head__body">
     <h2 style="margin:0;">{{ profile.name }}</h2>
     <p class="small muted">@{{ user.username }}{% if user.get_full_name %} · {{ user.get_full_name }}{% endif %}</p>

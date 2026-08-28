@@ -235,6 +235,41 @@
     {% endif %}
   </section>
 
+  {# ---- Leaderboard ---- #}
+  <section class="card">
+    <div class="card__head">
+      <h2 class="card__title">Leaderboard — this week</h2>
+      <a class="small" href="{% url 'vocabulary:leaderboard' %}">Full board →</a>
+    </div>
+    {% if week_board.rows %}
+      <div class="stack" style="gap:9px;">
+        {% for row in week_board.rows %}
+          <div class="row row--between" style="gap:10px;">
+            <div class="row" style="gap:9px;min-width:0;">
+              <span class="strong" style="width:18px;text-align:center;">{{ row.rank }}</span>
+              {% include "partials/avatar.html" with profile=row.profile size="sm" %}
+              <span class="small strong" style="min-width:0;overflow-wrap:anywhere;">
+                {{ row.name }}{% if row.is_me %} <span class="badge badge--brand">you</span>{% endif %}
+              </span>
+            </div>
+            <span class="small strong" style="white-space:nowrap;">{{ row.xp }} XP</span>
+          </div>
+        {% endfor %}
+      </div>
+      {% if week_board.me and not week_board.me_in_top %}
+        <p class="tiny subtle mt-2">
+          You're #{{ week_board.me.rank|default:"—" }} with {{ week_board.me.xp }} XP this week.
+        </p>
+      {% endif %}
+    {% else %}
+      <div class="empty">
+        <span class="empty__icon">🏆</span>
+        <p class="empty__title">Nobody has scored this week</p>
+        <p class="small">Review a few words to take the top spot.</p>
+      </div>
+    {% endif %}
+  </section>
+
   {# ---- Badges ---- #}
   <section class="card">
     <div class="card__head">

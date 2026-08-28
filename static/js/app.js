@@ -79,6 +79,7 @@
   const PAGES = [
     { label: "Dashboard", sub: "Your daily overview", url: "/dashboard/" },
     { label: "Review due words", sub: "Spaced repetition queue", url: "/review/" },
+    { label: "Leaderboard", sub: "Daily, weekly, monthly & yearly XP ranks", url: "/leaderboard/" },
     { label: "Word packs", sub: "Browse every pack", url: "/packs/" },
     { label: "Dictionary", sub: "Search the full word bank", url: "/words/" },
     { label: "Word Rush", sub: "60-second speed drill", url: "/rush/" },

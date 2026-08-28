@@ -7,6 +7,7 @@ from .models import (
     UserWordSRS,
     Word,
     WordPack,
+    XPEvent,
 )
 
 
@@ -66,3 +67,11 @@ class UserWordSRSAdmin(admin.ModelAdmin):
 class StudyDayAdmin(admin.ModelAdmin):
     list_display = ("user", "date", "reviews", "correct", "accuracy")
     list_filter = ("date",)
+
+
+@admin.register(XPEvent)
+class XPEventAdmin(admin.ModelAdmin):
+    list_display = ("user", "amount", "source", "created_at")
+    list_filter = ("source", "created_at")
+    search_fields = ("user__username",)
+    date_hierarchy = "created_at"

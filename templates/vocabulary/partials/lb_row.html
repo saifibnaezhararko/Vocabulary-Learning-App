@@ -1,0 +1,12 @@
+{% comment %}
+One ranked row. `row` is a leaderboard row dict.
+{% endcomment %}
+<div class="lb-row{% if row.is_me %} lb-row--me{% endif %}">
+  <span class="lb-row__rank">{{ row.rank|default:"—" }}</span>
+  {% include "partials/avatar.html" with profile=row.profile size="sm" %}
+  <span class="lb-row__name">
+    {{ row.name }}{% if row.is_me %} <span class="badge badge--brand">you</span>{% endif %}
+    <span class="tiny subtle lb-row__level">Level {{ row.level }}</span>
+  </span>
+  <span class="lb-row__xp">{{ row.xp }} XP</span>
+</div>

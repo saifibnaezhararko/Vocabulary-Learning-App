@@ -62,7 +62,9 @@
       {% if voters %}
         <div class="chips">
           {% for vote in voters %}
-            <span class="chip">{{ vote.user.profile.avatar_emoji|default:'👤' }} {{ vote.user.profile.name|default:vote.user.username }}</span>
+            <span class="chip" style="gap:7px;">
+              {% include "partials/avatar.html" with profile=vote.user.profile %}
+              {{ vote.user.profile.name|default:vote.user.username }}</span>
           {% endfor %}
         </div>
         {% if extra_voters %}

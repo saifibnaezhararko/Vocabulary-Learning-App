@@ -1,8 +1,22 @@
+import shutil
+import tempfile
+from io import BytesIO
+
+from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
 from django.urls import reverse
+from PIL import Image
 
 from apps.feedback.models import Feedback, FeatureRequest, FeatureVote, RequestStatus
+
+
+def make_image(size=(120, 90), colour="red", name="shot.png"):
+    """A real encoded PNG, as an upload."""
+    buffer = BytesIO()
+    Image.new("RGB", size, colour).save(buffer, format="PNG")
+    return SimpleUploadedFile(name, buffer.getvalue(), content_type="image/png")
 
 
 class FeatureBoardTests(TestCase):
@@ -149,3 +163,124 @@ class FeedbackTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Mine")
         self.assertNotContains(response, "Not yours")
+
+
+@override_settings(PRIVATE_MEDIA_ROOT=tempfile.mkdtemp(prefix="vocab-shots-"))
+class FeedbackScreenshotTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.user = User.objects.create_user("asha", password="pw-for-tests-1")
+        self.other = User.objects.create_user("ben", password="pw-for-tests-2")
+        self.client.force_login(self.user)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(settings.PRIVATE_MEDIA_ROOT, ignore_errors=True)
+        super().tearDownClass()
+
+    def _send(self, screenshot=None, **extra):
+        data = {"message": "The review timer keeps resetting.", "kind": "bug", **extra}
+        if screenshot is not None:
+            data["screenshot"] = screenshot
+        return self.client.post(reverse("feedback:feedback_create"), data)
+
+    def test_feedback_saves_with_a_screenshot(self):
+        response = self._send(make_image())
+        self.assertRedirects(response, reverse("feedback:feedback_home"))
+
+        entry = Feedback.objects.get()
+        self.assertTrue(entry.screenshot)
+        self.assertTrue(entry.screenshot.name.startswith("screenshots/"))
+
+    def test_screenshot_is_kept_out_of_public_media(self):
+        self._send(make_image())
+        entry = Feedback.objects.get()
+
+        self.assertTrue(entry.screenshot.storage.exists(entry.screenshot.name))
+        self.assertFalse((settings.MEDIA_ROOT / entry.screenshot.name).exists())
+
+    def test_screenshot_is_not_required(self):
+        self._send()
+        self.assertTrue(Feedback.objects.filter(screenshot="").exists())
+
+    def test_a_bad_screenshot_keeps_the_typed_message(self):
+        junk = SimpleUploadedFile("nope.png", b"not an image", content_type="image/png")
+        # Not assertRedirects: it follows the redirect, and the draft is
+        # handed back exactly once.
+        response = self._send(junk)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], reverse("feedback:feedback_home"))
+        self.assertFalse(Feedback.objects.exists())
+
+        page = self.client.get(reverse("feedback:feedback_home"))
+        self.assertContains(page, "The review timer keeps resetting.")
+
+        # ...and only once — a reload comes back to an empty form.
+        self.assertNotContains(
+            self.client.get(reverse("feedback:feedback_home")),
+            "The review timer keeps resetting.",
+        )
+
+    def test_oversized_screenshot_is_rejected(self):
+        too_big = SimpleUploadedFile("huge.png", b"x" * (6 * 1024 * 1024), content_type="image/png")
+        self._send(too_big)
+        self.assertFalse(Feedback.objects.exists())
+
+    def test_author_can_open_their_screenshot(self):
+        self._send(make_image())
+        entry = Feedback.objects.get()
+
+        response = self.client.get(
+            reverse("feedback:feedback_screenshot", args=[entry.id])
+        )
+        self.assertEqual(response.status_code, 200)
+        # Opaque images come back out of clean_image as JPEG.
+        self.assertEqual(response["Content-Type"], "image/jpeg")
+
+    def test_another_user_cannot_open_it(self):
+        self._send(make_image())
+        entry = Feedback.objects.get()
+
+        self.client.force_login(self.other)
+        response = self.client.get(
+            reverse("feedback:feedback_screenshot", args=[entry.id])
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_staff_can_open_it(self):
+        self._send(make_image())
+        entry = Feedback.objects.get()
+
+        self.other.is_staff = True
+        self.other.save(update_fields=["is_staff"])
+        self.client.force_login(self.other)
+        response = self.client.get(
+            reverse("feedback:feedback_screenshot", args=[entry.id])
+        )
+        self.assertEqual(response.status_code, 200)
+
+    def test_anonymous_visitors_are_sent_to_login(self):
+        self._send(make_image())
+        entry = Feedback.objects.get()
+
+        self.client.logout()
+        response = self.client.get(
+            reverse("feedback:feedback_screenshot", args=[entry.id])
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("accounts:login"), response["Location"])
+
+    def test_entry_without_a_screenshot_has_nothing_to_serve(self):
+        self._send()
+        entry = Feedback.objects.get()
+        response = self.client.get(
+            reverse("feedback:feedback_screenshot", args=[entry.id])
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_thumbnail_appears_in_the_history(self):
+        self._send(make_image())
+        entry = Feedback.objects.get()
+
+        page = self.client.get(reverse("feedback:feedback_home"))
+        self.assertContains(page, reverse("feedback:feedback_screenshot", args=[entry.id]))

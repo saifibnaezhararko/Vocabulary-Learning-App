@@ -9,6 +9,7 @@ urlpatterns = [
     path("dashboard/", views.dashboard, name="dashboard"),
     path("stats/", views.stats, name="stats"),
     path("achievements/", views.achievements, name="achievements"),
+    path("leaderboard/", views.leaderboard, name="leaderboard"),
     path("achievements/goal/", views.set_daily_goal, name="set_daily_goal"),
     # Browse
     path("packs/", views.pack_list, name="pack_list"),

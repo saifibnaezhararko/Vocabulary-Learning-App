@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard — VocabPractice{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* The board is the whole point of this page, so it sits in a centred column
+     instead of stretching to the full content width. */
+  .lb { max-width: 760px; margin-inline: auto; }
+  .lb .page-head { text-align: center; }
+  .lb .chips { justify-content: center; }
+
+  .lb-hero { text-align: center; }
+  .lb-hero__xp {
+    font-family: var(--font-display);
+    font-size: 2.1rem;
+    font-weight: 750;
+    line-height: 1.1;
+  }
+
+  .podium {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: end;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .podium__slot { display: grid; justify-items: center; gap: 8px; text-align: center; }
+  .podium__step {
+    width: 100%;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-bottom: 0;
+    padding: 12px 8px 16px;
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+  }
+  .podium__slot--1 .podium__step {
+    min-height: 196px;
+    background: linear-gradient(180deg, var(--warn-bg), var(--surface));
+    border-top: 3px solid #eab308;
+  }
+  .podium__slot--2 .podium__step { min-height: 168px; border-top: 3px solid #94a3b8; }
+  .podium__slot--3 .podium__step { min-height: 146px; border-top: 3px solid #d97706; }
+  .podium__medal { font-size: 1.5rem; line-height: 1; }
+  .podium__name {
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: .9rem;
+    overflow-wrap: anywhere;
+  }
+  .podium__xp { font-family: var(--font-display); font-weight: 750; font-size: 1.05rem; }
+
+  .lb-row {
+    display: grid;
+    grid-template-columns: 38px auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .lb-row:last-child { border-bottom: 0; }
+  .lb-row:hover { background: var(--surface-sunken); }
+  .lb-row--me { background: var(--brand-wash); }
+  .lb-row--me:hover { background: var(--brand-wash-strong); }
+  .lb-row__rank {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--text-subtle);
+    text-align: center;
+  }
+  .lb-row--me .lb-row__rank { color: var(--brand-ink); }
+  .lb-row__name { font-weight: 600; font-size: .92rem; overflow-wrap: anywhere; }
+  .lb-row__level { display: block; }
+  .lb-row__xp { font-family: var(--font-display); font-weight: 700; white-space: nowrap; }
+
+  /* Keeps the viewer's own standing visible while they scroll the top 25. */
+  .lb-sticky {
+    position: sticky;
+    bottom: 8px;
+    margin-top: 10px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--brand-500);
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+
+  @media (max-width: 520px) {
+    .podium__slot--1 .podium__step { min-height: 178px; }
+    .podium__slot--2 .podium__step { min-height: 156px; }
+    .podium__slot--3 .podium__step { min-height: 138px; }
+    .lb-row { grid-template-columns: 28px auto 1fr auto; gap: 9px; padding: 10px 11px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="lb">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">{{ board.window }}</p>
+      <h1>🏆 Leaderboard</h1>
+      <p class="page-head__lede">
+        Ranked on XP earned. Every review, Word Rush and daily goal counts.
+      </p>
+    </div>
+  </div>
+
+  <div class="chips mb-3">
+    {% for tab in tabs %}
+      <a class="chip {% if tab.active %}chip--active{% endif %}"
+         href="{% url 'vocabulary:leaderboard' %}?period={{ tab.slug }}">
+        {{ tab.label }}
+        <span class="chip__count">{{ tab.my_xp }}</span>
+      </a>
+    {% endfor %}
+  </div>
+
+  {% if board.me %}
+    <section class="card card--sunken lb-hero mb-3">
+      <p class="small muted">Your XP — {{ board.label|lower }}</p>
+      <p class="lb-hero__xp">{{ board.me.xp }} XP</p>
+      <p class="small muted">
+        {% if board.me.rank %}
+          Ranked #{{ board.me.rank }} of {{ board.total_players }}
+        {% else %}
+          Not on this board yet — earn some XP to appear.
+        {% endif %}
+      </p>
+    </section>
+  {% endif %}
+
+  {% if board.rows %}
+    {% if board.use_podium %}
+      <div class="podium">
+        {% for row in board.podium %}
+          {% include "vocabulary/partials/podium_slot.html" with row=row %}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if board.rest %}
+      <section class="card card--flush">
+        {% for row in board.rest %}
+          {% include "vocabulary/partials/lb_row.html" with row=row %}
+        {% endfor %}
+      </section>
+    {% endif %}
+
+    {% if board.me and not board.me_in_top %}
+      <div class="lb-sticky">
+        {% include "vocabulary/partials/lb_row.html" with row=board.me %}
+      </div>
+    {% endif %}
+  {% else %}
+    <div class="empty">
+      <div class="empty__icon">🏆</div>
+      <p class="empty__title">{{ board.empty_message }}</p>
+      <p class="small muted">
+        <a href="{% url 'vocabulary:review_due' %}">Start a review</a> to put yourself on the board.
+      </p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

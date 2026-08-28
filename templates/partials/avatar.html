@@ -1,0 +1,12 @@
+{% comment %}
+One avatar box: the uploaded photo when the profile has one, the emoji otherwise.
+  profile — a UserProfile (a missing one falls back to the neutral emoji)
+  size    — "sm" | "lg"; omit for the 40px default
+{% endcomment %}
+<span class="avatar{% if size %} avatar--{{ size }}{% endif %}" aria-hidden="true">
+  {% if profile.avatar_url %}
+    <img src="{{ profile.avatar_url }}" alt="">
+  {% else %}
+    {{ profile.avatar_emoji|default:'🧑' }}
+  {% endif %}
+</span>

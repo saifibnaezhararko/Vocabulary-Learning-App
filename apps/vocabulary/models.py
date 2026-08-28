@@ -278,6 +278,13 @@ class UserProfile(models.Model):
     # back to the username without touching auth.
     display_name = models.CharField(max_length=50, blank=True)
     avatar_emoji = models.CharField(max_length=8, default="🦉")
+    # A photo wins over the emoji wherever an avatar is drawn; the emoji stays
+    # as the fallback, so clearing the photo needs no other state.
+    avatar_image = models.ImageField(
+        upload_to="avatars/",
+        blank=True,
+        help_text="Optional photo, shown instead of the emoji avatar",
+    )
     bio = models.CharField(max_length=400, blank=True)
     native_language = models.CharField(max_length=40, blank=True)
     xp = models.PositiveIntegerField(default=0)
@@ -302,6 +309,16 @@ class UserProfile(models.Model):
     @property
     def name(self) -> str:
         return self.display_name or self.user.get_username()
+
+    @property
+    def avatar_url(self) -> str:
+        """URL of the uploaded photo, or "" when the emoji should be drawn."""
+        if not self.avatar_image:
+            return ""
+        try:
+            return self.avatar_image.url
+        except ValueError:  # file recorded but storage can't build a URL
+            return ""
 
     # Levels widen as you climb: 100 XP for L2, then progressively more.
     @property
@@ -419,3 +436,44 @@ class StudyDay(models.Model):
         if self.reviews == 0:
             return 0
         return round(100 * self.correct / self.reviews)
+
+
+class XPSource(models.TextChoices):
+    REVIEW = "review", "Flashcard review"
+    SESSION = "session", "Practice session"
+    RUSH = "rush", "Word Rush"
+    CARD = "card", "Custom deck card"
+    DICTATION = "dictation", "Dictation"
+    QUIZ = "quiz", "Quiz"
+    GOAL = "goal", "Daily goal bonus"
+    LEGACY = "legacy", "Earned before XP history was kept"
+    OTHER = "other", "Other"
+
+
+class XPEvent(models.Model):
+    """Append-only ledger of every XP award.
+
+    UserProfile.xp is a running total and can answer "how much XP does this
+    person have" but never "how much did they earn last week" — which is the
+    whole question a periodic leaderboard asks. Each award writes a row here so
+    any time window can be summed after the fact.
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="xp_events"
+    )
+    amount = models.IntegerField()
+    source = models.CharField(max_length=20, choices=XPSource.choices, default=XPSource.OTHER)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            # The leaderboard filters on a window then groups by user; the
+            # created_at-first index serves that, the pair serves "my history".
+            models.Index(fields=["created_at"]),
+            models.Index(fields=["user", "created_at"]),
+        ]
+
+    def __str__(self):
+        return f"{self.user} +{self.amount} XP ({self.get_source_display()})"

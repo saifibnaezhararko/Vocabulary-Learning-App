@@ -48,6 +48,9 @@
         <span class="nav-item__icon" aria-hidden="true">⟳</span> Review
         {% if due_count %}<span class="nav-item__badge">{{ due_count }}</span>{% endif %}
       </a>
+      <a class="nav-item {% if '/leaderboard' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:leaderboard' %}">
+        <span class="nav-item__icon" aria-hidden="true">🏆</span> Leaderboard
+      </a>
       <a class="nav-item {% if '/packs' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:pack_list' %}">
         <span class="nav-item__icon" aria-hidden="true">▤</span> Word Packs
       </a>
@@ -110,7 +113,7 @@
 
       <div class="sidebar__foot">
         <a class="row" href="{% url 'accounts:profile' %}" style="padding: 6px 10px; gap: 10px; text-decoration: none; color: inherit;">
-          <span aria-hidden="true" style="font-size:1.35rem;line-height:1;">{{ user.profile.avatar_emoji|default:'🧑' }}</span>
+          {% include "partials/avatar.html" with profile=user.profile size="sm" %}
           <span style="min-width:0;">
             <span class="small strong" style="display:block;overflow:hidden;text-overflow:ellipsis;">{{ user.profile.name|default:user.username }}</span>
             {% if nav_streak %}<span class="tiny subtle">🔥 {{ nav_streak }} day streak</span>{% else %}<span class="tiny subtle">View profile</span>{% endif %}
@@ -152,8 +155,8 @@
     <a class="tabbar__item {% if '/review/' in request.path %}tabbar__item--active{% endif %}" href="{% url 'vocabulary:review_due' %}">
       <span class="tabbar__icon" aria-hidden="true">⟳</span> Review
     </a>
-    <a class="tabbar__item {% if '/packs' in request.path %}tabbar__item--active{% endif %}" href="{% url 'vocabulary:pack_list' %}">
-      <span class="tabbar__icon" aria-hidden="true">▤</span> Packs
+    <a class="tabbar__item {% if '/leaderboard' in request.path %}tabbar__item--active{% endif %}" href="{% url 'vocabulary:leaderboard' %}">
+      <span class="tabbar__icon" aria-hidden="true">🏆</span> Ranks
     </a>
     <a class="tabbar__item {% if '/rush' in request.path %}tabbar__item--active{% endif %}" href="{% url 'vocabulary:rush_setup' %}">
       <span class="tabbar__icon" aria-hidden="true">⚡</span> Rush

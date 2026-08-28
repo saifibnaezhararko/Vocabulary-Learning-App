@@ -27,6 +27,7 @@ from apps.vocabulary.models import (
     UserWordSRS,
     Word,
     WordPack,
+    XPSource,
 )
 from apps.vocabulary.services.ai import (
     DEBATE_TOPICS,
@@ -58,6 +59,11 @@ from apps.vocabulary.services.gamification import (
     get_profile,
     goal_progress,
     sync_achievements,
+)
+from apps.vocabulary.services.leaderboard import (
+    board as leaderboard_board,
+    normalise_period,
+    tabs as leaderboard_tabs,
 )
 from apps.vocabulary.services.roots import root_families, roots_for_word
 from apps.vocabulary.services.srs import (
@@ -116,6 +122,7 @@ def dashboard(request):
             "level": profile.level_progress,
             "goal": goal_progress(request.user),
             "recent_badges": request.user.achievements.select_related("achievement")[:4],
+            "week_board": leaderboard_board("weekly", request.user, limit=3),
         },
     )
 
@@ -547,8 +554,8 @@ def rush_finish(request):
     is_best = score > profile.total_rush_best
     if is_best:
         profile.total_rush_best = score
-    profile.xp += score * XP_RUSH_PER_POINT
-    profile.save(update_fields=["total_rush_best", "xp"])
+        profile.save(update_fields=["total_rush_best"])
+    award_xp(request.user, score * XP_RUSH_PER_POINT, XPSource.RUSH)
 
     goal_hit = check_daily_goal(request.user)
     new_badges = sync_achievements(request.user)
@@ -666,7 +673,7 @@ def session_finish(request):
         record_activity(request.user, correct=False, count=wrong_count)
 
     xp = correct_count * XP_CORRECT + wrong_count * XP_WRONG
-    award_xp(request.user, xp)
+    award_xp(request.user, xp, XPSource.SESSION)
     goal_hit = check_daily_goal(request.user)
     new_badges = sync_achievements(request.user)
 
@@ -838,7 +845,7 @@ def card_rate(request, card_id):
     )
     update_custom_card(card, request.POST.get("rating", ""))
     record_activity(request.user, correct=request.POST.get("rating") != "again")
-    award_xp(request.user, XP_CORRECT)
+    award_xp(request.user, XP_CORRECT, XPSource.CARD)
     return JsonResponse({"ok": True, "next_days": card.interval_days})
 
 
@@ -857,6 +864,21 @@ def achievements(request):
             "profile": profile,
             "level": profile.level_progress,
             "goal": goal_progress(request.user),
+        },
+    )
+
+
+@login_required
+def leaderboard(request):
+    """Ranked XP boards over the day, week, month, year and all time."""
+    period = normalise_period(request.GET.get("period"))
+    return render(
+        request,
+        "vocabulary/leaderboard.html",
+        {
+            "board": leaderboard_board(period, request.user),
+            "tabs": leaderboard_tabs(period, request.user),
+            "profile": get_profile(request.user),
         },
     )
 
@@ -995,7 +1017,7 @@ def debate_reply(request, session_id):
         srs.save()
 
     record_activity(request.user, correct=landed > 0, count=max(landed, 1))
-    award_xp(request.user, landed * XP_CORRECT)
+    award_xp(request.user, landed * XP_CORRECT, XPSource.DICTATION)
     check_daily_goal(request.user)
     sync_achievements(request.user)
 

@@ -1,9 +1,13 @@
+import mimetypes
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Exists, OuterRef
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from apps.common.images import ImageUploadError, clean_image
 from apps.feedback.models import (
     FeatureRequest,
     FeatureVote,
@@ -12,6 +16,9 @@ from apps.feedback.models import (
     RequestArea,
     RequestStatus,
 )
+
+# Screenshots are read, not admired — wide enough to keep UI text legible.
+SCREENSHOT_SIDE = 1600
 
 SORTS = {
     "top": ["-vote_count", "-created_at"],
@@ -144,6 +151,9 @@ def feedback_home(request):
         {
             "kinds": FeedbackKind.choices,
             "entries": Feedback.objects.filter(user=request.user)[:25],
+            # Typed text handed back after a rejected screenshot, so a long
+            # report isn't lost to a file that was a megabyte too big.
+            "draft": request.session.pop("feedback_draft", None),
         },
     )
 
@@ -152,22 +162,60 @@ def feedback_home(request):
 @require_POST
 def feedback_create(request):
     message = (request.POST.get("message") or "").strip()[:2000]
+    kind = request.POST.get("kind")
     if not message:
         messages.error(request, "Tell us a little about what you'd like to say.")
         return redirect("feedback:feedback_home")
 
-    kind = request.POST.get("kind")
     try:
         rating = int(request.POST.get("rating") or 0)
     except (TypeError, ValueError):
         rating = 0
+
+    shot = request.FILES.get("screenshot")
+    if shot:
+        try:
+            shot = clean_image(shot, max_side=SCREENSHOT_SIDE)
+        except ImageUploadError as exc:
+            messages.error(request, f"{exc} Your message is still here — pick another file.")
+            request.session["feedback_draft"] = {
+                "message": message,
+                "kind": kind if kind in FeedbackKind.values else "",
+                "rating": rating if 1 <= rating <= 5 else 0,
+            }
+            return redirect("feedback:feedback_home")
 
     Feedback.objects.create(
         user=request.user,
         kind=kind if kind in FeedbackKind.values else FeedbackKind.IDEA,
         rating=rating if 1 <= rating <= 5 else None,
         message=message,
+        screenshot=shot or "",
         page_url=(request.POST.get("page_url") or "").strip()[:300],
     )
-    messages.success(request, "Thank you — your feedback reached the team.")
+    messages.success(
+        request,
+        "Thank you — your feedback reached the team."
+        if not shot
+        else "Thank you — your feedback and screenshot reached the team.",
+    )
     return redirect("feedback:feedback_home")
+
+
+@login_required
+def feedback_screenshot(request, feedback_id):
+    """Serve a screenshot to its author or staff, and to nobody else.
+
+    The files sit outside MEDIA_ROOT precisely so this check is the only way
+    in — there is no URL that skips it.
+    """
+    entry = get_object_or_404(Feedback, pk=feedback_id)
+    if entry.user_id != request.user.id and not request.user.is_staff:
+        raise Http404
+    if not entry.screenshot:
+        raise Http404
+
+    content_type = mimetypes.guess_type(entry.screenshot.name)[0] or "application/octet-stream"
+    response = FileResponse(entry.screenshot.open("rb"), content_type=content_type)
+    response["Cache-Control"] = "private, max-age=3600"
+    return response

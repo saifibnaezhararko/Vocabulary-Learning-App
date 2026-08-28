@@ -4,6 +4,8 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
+from apps.common.storage import private_storage
+
 
 class RequestStatus(models.TextChoices):
     OPEN = "open", "Open"
@@ -93,6 +95,14 @@ class Feedback(models.Model):
         null=True, blank=True, help_text="1-5 stars, optional"
     )
     message = models.TextField(max_length=2000)
+    # Kept on private storage and served only through feedback:screenshot — a
+    # screenshot of a bug is also a screenshot of whatever else was on screen.
+    screenshot = models.ImageField(
+        upload_to="screenshots/%Y/%m/",
+        storage=private_storage,
+        blank=True,
+        help_text="Optional screenshot, readable only by the author and staff",
+    )
     page_url = models.CharField(max_length=300, blank=True, help_text="Page the user was on")
     reply = models.TextField(blank=True, help_text="Team reply, shown to the author")
     replied_at = models.DateTimeField(null=True, blank=True)

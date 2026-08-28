@@ -8,6 +8,7 @@ urlpatterns = [
     # Feedback to the team
     path("", views.feedback_home, name="feedback_home"),
     path("send/", views.feedback_create, name="feedback_create"),
+    path("<int:feedback_id>/screenshot/", views.feedback_screenshot, name="feedback_screenshot"),
     # Public idea board
     path("ideas/", views.feature_list, name="feature_list"),
     path("ideas/new/", views.feature_create, name="feature_create"),
