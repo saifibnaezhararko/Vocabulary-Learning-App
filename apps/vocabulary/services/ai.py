@@ -1,6 +1,6 @@
-"""Claude-powered features: personalised examples and the debate arena.
+"""Gemini-powered features: personalised examples and the debate arena.
 
-Everything here degrades gracefully. If ``ANTHROPIC_API_KEY`` is unset, or the
+Everything here degrades gracefully. If ``GOOGLE_API_KEY`` is unset, or the
 call fails, each function returns a locally-generated fallback so the feature
 still works offline — it just gets less interesting. Callers never have to
 check availability first.
@@ -15,35 +15,34 @@ import random
 
 logger = logging.getLogger(__name__)
 
-MODEL = "claude-opus-5"
-MAX_TOKENS = 4000
+MODEL = "gemini-2.5-flash"
 
 _client = None
 _client_checked = False
 
 
 def is_available() -> bool:
-    """True when a Claude client could be constructed."""
+    """True when a Gemini client could be constructed."""
     return get_client() is not None
 
 
 def get_client():
-    """Lazily build the Anthropic client; None when unavailable."""
+    """Lazily build the Gemini client; None when unavailable."""
     global _client, _client_checked
     if _client_checked:
         return _client
 
     _client_checked = True
-    if not (os.getenv("ANTHROPIC_API_KEY") or os.getenv("ANTHROPIC_AUTH_TOKEN")):
-        logger.info("ANTHROPIC_API_KEY not set — AI features will use offline fallbacks.")
+    if not (os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")):
+        logger.info("GOOGLE_API_KEY not set — AI features will use offline fallbacks.")
         return None
 
     try:
-        import anthropic
+        from google import genai
 
-        _client = anthropic.Anthropic()
+        _client = genai.Client()
     except Exception:  # noqa: BLE001 — never let a bad SDK install break the app
-        logger.exception("Could not construct the Anthropic client.")
+        logger.exception("Could not construct the Gemini client.")
         _client = None
     return _client
 
@@ -55,20 +54,21 @@ def _ask_json(system: str, prompt: str, schema: dict) -> dict | None:
         return None
 
     try:
-        response = client.messages.create(
+        from google.genai import types
+
+        response = client.models.generate_content(
             model=MODEL,
-            max_tokens=MAX_TOKENS,
-            system=system,
-            messages=[{"role": "user", "content": prompt}],
-            output_config={"format": {"type": "json_schema", "schema": schema}},
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=system,
+                response_mime_type="application/json",
+                response_schema=schema,
+            ),
         )
-        if response.stop_reason == "refusal":
-            logger.warning("Claude declined the request: %s", response.stop_details)
-            return None
-        text = next((b.text for b in response.content if b.type == "text"), "")
+        text = response.text
         return json.loads(text) if text else None
     except Exception:  # noqa: BLE001
-        logger.exception("Claude request failed; falling back to offline generation.")
+        logger.exception("Gemini request failed; falling back to offline generation.")
         return None
 
 
@@ -102,7 +102,6 @@ EXAMPLE_SCHEMA = {
         },
     },
     "required": ["sentences", "hook"],
-    "additionalProperties": False,
 }
 
 
@@ -124,7 +123,7 @@ def personalised_examples(word, interests: str, lang: str = "bn") -> dict:
 
     data = _ask_json(EXAMPLE_SYSTEM, prompt, EXAMPLE_SCHEMA)
     if data and data.get("sentences"):
-        return {"sentences": data["sentences"][:3], "hook": data.get("hook", ""), "source": "claude"}
+        return {"sentences": data["sentences"][:3], "hook": data.get("hook", ""), "source": "gemini"}
 
     return _offline_examples(word, interests, lang)
 
@@ -140,7 +139,7 @@ _FRAMES = [
 
 
 def _offline_examples(word, interests: str, lang: str = "bn") -> dict:
-    """Domain-flavoured frames — worse than Claude, but never blank."""
+    """Domain-flavoured frames — worse than Gemini, but never blank."""
     domain = (interests.split(",")[0].strip() if interests else "") or "academic writing"
     frames = random.sample(_FRAMES, k=min(2, len(_FRAMES)))
     sentences = [f.format(domain=domain, word=word.english.lower()) for f in frames]
@@ -189,14 +188,12 @@ DEBATE_SCHEMA = {
                     "note": {"type": "string"},
                 },
                 "required": ["word", "used", "correct", "note"],
-                "additionalProperties": False,
             },
         },
         "feedback": {"type": "string", "description": "One short note on their word usage."},
         "score": {"type": "integer", "description": "0-100 for this turn's argument quality."},
     },
     "required": ["reply", "word_results", "feedback", "score"],
-    "additionalProperties": False,
 }
 
 
@@ -224,7 +221,7 @@ def debate_turn(topic: str, stance: str, target_words: list, user_message: str, 
 
     data = _ask_json(DEBATE_SYSTEM, prompt, DEBATE_SCHEMA)
     if data:
-        data["source"] = "claude"
+        data["source"] = "gemini"
         return data
 
     return _offline_debate(target_words, user_message)

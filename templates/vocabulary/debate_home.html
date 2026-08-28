@@ -13,7 +13,7 @@
     </p>
   </div>
   {% if ai_live %}
-    <span class="badge badge--success">✨ Claude opponent live</span>
+    <span class="badge badge--success">✨ Gemini opponent live</span>
   {% else %}
     <span class="badge badge--warn">Offline mode</span>
   {% endif %}
@@ -23,7 +23,7 @@
   <div class="card mb-3" style="border-left:3px solid var(--warn-solid);">
     <p class="small">
       <strong>Running without an API key.</strong> The arena still works: you get a scripted
-      opponent and your words are checked for presence. Set <code>ANTHROPIC_API_KEY</code> in
+      opponent and your words are checked for presence. Set <code>GOOGLE_API_KEY</code> in
       your <code>.env</code> to get a real opponent that judges whether each word was used
       <em>correctly</em>, not merely typed.
     </p>

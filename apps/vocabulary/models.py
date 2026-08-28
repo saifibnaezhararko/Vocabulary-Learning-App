@@ -394,7 +394,7 @@ class UserProfile(models.Model):
 
 
 class GeneratedExample(models.Model):
-    """Cache of Claude-written, interest-tailored example sentences.
+    """Cache of Gemini-written, interest-tailored example sentences.
 
     Keyed by (word, interests) so two learners with the same stated interests
     share the cached generation instead of each paying for a call.
@@ -404,7 +404,7 @@ class GeneratedExample(models.Model):
     interests_key = models.CharField(max_length=120, db_index=True)
     sentences = models.JSONField(default=list)
     hook = models.TextField(blank=True)
-    source = models.CharField(max_length=20, default="claude")
+    source = models.CharField(max_length=20, default="gemini")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

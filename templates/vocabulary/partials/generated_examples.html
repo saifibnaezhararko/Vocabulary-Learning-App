@@ -13,10 +13,10 @@
 
 <div class="row row--between mt-2">
   <span class="tiny subtle">
-    {% if generated.source == 'claude' %}
+    {% if generated.source == 'gemini' %}
       ✨ Written for your interests{% if interests %}: {{ interests|truncatechars:48 }}{% endif %}
     {% else %}
-      Offline templates — set ANTHROPIC_API_KEY for sentences written for your field.
+      Offline templates — set GOOGLE_API_KEY for sentences written for your field.
     {% endif %}
   </span>
   <form hx-post="{% url 'vocabulary:generate_examples' word.id %}"
