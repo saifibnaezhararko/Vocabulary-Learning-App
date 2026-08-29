@@ -1,6 +1,7 @@
 Django>=5.0,<6.0
 django-htmx>=1.17.0
 psycopg2-binary>=2.9.9
+dj-database-url>=2.1.0
 python-dotenv>=1.0.0
 markdown>=3.5
 pillow>=10.0.0

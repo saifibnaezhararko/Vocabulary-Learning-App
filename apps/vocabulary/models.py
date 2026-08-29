@@ -3,6 +3,8 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 
+from apps.common.storage import media_storage
+
 
 class PackCategory(models.TextChoices):
     BASIC = "basic", "Basic"
@@ -322,6 +324,7 @@ class UserProfile(models.Model):
     # as the fallback, so clearing the photo needs no other state.
     avatar_image = models.ImageField(
         upload_to="avatars/",
+        storage=media_storage,
         blank=True,
         help_text="Optional photo, shown instead of the emoji avatar",
     )
@@ -430,7 +433,7 @@ class WordImage(models.Model):
     # The photo is downloaded once into MEDIA_ROOT and served from there, so a
     # learner's browser never re-fetches it from Pexels. ``photo_url`` stays as
     # the record of where it came from (and as a fallback if the file is gone).
-    image = models.ImageField(upload_to="word_images/", blank=True)
+    image = models.ImageField(upload_to="word_images/", storage=media_storage, blank=True)
     photographer = models.CharField(max_length=120, blank=True)
     photographer_url = models.URLField(blank=True)
     pexels_url = models.URLField(blank=True)

@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django_htmx",
+    "apps.common",
     "apps.accounts",
     "apps.vocabulary",
     "apps.quizzes",
@@ -66,16 +67,36 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-DATABASES = {
-    "default": {
-        "ENGINE": os.getenv("DB_ENGINE", "django.db.backends.sqlite3"),
-        "NAME": os.getenv("DB_NAME", str(BASE_DIR / "db.sqlite3")),
-        "USER": os.getenv("DB_USER", ""),
-        "PASSWORD": os.getenv("DB_PASSWORD", ""),
-        "HOST": os.getenv("DB_HOST", ""),
-        "PORT": os.getenv("DB_PORT", ""),
+# A single DATABASE_URL wins when it is set. Managed-Postgres hosts inject it
+# for you when a database is attached, and letting it win means a deploy can
+# never end up quietly on a throwaway SQLite file because one of six separate
+# DB_* variables was missed. Without it we fall back to those variables, so
+# local work and the documented Postgres setup in .env.example are unchanged.
+_DATABASE_URL = os.getenv("DATABASE_URL", "")
+if _DATABASE_URL:
+    import dj_database_url
+
+    DATABASES = {
+        "default": dj_database_url.parse(
+            _DATABASE_URL,
+            # Reuse connections between requests, and check one is still alive
+            # before handing it out — a managed database that idles out its
+            # side of the socket otherwise surfaces as a random 500.
+            conn_max_age=600,
+            conn_health_checks=True,
+        )
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": os.getenv("DB_ENGINE", "django.db.backends.sqlite3"),
+            "NAME": os.getenv("DB_NAME", str(BASE_DIR / "db.sqlite3")),
+            "USER": os.getenv("DB_USER", ""),
+            "PASSWORD": os.getenv("DB_PASSWORD", ""),
+            "HOST": os.getenv("DB_HOST", ""),
+            "PORT": os.getenv("DB_PORT", ""),
+        }
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -103,6 +124,15 @@ STORAGES = {
 MEDIA_URL = "/media/"
 MEDIA_ROOT = Path(os.getenv("DJANGO_MEDIA_ROOT", str(BASE_DIR / "media")))
 PRIVATE_MEDIA_ROOT = Path(os.getenv("DJANGO_PRIVATE_MEDIA_ROOT", str(BASE_DIR / "private-media")))
+
+# Uploads in the database instead of on disk. Off locally, where a real
+# directory is easier to poke at; on wherever the filesystem is thrown away
+# between deploys, which on a container host is the normal case and would
+# otherwise take every profile photo and feedback screenshot with it.
+DB_BACKED_MEDIA = os.getenv("DJANGO_DB_BACKED_MEDIA", "False").lower() in ("true", "1", "yes")
+# Uploads are re-encoded and shrunk before they are stored, so this is a
+# backstop against a pathological file rather than the usual limit.
+DB_BACKED_MEDIA_MAX_BYTES = int(os.getenv("DJANGO_DB_BACKED_MEDIA_MAX_BYTES", 8 * 1024 * 1024))
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

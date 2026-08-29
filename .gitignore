@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Django
+db.sqlite3
+db.sqlite3-journal
+/staticfiles/
+/media/
+/private-media/
+*.log
+
+# Environment
+.env
+.env.local
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Scratch output from the wordlist parser
+page_*.txt
+parse_log.txt
+parse_summary.txt
+wordlist_extract.txt
+bn_dump.txt
+
+# Seeded content ships as apps/common/fixtures/seed.json instead, so the local
+# database is nobody's source of truth and never belongs in a commit.

@@ -7,6 +7,8 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+from apps.common.views import stored_media
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("apps.vocabulary.urls")),
@@ -16,6 +18,12 @@ urlpatterns = [
     path("feedback/", include("apps.feedback.urls")),
 ]
 
-if settings.DEBUG:
-    # Public media only; feedback screenshots deliberately live elsewhere.
+# Public media only; feedback screenshots deliberately live elsewhere, behind a
+# view that checks who is asking.
+if settings.DB_BACKED_MEDIA:
+    # Nothing on disk to serve — the bytes are rows, so a view hands them out.
+    urlpatterns += [
+        path(f"{settings.MEDIA_URL.lstrip('/')}<path:name>", stored_media, name="stored-media"),
+    ]
+elif settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
