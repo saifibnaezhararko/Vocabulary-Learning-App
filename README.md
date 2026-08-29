@@ -1,6 +1,7 @@
 # Lexora
 
 Learn. Remember. Speak.
+Live Link : https://lexora-sipb.onrender.com/
 
 A vocabulary and English-learning app for GRE and IELTS preparation, built
 Bengali-first. Every word carries its meaning in both Bangla and English, and
