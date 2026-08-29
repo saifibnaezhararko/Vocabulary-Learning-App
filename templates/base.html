@@ -85,6 +85,9 @@
       <a class="nav-item {% if '/constellation' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:constellation' %}">
         <span class="nav-item__icon" aria-hidden="true">✦</span> Constellation
       </a>
+      <a class="nav-item {% if '/picture-vocab' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:picture_vocab' %}">
+        <span class="nav-item__icon" aria-hidden="true">🖼</span> Picture Vocab
+      </a>
       <a class="nav-item {% if '/roots' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:roots' %}">
         <span class="nav-item__icon" aria-hidden="true">⚘</span> Word Roots
       </a>
@@ -92,6 +95,9 @@
       <div class="nav-label">You</div>
       <a class="nav-item {% if '/forecast' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:forecast' %}">
         <span class="nav-item__icon" aria-hidden="true">📈</span> Exam Forecast
+      </a>
+      <a class="nav-item {% if '/flashback' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:flashback' %}">
+        <span class="nav-item__icon" aria-hidden="true">📼</span> Flashback
       </a>
       <a class="nav-item {% if '/decks' in request.path %}nav-item--active{% endif %}" href="{% url 'vocabulary:deck_list' %}">
         <span class="nav-item__icon" aria-hidden="true">🗂</span> My Decks

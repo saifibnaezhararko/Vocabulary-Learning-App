@@ -11,3 +11,7 @@ pdfplumber>=0.11.0
 # example sentences. Without GOOGLE_API_KEY both features fall back to
 # offline generators, so the app runs fine without it.
 google-genai>=1.0.0
+
+# Optional — powers Picture Vocab's per-word photo lookup (Pexels). Without
+# PEXELS_API_KEY the feature reports itself unavailable rather than erroring.
+requests>=2.31.0

@@ -1,6 +1,7 @@
 import csv
 import json
 import random
+from datetime import timedelta
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -57,12 +58,15 @@ from apps.vocabulary.services.flashcards import (
 )
 from apps.vocabulary.services.forecast import at_risk_words, forecast_curve, readiness
 from apps.vocabulary.services.activity import (
+    active_days,
     current_streak,
+    day_recap,
     heatmap,
     overall_stats,
     recent_days,
     record_activity,
     word_of_the_day,
+    yesterday_recap,
 )
 from apps.vocabulary.services.gamification import (
     XP_CORRECT,
@@ -75,6 +79,7 @@ from apps.vocabulary.services.gamification import (
     goal_progress,
     sync_achievements,
 )
+from apps.vocabulary.services import pictures
 from apps.vocabulary.services.leaderboard import (
     board as leaderboard_board,
     normalise_period,
@@ -145,6 +150,7 @@ def dashboard(request):
             "heatmap": heatmap(request.user),
             "streak": stats["current_streak"],
             "word_of_the_day": word_of_the_day(request.user),
+            "flashback": yesterday_recap(request.user),
             "next_pack": _next_pack_for(request.user),
             "profile": profile,
             "level": profile.level_progress,
@@ -1425,7 +1431,61 @@ def confusables(request):
     )
 
 
+# -------------------------------------------------------------- picture vocab
+
+
+@login_required
+def picture_vocab(request):
+    """Match a photo to the hardest (GRE/IELTS) words — a picture-first drill."""
+    lang = get_profile(request.user).meaning_language
+    return render(
+        request,
+        "vocabulary/picture_vocab.html",
+        {
+            "available": pictures.is_available(),
+            "cards_json": json.dumps(pictures.build_session(request.user, lang), ensure_ascii=False),
+        },
+    )
+
+
 # ------------------------------------------------------- forecast & readiness
+
+
+@login_required
+def flashback(request):
+    """Look back at any day you studied — what you saw, and how it went."""
+    today = timezone.localdate()
+    yesterday = today - timedelta(days=1)
+    days = active_days(request.user)
+    requested = parse_date(request.GET.get("d") or "")
+    if requested and requested > today:
+        requested = None
+
+    if requested:
+        day = requested
+    elif days:
+        # Yesterday if it was a study day, otherwise the latest one that was.
+        day = yesterday if yesterday in days else days[0]
+    else:
+        day = yesterday
+
+    # Step between study days rather than blank calendar days.
+    older = next((d for d in days if d < day), None)
+    newer = next((d for d in reversed(days) if d > day), None)
+
+    return render(
+        request,
+        "vocabulary/flashback.html",
+        {
+            "recap": day_recap(request.user, day, limit=None),
+            "days": days[:14],
+            "older": older,
+            "newer": newer,
+            "today": today,
+            "yesterday": yesterday,
+            "streak": current_streak(request.user),
+        },
+    )
 
 
 @login_required

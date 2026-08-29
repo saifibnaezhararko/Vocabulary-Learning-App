@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Flashback — VocabPractice{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Look back</p>
+    <h1>📼 Flashback</h1>
+    <p class="page-head__lede">
+      Every word you met on a given day, and how that day went. Revisiting a session a few days
+      later is one of the cheapest ways to make it stick — you already know these words, you just
+      need reminding that you do.
+    </p>
+  </div>
+  {% if recap.words %}
+    <div class="row row--wrap">
+      <a class="btn btn--primary btn--sm" href="{% url 'vocabulary:review_due' %}">⟳ Review what's due</a>
+    </div>
+  {% endif %}
+</div>
+
+{# ---- The day, with prev/next stepping over study days only ---- #}
+<section class="card mb-3">
+  <div class="row row--between row--wrap" style="gap:14px;align-items:center;">
+    <div style="min-width:0;">
+      <h2 class="card__title" style="margin:0;">
+        {{ recap.date|date:"l, j F Y" }}
+        {% if recap.date == today %}<span class="badge badge--info">today</span>
+        {% elif recap.date == yesterday %}<span class="badge badge--info">yesterday</span>{% endif %}
+      </h2>
+      <p class="small muted mt-1">
+        {% if recap.reviews %}
+          {{ recap.reviews }} review{{ recap.reviews|pluralize }} · {{ recap.correct }} correct ·
+          {{ recap.word_count }} distinct word{{ recap.word_count|pluralize }}
+        {% else %}
+          No reviews logged on this day.
+        {% endif %}
+      </p>
+    </div>
+    <div class="row" style="gap:8px;flex-shrink:0;">
+      {% if older %}
+        <a class="btn btn--ghost btn--sm" href="{% url 'vocabulary:flashback' %}?d={{ older|date:'Y-m-d' }}">← {{ older|date:'j M' }}</a>
+      {% endif %}
+      {% if newer %}
+        <a class="btn btn--ghost btn--sm" href="{% url 'vocabulary:flashback' %}?d={{ newer|date:'Y-m-d' }}">{{ newer|date:'j M' }} →</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% if recap.reviews %}
+  <div class="grid grid--3 mb-3">
+    <div class="card stat">
+      <p class="stat__label">Reviews</p>
+      <p class="stat__value">{{ recap.reviews }}</p>
+      <p class="stat__meta">{{ recap.correct }} correct</p>
+    </div>
+    <div class="card stat">
+      <p class="stat__label">Accuracy</p>
+      <p class="stat__value">{{ recap.accuracy }}%</p>
+      <p class="stat__meta">
+        {% if recap.accuracy >= 85 %}A sharp day.
+        {% elif recap.accuracy >= 60 %}Solid — room to tighten.
+        {% else %}A hard set. Worth another pass.{% endif %}
+      </p>
+    </div>
+    <div class="card stat">
+      <p class="stat__label">Words touched</p>
+      <p class="stat__value">{{ recap.word_count }}</p>
+      <p class="stat__meta">distinct words seen</p>
+    </div>
+  </div>
+{% endif %}
+
+{# ---- The words themselves ---- #}
+{% if recap.words %}
+  <h2 class="mb-2">What you saw</h2>
+  <div class="grid grid--2 mb-3">
+    {% for srs in recap.words %}
+      <article class="card">
+        <div class="row row--between" style="align-items:flex-start;">
+          <div style="min-width:0;">
+            <a class="word-card__word" href="{% url 'vocabulary:word_detail' srs.word.id %}">{{ srs.word.english }}</a>
+            <p class="word-card__bn bn">{{ srs.word|meaning:meaning_lang }}</p>
+          </div>
+          <button type="button" class="btn btn--icon" data-speak="{{ srs.word.english }}" aria-label="Pronounce">🔊</button>
+        </div>
+        <div class="row row--wrap mt-1">
+          <span class="badge badge--{% if srs.status == 'mastered' %}success{% elif srs.status == 'learning' %}warn{% else %}info{% endif %}">
+            {{ srs.get_status_display }}
+          </span>
+          <span class="badge badge--outline">{{ srs.word.pack.get_category_display }}</span>
+          <span class="tiny subtle">
+            {{ srs.last_reviewed_at|date:'g:i a' }} · {{ srs.accuracy }}% lifetime
+          </span>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card mb-3">
+    <div class="empty">
+      <span class="empty__icon">📼</span>
+      <p class="empty__title">Nothing to replay from {{ recap.date|date:'j M' }}</p>
+      {% if days %}
+        <p class="small">Pick one of your study days below.</p>
+      {% else %}
+        <p class="small">Review some words and this page starts filling up.</p>
+        <a class="btn btn--primary mt-1" href="{% url 'vocabulary:review_due' %}">Start a review</a>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+
+{# ---- Jump to any recent study day ---- #}
+{% if days %}
+  <section class="card">
+    <div class="card__head">
+      <h2 class="card__title">Your study days</h2>
+      {% if streak %}<span class="badge badge--brand">{{ streak }}-day streak</span>{% endif %}
+    </div>
+    <div class="row row--wrap" style="gap:8px;">
+      {% for d in days %}
+        <a class="badge {% if d == recap.date %}badge--brand{% else %}badge--outline{% endif %}"
+           href="{% url 'vocabulary:flashback' %}?d={{ d|date:'Y-m-d' }}" style="text-decoration:none;">
+          {{ d|date:"j M" }}
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

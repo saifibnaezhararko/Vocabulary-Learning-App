@@ -117,6 +117,31 @@
   </div>
 </div>
 
+{# ---- Flashback ---- #}
+{% if flashback.words %}
+<section class="card mb-3">
+  <div class="card__head">
+    <h2 class="card__title">📼 Flashback — yesterday</h2>
+    <div class="row" style="gap:8px;">
+      <span class="badge badge--brand">{{ flashback.accuracy }}% accuracy</span>
+      <a class="btn btn--ghost btn--sm" href="{% url 'vocabulary:flashback' %}">See all →</a>
+    </div>
+  </div>
+  <p class="small muted mb-2">
+    You reviewed {{ flashback.reviews }} word{{ flashback.reviews|pluralize }} on {{ flashback.date|date:"j M" }}. Here's a quick recap:
+  </p>
+  <div class="row row--wrap" style="gap:8px;">
+    {% for srs in flashback.words %}
+      <a class="badge badge--{% if srs.status == 'mastered' %}success{% elif srs.status == 'learning' %}warn{% else %}info{% endif %}"
+         href="{% url 'vocabulary:word_detail' srs.word.id %}" style="text-decoration:none;"
+         title="{{ srs.word|meaning:meaning_lang|truncatechars:60 }}">
+        {{ srs.word.english }}
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
 {# ---- Practice modes ---- #}
 <h2 class="mb-2">Practice</h2>
 <div class="grid grid--4 mb-3">
@@ -163,6 +188,11 @@
     <div class="feature__icon mb-1">✦</div>
     <h3>Constellation</h3>
     <p class="small muted">The whole word bank as a living root graph.</p>
+  </a>
+  <a class="card card--interactive" href="{% url 'vocabulary:picture_vocab' %}">
+    <div class="feature__icon mb-1">🖼️</div>
+    <h3>Picture Vocab</h3>
+    <p class="small muted">Match a photo to the hardest GRE/IELTS words.</p>
   </a>
 </div>
 

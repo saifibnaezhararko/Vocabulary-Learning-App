@@ -41,6 +41,7 @@ urlpatterns = [
     path("roots/", views.roots, name="roots"),
     path("constellation/", views.constellation, name="constellation"),
     path("confusables/", views.confusables, name="confusables"),
+    path("picture-vocab/", views.picture_vocab, name="picture_vocab"),
     # AI-powered
     path("debate/", views.debate_home, name="debate_home"),
     path("debate/start/", views.debate_start, name="debate_start"),
@@ -50,6 +51,7 @@ urlpatterns = [
     path("reader/", views.reader, name="reader"),
     path("reader/transform/", views.reader_transform, name="reader_transform"),
     # Forecast
+    path("flashback/", views.flashback, name="flashback"),
     path("forecast/", views.forecast, name="forecast"),
     path("forecast/exam-date/", views.set_exam_date, name="set_exam_date"),
     path("interests/", views.set_interests, name="set_interests"),

@@ -415,6 +415,41 @@ class GeneratedExample(models.Model):
         return f"{self.word.english} for {self.interests_key}"
 
 
+class WordImage(models.Model):
+    """Cached Pexels photo for a word, powering Picture Vocab.
+
+    Unlike GeneratedExample this is keyed by word alone — a photo isn't
+    personalised, so every learner drilling this word shares one lookup.
+    ``photo_url`` is blank when a search was already tried and came up empty,
+    which is itself worth caching so a hard-to-photograph word (most C1/C2
+    abstractions) isn't re-queried on every page load.
+    """
+
+    word = models.OneToOneField(Word, on_delete=models.CASCADE, related_name="image")
+    photo_url = models.URLField(blank=True)
+    # The photo is downloaded once into MEDIA_ROOT and served from there, so a
+    # learner's browser never re-fetches it from Pexels. ``photo_url`` stays as
+    # the record of where it came from (and as a fallback if the file is gone).
+    image = models.ImageField(upload_to="word_images/", blank=True)
+    photographer = models.CharField(max_length=120, blank=True)
+    photographer_url = models.URLField(blank=True)
+    pexels_url = models.URLField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.word.english} photo" if self.photo_url else f"{self.word.english} (no photo found)"
+
+    @property
+    def display_url(self) -> str:
+        """The stored copy's URL, falling back to Pexels if it isn't saved."""
+        if self.image:
+            try:
+                return self.image.url
+            except ValueError:  # file recorded but storage can't build a URL
+                pass
+        return self.photo_url
+
+
 class DebateSession(models.Model):
     """One run of the AI debate arena."""
 

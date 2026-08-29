@@ -268,6 +268,47 @@ def _offline_debate(target_words: list, user_message: str) -> dict:
     }
 
 
+# ------------------------------------------------------------ picture vocab
+
+VISUAL_QUERY_SYSTEM = (
+    "You help a stock-photo search engine illustrate an abstract vocabulary "
+    "word. Stock-photo search is plain keyword matching with no sense "
+    "disambiguation, so searching the word or a one-word synonym returns the "
+    "wrong sense — \"plot\" returns garden plots, \"becoming\" returns plumbing "
+    "fittings, \"aboveboard\" returns a welcome-on-board sign.\n\n"
+    "Given a word and its meaning, describe ONE concrete, physically "
+    "photographable scene that a person would recognise as showing that "
+    "meaning: real people, actions, objects, settings. Prefer human situations, "
+    "which stock libraries caption richly. Never use the target word, its root, "
+    "or any word that is ambiguous out of context."
+)
+
+VISUAL_QUERY_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "query": {
+            "type": "string",
+            "description": "A 2-4 word stock-photo search phrase of concrete, unambiguous words.",
+        },
+    },
+    "required": ["query"],
+}
+
+
+def visual_query_for(word) -> str | None:
+    """A concrete, photographable search phrase for a word's meaning.
+
+    None when Gemini is unavailable, out of quota, or the call fails; callers
+    fall back to meaning-derived keyword queries.
+    """
+    meaning = word.english_meaning or word.bengali_meaning
+    prompt = f"Word: {word.english}\nMeaning: {meaning}\n\nGive one search phrase."
+    data = _ask_json(VISUAL_QUERY_SYSTEM, prompt, VISUAL_QUERY_SCHEMA)
+    if data and data.get("query"):
+        return data["query"]
+    return None
+
+
 # ------------------------------------------------------------------ debate topics
 
 DEBATE_TOPICS = [

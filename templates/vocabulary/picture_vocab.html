@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}Picture Vocab — VocabPractice{% endblock %}
+
+{% block extra_head %}
+<style>
+  .picture-frame {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    background: var(--surface-sunken);
+    margin-bottom: 16px;
+  }
+  .picture-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .picture-credit {
+    text-align: right;
+    margin-top: -10px;
+    margin-bottom: 14px;
+  }
+  .picture-credit a { color: inherit; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Picture-first drill</p>
+    <h1>🖼️ Picture Vocab</h1>
+    <p class="page-head__lede">
+      The hardest words to learn — GRE and IELTS abstractions like <em>ephemeral</em> or
+      <em>ubiquitous</em> — are hard precisely because nothing pictures them. See the photo,
+      guess the word, and let the image do the remembering flat flashcards can't.
+    </p>
+  </div>
+  {% if cards_json != "[]" %}<span class="badge badge--brand" id="picture-progress-badge">1 / —</span>{% endif %}
+</div>
+
+<div class="quiz-shell">
+{% if not available %}
+  <div class="empty">
+    <span class="empty__icon">🖼️</span>
+    <p class="empty__title">Picture Vocab isn't set up yet</p>
+    <p class="small">Add a <code>PEXELS_API_KEY</code> to your environment to enable photo lookups — get a free key at
+      <a href="https://www.pexels.com/api/">pexels.com/api</a>.</p>
+  </div>
+{% else %}
+  <section class="card" id="drill" data-finish-url="{% url 'vocabulary:session_finish' %}">
+    <div id="drill-game">
+      <div class="picture-frame"><img id="drill-photo" src="" alt=""></div>
+      <p class="picture-credit tiny subtle" id="drill-credit"></p>
+      <p class="tiny subtle mb-1">Which word does this picture show?</p>
+      <div class="grid grid--2 mt-2" style="gap:10px;" id="drill-options"></div>
+      <div id="drill-feedback" class="mt-3" hidden></div>
+    </div>
+
+    <div id="drill-result" hidden style="text-align:center;">
+      <p style="font-family:var(--font-display);font-size:2.4rem;font-weight:750;line-height:1;" id="drill-score">0%</p>
+      <p class="muted">on today's picture round</p>
+      <div class="row row--wrap mt-2" style="justify-content:center;" id="drill-badges"></div>
+      <button class="btn btn--primary mt-2" type="button" onclick="location.reload()">Another round</button>
+    </div>
+
+    <div id="drill-empty" class="empty" style="display:none;">
+      <span class="empty__icon">📷</span>
+      <p class="empty__title">No photos ready yet</p>
+      <p class="small">Try again in a moment — the first lookup for these words is still caching.</p>
+    </div>
+  </section>
+{% endif %}
+</div>
+
+<script id="drill-data" type="application/json">{{ cards_json|safe }}</script>
+{% endblock %}
+
+{% block extra_js %}
+{% if available %}
+<script>
+(function () {
+  "use strict";
+
+  var items = JSON.parse(document.getElementById("drill-data").textContent);
+  var root = document.getElementById("drill");
+  var els = {
+    game: document.getElementById("drill-game"),
+    result: document.getElementById("drill-result"),
+    empty: document.getElementById("drill-empty"),
+    progressBadge: document.getElementById("picture-progress-badge"),
+    photo: document.getElementById("drill-photo"),
+    credit: document.getElementById("drill-credit"),
+    options: document.getElementById("drill-options"),
+    feedback: document.getElementById("drill-feedback"),
+  };
+
+  if (!items.length) {
+    els.game.hidden = true;
+    els.empty.style.display = "grid";
+    if (els.progressBadge) els.progressBadge.hidden = true;
+    return;
+  }
+
+  var index = 0, correctCount = 0, locked = false;
+  var answers = [];
+
+  function render() {
+    if (index >= items.length) return finish();
+    locked = false;
+    var item = items[index];
+    if (els.progressBadge) els.progressBadge.textContent = (index + 1) + " / " + items.length;
+
+    els.photo.src = item.photo.url;
+    els.photo.alt = "Picture prompt";
+    els.credit.innerHTML = item.photo.photographer
+      ? 'Photo by <a href="' + item.photo.pexels_url + '" target="_blank" rel="noopener">' +
+        escapeHtml(item.photo.photographer) + "</a> on Pexels"
+      : "";
+
+    els.feedback.hidden = true;
+    els.feedback.innerHTML = "";
+    els.options.innerHTML = "";
+
+    item.options.forEach(function (option, position) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "option";
+      button.innerHTML =
+        '<span class="option__key">' + (position + 1) + "</span>" +
+        "<span>" + escapeHtml(option) + "</span>";
+      button.addEventListener("click", function () { grade(option, button); });
+      els.options.appendChild(button);
+    });
+  }
+
+  function grade(chosen, button) {
+    if (locked) return;
+    locked = true;
+    var item = items[index];
+    var isCorrect = chosen === item.english;
+
+    els.options.querySelectorAll(".option").forEach(function (node) {
+      node.disabled = true;
+      if (node.textContent.trim().slice(1).trim() === item.english) node.classList.add("option--correct");
+      else if (node === button) node.classList.add("option--wrong");
+    });
+
+    if (isCorrect) correctCount += 1;
+    answers.push({ id: item.id, correct: isCorrect });
+
+    els.feedback.hidden = false;
+    els.feedback.innerHTML =
+      '<div class="verdict verdict--' + (isCorrect ? "right" : "wrong") + '">' +
+      (isCorrect ? "✓ Correct — " : "✗ That was ") +
+      "<strong>" + escapeHtml(item.english) + "</strong></div>" +
+      '<p class="example mt-2">' + escapeHtml(item.meaning) + "</p>" +
+      '<button type="button" class="btn btn--primary mt-2" id="drill-next">Continue</button>';
+
+    document.getElementById("drill-next").addEventListener("click", function () {
+      index += 1;
+      render();
+    });
+  }
+
+  function finish() {
+    els.game.hidden = true;
+    els.result.hidden = false;
+    document.getElementById("drill-score").textContent =
+      Math.round((100 * correctCount) / items.length) + "%";
+
+    fetch(root.dataset.finishUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": getCookie("csrftoken") },
+      body: JSON.stringify({ answers: answers }),
+    })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data) return;
+        document.getElementById("drill-badges").innerHTML =
+          '<span class="badge badge--brand">+' + data.xp_earned + " XP</span>";
+      })
+      .catch(function () {});
+  }
+
+  document.addEventListener("keydown", function (event) {
+    if (locked || !els.result.hidden) return;
+    var position = parseInt(event.key, 10);
+    if (position >= 1 && position <= 4) {
+      var option = els.options.querySelectorAll(".option")[position - 1];
+      if (option) { event.preventDefault(); option.click(); }
+    }
+  });
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function getCookie(name) {
+    var match = document.cookie.match("(^|;)\\s*" + name + "\\s*=\\s*([^;]+)");
+    return match ? decodeURIComponent(match.pop()) : "";
+  }
+
+  render();
+})();
+</script>
+{% endif %}
+{% endblock %}

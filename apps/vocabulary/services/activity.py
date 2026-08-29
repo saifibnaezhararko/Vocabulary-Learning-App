@@ -102,6 +102,44 @@ def word_of_the_day(user=None) -> Word | None:
     return Word.objects.filter(pk=ids[index]).select_related("pack").first()
 
 
+def day_recap(user, day: date, limit: int | None = 8) -> dict:
+    """A flashback for one calendar day: what was reviewed, and how it went.
+
+    Keyed off ``last_reviewed_at`` rather than a dedicated review log — a word
+    reviewed again since would have moved on already, which is fine: this is
+    a recap of that day's *last* standing, not a full history.
+    """
+    study_day = StudyDay.objects.filter(user=user, date=day).first()
+    reviewed = (
+        UserWordSRS.objects.filter(user=user, last_reviewed_at__date=day)
+        .select_related("word", "word__pack")
+        .order_by("-last_reviewed_at")
+    )
+    words = list(reviewed[:limit] if limit else reviewed)
+    return {
+        "date": day,
+        "reviews": study_day.reviews if study_day else 0,
+        "correct": study_day.correct if study_day else 0,
+        "accuracy": study_day.accuracy if study_day else 0,
+        "words": words,
+        "word_count": reviewed.count(),
+    }
+
+
+def yesterday_recap(user) -> dict:
+    """The dashboard flashback card: yesterday, capped at eight words."""
+    return day_recap(user, timezone.localdate() - timedelta(days=1))
+
+
+def active_days(user, limit: int = 60) -> list[date]:
+    """Most recent days the learner actually reviewed something, newest first."""
+    return list(
+        StudyDay.objects.filter(user=user, reviews__gt=0)
+        .order_by("-date")
+        .values_list("date", flat=True)[:limit]
+    )
+
+
 def overall_stats(user) -> dict:
     srs = UserWordSRS.objects.filter(user=user)
     totals = srs.aggregate(
