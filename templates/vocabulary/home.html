@@ -1,10 +1,11 @@
 {% extends "base.html" %}
-{% block title %}VocabPractice — GRE &amp; IELTS vocabulary that actually sticks{% endblock %}
+{% load static %}
+{% block title %}Lexora — GRE &amp; IELTS vocabulary that actually sticks{% endblock %}
 
 {% block anon_content %}
 <header class="topbar" style="position:static;">
   <a class="brand" href="{% url 'vocabulary:home' %}" style="padding:0;">
-    <span class="brand__mark">V</span><span>VocabPractice</span>
+    <img class="brand__mark" src="{% static 'img/lexora-mark.png' %}" alt="" width="32" height="32"><span>Lexora</span>
   </a>
   <div class="topbar__spacer"></div>
   <button type="button" class="btn btn--icon theme-toggle" data-theme-toggle aria-label="Toggle colour theme" title="Toggle theme"><span class="theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true">☀</span><span class="theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true">☾</span></button>
@@ -14,6 +15,12 @@
 
 <main id="main">
   <section class="hero">
+    <span class="logo-lockup hero__logo">
+      <img class="logo-lockup__light" src="{% static 'img/lexora-logo.png' %}"
+           alt="Lexora — Learn. Remember. Speak." width="700" height="666">
+      <img class="logo-lockup__dark" src="{% static 'img/lexora-logo-dark.png' %}"
+           alt="Lexora — Learn. Remember. Speak." width="700" height="666">
+    </span>
     <span class="badge badge--brand">{{ word_total }} words · {{ pack_total }} packs · Free</span>
     <h1 class="hero__title">
       Vocabulary that <span class="hero__gradient">actually sticks</span>

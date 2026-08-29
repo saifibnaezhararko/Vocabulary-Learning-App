@@ -1,4 +1,4 @@
-/* VocabPractice — shell behaviour: theme, command palette, speech, shortcuts. */
+/* Lexora — shell behaviour: theme, command palette, speech, shortcuts. */
 (function () {
   "use strict";
 
@@ -303,7 +303,7 @@
   }
 })();
 
-/* VocabPractice — interaction layer.
+/* Lexora — interaction layer.
 
    Everything here is decoration: pointer glow, ripples, count-ups, reveals,
    the mobile drawer. It is kept in a separate IIFE from the shell behaviour

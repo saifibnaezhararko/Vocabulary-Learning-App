@@ -1,4 +1,4 @@
-const CACHE = "vocabpractice-v1";
+const CACHE = "lexora-v1";
 const ASSETS = ["/", "/static/css/app.css", "/static/js/theme.js"];
 
 self.addEventListener("install", (event) => {

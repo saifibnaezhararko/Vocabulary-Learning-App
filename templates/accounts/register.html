@@ -1,11 +1,17 @@
 {% extends "base.html" %}
-{% block title %}Sign up — VocabPractice{% endblock %}
+{% load static %}
+{% block title %}Sign up — Lexora{% endblock %}
 
 {% block anon_content %}
 <div class="auth-wrap">
   <div class="auth-card">
-    <a class="brand" href="{% url 'vocabulary:home' %}" style="padding:0 0 18px;">
-      <span class="brand__mark">V</span><span>VocabPractice</span>
+    <a class="auth-logo" href="{% url 'vocabulary:home' %}">
+      <span class="logo-lockup ">
+        <img class="logo-lockup__light" src="{% static 'img/lexora-logo.png' %}"
+             alt="Lexora — Learn. Remember. Speak." width="700" height="666">
+        <img class="logo-lockup__dark" src="{% static 'img/lexora-logo-dark.png' %}"
+             alt="Lexora — Learn. Remember. Speak." width="700" height="666">
+      </span>
     </a>
     <h1 style="font-size:1.5rem;">Create your account</h1>
     <p class="small muted mt-1 mb-3">Free forever. No card, no daily limit.</p>

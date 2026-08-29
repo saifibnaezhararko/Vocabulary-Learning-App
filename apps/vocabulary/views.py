@@ -1548,15 +1548,15 @@ def export_words(request):
             .select_related("pack")
             .order_by("pack__category", "english")
         )
-        stem = "vocabpractice-all"
+        stem = "lexora-all"
     elif scope == "weak":
         words = Word.objects.filter(
             id__in=leech_words(request.user, limit=500).values_list("word_id", flat=True)
         ).select_related("pack")
-        stem = "vocabpractice-weak"
+        stem = "lexora-weak"
     else:
         words = Word.objects.filter(bookmarks__user=request.user).select_related("pack")
-        stem = "vocabpractice-bookmarks"
+        stem = "lexora-bookmarks"
 
     response = HttpResponse(content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = f'attachment; filename="{stem}.csv"'

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ profile.name }} — VocabPractice{% endblock %}
+{% block title %}{{ profile.name }} — Lexora{% endblock %}
 
 {% block extra_head %}
 <style>
@@ -22,7 +22,7 @@
   <div>
     <p class="eyebrow">Your account</p>
     <h1>Profile</h1>
-    <p class="page-head__lede">Who you are on VocabPractice, and what the app has learned about your study habits.</p>
+    <p class="page-head__lede">Who you are on Lexora, and what the app has learned about your study habits.</p>
   </div>
   <a class="btn btn--primary" href="{% url 'accounts:profile_edit' %}">Edit profile</a>
 </div>

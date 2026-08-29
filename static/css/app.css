@@ -1,5 +1,5 @@
 /* ==========================================================================
-   VocabPractice — design system
+   Lexora — design system
    Tokens first, then primitives, then components. No utility framework:
    every class here is named for what it *is*, not what it looks like.
    ========================================================================== */
@@ -339,16 +339,11 @@ button, input, select, textarea {
 .brand:hover { text-decoration: none; }
 
 .brand__mark {
-  display: grid;
-  place-items: center;
+  display: block;
+  flex: none;
   width: 32px;
   height: 32px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--brand-500), var(--violet-600));
-  color: #fff;
-  font-size: 0.95rem;
-  font-weight: 800;
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+  object-fit: contain;
 }
 
 .nav-label {
@@ -1567,6 +1562,32 @@ kbd {
   pointer-events: none;
 }
 .hero > * { position: relative; }
+
+/* The lockup carries the tagline, so the hero leads with the logo itself. */
+.hero__logo {
+  width: clamp(220px, 34vw, 340px);
+  height: auto;
+  margin-bottom: -4px;
+}
+
+.auth-logo {
+  display: block;
+  margin: 0 auto 18px;
+  width: min(210px, 62%);
+}
+.auth-logo:hover { text-decoration: none; }
+.auth-logo .logo-lockup { width: 100%; }
+
+/* The lockup's wordmark is deep navy, so dark mode swaps in a light-ink cut. */
+.logo-lockup { display: block; }
+.logo-lockup img { display: block; width: 100%; height: auto; }
+.logo-lockup img.logo-lockup__dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .logo-lockup img.logo-lockup__light { display: none; }
+  :root:not([data-theme="light"]) .logo-lockup img.logo-lockup__dark { display: block; }
+}
+:root[data-theme="dark"] .logo-lockup img.logo-lockup__light { display: none; }
+:root[data-theme="dark"] .logo-lockup img.logo-lockup__dark { display: block; }
 .hero__title {
   font-size: clamp(2.1rem, 6.4vw, 3.7rem);
   font-weight: 750;
@@ -1852,14 +1873,10 @@ a:hover { text-decoration-color: color-mix(in srgb, currentColor 45%, transparen
 .brand__mark {
   width: 34px;
   height: 34px;
-  border-radius: 11px;
-  background: var(--grad-brand);
-  box-shadow: var(--glow-brand);
-  transition: transform var(--dur-2) var(--ease-spring), box-shadow var(--dur-2);
+  transition: transform var(--dur-2) var(--ease-spring);
 }
 .brand:hover .brand__mark {
   transform: rotate(-8deg) scale(1.08);
-  box-shadow: var(--glow-brand-strong);
 }
 
 .nav-label { font-size: 0.72rem; }

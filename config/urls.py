@@ -1,5 +1,5 @@
 """
-URL configuration for vocabpractice project.
+URL configuration for the Lexora project.
 """
 
 from django.conf import settings
@@ -8,6 +8,10 @@ from django.contrib import admin
 from django.urls import include, path
 
 from apps.common.views import stored_media
+
+admin.site.site_header = "Lexora admin"
+admin.site.site_title = "Lexora admin"
+admin.site.index_title = "Lexora"
 
 urlpatterns = [
     path("admin/", admin.site.urls),
