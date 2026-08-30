@@ -430,6 +430,10 @@ class WordImage(models.Model):
 
     word = models.OneToOneField(Word, on_delete=models.CASCADE, related_name="image")
     photo_url = models.URLField(blank=True)
+    # Pexels' own caption for the photo, shown under it as a hint. A photo of
+    # an abstraction is ambiguous on its own ("which word does *this* show?"),
+    # so the caption says what is in frame without naming the answer.
+    caption = models.CharField(max_length=200, blank=True)
     # The photo is downloaded once into MEDIA_ROOT and served from there, so a
     # learner's browser never re-fetches it from Pexels. ``photo_url`` stays as
     # the record of where it came from (and as a fallback if the file is gone).

@@ -12,7 +12,9 @@ fittings). It is off by default because the Gemini free tier allows only 20
 requests a day — worth enabling only on a paid key.
 
 Every run also downloads the actual image file for any word whose photo was
-only recorded as a URL, so the drill is served entirely from local media.
+only recorded as a URL, so the drill is served entirely from local media, and
+fills in the caption shown under the photo for any row cached before captions
+were kept.
 
 Idempotent: words already cached are skipped, so re-running only picks up
 what's left.
@@ -46,6 +48,7 @@ class Command(BaseCommand):
             return
 
         self._download_missing_files()
+        self._backfill_captions(options["limit"])
 
         cached_ids = WordImage.objects.values_list("word_id", flat=True)
         pending = list(
@@ -79,6 +82,20 @@ class Command(BaseCommand):
                 f"Cached {found}/{len(pending)} with a photo. {remaining} word(s) still uncached."
             )
         )
+
+    def _backfill_captions(self, limit):
+        """Fetch the caption for rows cached before the hint line existed."""
+        stale = (
+            WordImage.objects.filter(caption="")
+            .exclude(pexels_url="")
+            .select_related("word")[:limit]
+        )
+        filled = 0
+        for image in stale:
+            if pictures.store_caption(image):
+                filled += 1
+        if filled:
+            self.stdout.write(self.style.SUCCESS(f"Filled in {filled} photo caption(s)."))
 
     def _download_missing_files(self):
         """Store the photo file for rows that only ever kept the Pexels URL."""

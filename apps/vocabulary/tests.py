@@ -12,6 +12,7 @@ from apps.vocabulary.models import (
     StudyDay,
     UserWordSRS,
     Word,
+    WordImage,
     WordPack,
     XPEvent,
     XPSource,
@@ -32,6 +33,7 @@ from apps.vocabulary.services.gamification import (
     get_profile,
 )
 from apps.vocabulary.services.leaderboard import board, window_start
+from apps.vocabulary.services.pictures import HINT_CHARS, _caption_from_slug, _hint
 
 
 def make_user(name):
@@ -335,3 +337,52 @@ class FlashcardDeckTests(TestCase):
         srs = UserWordSRS.objects.get(user=self.user, word=self.words[0])
         self.assertEqual(srs.box, 0)
         self.assertEqual(srs.total_reviews, 1, "resetting a deck must not erase reviews")
+
+
+class PictureHintTests(TestCase):
+    """The caption line shown under a Picture Vocab photo."""
+
+    def setUp(self):
+        pack = WordPack.objects.create(
+            title="GRE", slug="gre-hints", category=PackCategory.GRE
+        )
+        self.word = Word.objects.create(
+            pack=pack, english="candid", part_of_speech=PartOfSpeech.ADJ
+        )
+
+    def hint(self, caption, english=None):
+        if english:
+            self.word.english = english
+        return _hint(
+            WordImage(word=self.word, photo_url="https://x/y.jpg", caption=caption)
+        )
+
+    def test_caption_is_sentence_cased_and_tidied(self):
+        self.assertEqual(
+            self.hint("  a man   shielding  his eyes "), "A man shielding his eyes"
+        )
+
+    def test_no_caption_means_no_hint(self):
+        self.assertEqual(self.hint(""), "")
+
+    def test_the_answer_word_is_masked_out(self):
+        hint = self.hint("A candid portrait of two friends")
+        self.assertNotIn("candid", hint.lower())
+        self.assertIn("portrait of two friends", hint)
+
+    def test_inflections_of_the_answer_are_masked_too(self):
+        self.assertNotIn("candidly", self.hint("Two friends candidly talking").lower())
+
+    def test_a_word_merely_containing_the_answer_survives(self):
+        self.assertIn("beekeeper", self.hint("A beekeeper at work", english="eke"))
+
+    def test_a_long_caption_is_cut_at_a_word_boundary(self):
+        hint = self.hint("word " * 60)
+        self.assertLessEqual(len(hint), HINT_CHARS + 1)
+        self.assertTrue(hint.endswith("word…"), hint)
+
+    def test_a_caption_can_be_read_back_out_of_a_pexels_url(self):
+        self.assertEqual(
+            _caption_from_slug("https://www.pexels.com/photo/dramatic-mountain-peak-36070381/"),
+            "dramatic mountain peak",
+        )

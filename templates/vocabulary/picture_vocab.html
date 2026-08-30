@@ -17,6 +17,19 @@
     object-fit: cover;
     display: block;
   }
+  /* The photo alone is guesswork for an abstraction, so Pexels' caption runs
+     under it as a hint — styled like .example, the app's other "here is the
+     supporting line" block, but upright to keep it a prompt and not a quote. */
+  .picture-hint {
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    border-left: 3px solid var(--brand-300);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    background: var(--surface-sunken);
+    font-size: 0.87rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+  }
   .picture-credit {
     text-align: right;
     margin-top: -10px;
@@ -53,6 +66,7 @@
     <div id="drill-game">
       <div class="picture-frame"><img id="drill-photo" src="" alt=""></div>
       <p class="picture-credit tiny subtle" id="drill-credit"></p>
+      <p class="picture-hint" id="drill-hint" hidden></p>
       <p class="tiny subtle mb-1">Which word does this picture show?</p>
       <div class="grid grid--2 mt-2" style="gap:10px;" id="drill-options"></div>
       <div id="drill-feedback" class="mt-3" hidden></div>
@@ -91,6 +105,7 @@
     empty: document.getElementById("drill-empty"),
     progressBadge: document.getElementById("picture-progress-badge"),
     photo: document.getElementById("drill-photo"),
+    hint: document.getElementById("drill-hint"),
     credit: document.getElementById("drill-credit"),
     options: document.getElementById("drill-options"),
     feedback: document.getElementById("drill-feedback"),
@@ -113,7 +128,9 @@
     if (els.progressBadge) els.progressBadge.textContent = (index + 1) + " / " + items.length;
 
     els.photo.src = item.photo.url;
-    els.photo.alt = "Picture prompt";
+    els.photo.alt = item.photo.caption || "Picture prompt";
+    els.hint.textContent = item.photo.caption || "";
+    els.hint.hidden = !item.photo.caption;
     els.credit.innerHTML = item.photo.photographer
       ? 'Photo by <a href="' + item.photo.pexels_url + '" target="_blank" rel="noopener">' +
         escapeHtml(item.photo.photographer) + "</a> on Pexels"
